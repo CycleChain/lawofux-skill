@@ -1,6 +1,6 @@
 # Kaynaklar, kapsam ve kanıt sınırları
 
-**İnceleme tarihi:** 15 Kasım 2026. **Birincil içerik sahibi:** Jon Yablonski. Bu skill, Laws of UX'ın resmî ürünü veya kitabının çevirisi değildir; kaynak gösteren özgün bir tasarım ve denetim iş akışıdır.
+**İnceleme tarihi:** 15 Kasım 2026 (Laws of UX temel taraması); **4 Aralık 2026** (genişletilmiş HCI ve arXiv araştırma doğrulaması). **Birincil içerik sahibi:** Jon Yablonski. Bu skill, Laws of UX'ın resmî ürünü veya kitabının çevirisi değildir; kaynak gösteren özgün bir tasarım ve denetim iş akışıdır.
 
 ## İçindekiler
 
@@ -10,8 +10,9 @@
 4. [The Psychology of Design sentezi](#the-psychology-of-design-sentezi)
 5. [Kanıt türlerini ayır](#kanıt-türlerini-ayır)
 6. [Birincil araştırma ve doğrulamalar](#birincil-araştırma-ve-doğrulamalar)
-7. [Standartlar ve teknik rehberler](#standartlar-ve-teknik-rehberler)
-8. [Kullanım ve güncelleme kuralları](#kullanım-ve-güncelleme-kuralları)
+7. [Genişletilmiş HCI ve arXiv araştırma kaydı](#genişletilmiş-hci-ve-arxiv-araştırma-kaydı)
+8. [Standartlar ve teknik rehberler](#standartlar-ve-teknik-rehberler)
+9. [Kullanım ve güncelleme kuralları](#kullanım-ve-güncelleme-kuralları)
 
 ## İncelenen kapsam
 
@@ -125,6 +126,51 @@ Bu sınıflandırma bilimsel bir taksonomi iddiası değil, bu skill'in iddia g�
 ### Kaynaktaki bibliyografik ayrımı koru
 
 Cognitive Load sayfasında **“Cognitive Load Theory, Learning Difficulty, and Instructional Design”** başlığı 1988 ile eşleştiriliyor. [Yayınevi kaydı](https://www.sciencedirect.com/science/article/abs/pii/0959475294900035) bu başlığı **1994** olarak gösterir. Sweller'ın **1988** çalışması [“Cognitive Load During Problem Solving: Effects on Learning”](https://doi.org/10.1207/s15516709cog1202_4) başlığındadır. Yayın kayıtları doğrulandı; iki çalışmanın tam metninin okunduğunu ileri sürme. Tarih gerekli değilse ana tasarım raporuna bu ayrıntıyı taşıma.
+
+## Genişletilmiş HCI ve arXiv araştırma kaydı
+
+Aşağıdaki kaynaklar **4 Aralık 2026** tarihinde doğrulandı ve [hci-research-and-ai-ux.md](hci-research-and-ai-ux.md) ile ilgili ilke kartlarına işlendi. Kural #6 gereği her kaydın yayın türü (hakemli vs arXiv ön baskı) ve gerçekten görülen erişim düzeyi açıkça belirtilir:
+
+### Motor etkileşim, menüler, estetik, Gestalt ve hesaplamalı rasyonellik
+
+| Çalışma | Yayın yeri / durum | Görülen erişim düzeyi | Skill'deki rolü |
+| --- | --- | --- | --- |
+| [Bi, Li ve Zhai, 2013 — FFitts Law](https://doi.org/10.1145/2470654.2466180) | ACM CHI 2013 (hakemli) | Özet ve bibliyografik kayıt | Parmak dokunuşunda mutlak hassasiyet tabanı (Fitts sınırı) |
+| [Woodward ve diğerleri, 2020](https://doi.org/10.1145/3399715.3399844) | AVI 2020 (hakemli) | Özet ve bibliyografik kayıt | Çocuklarda (N=54) dokunmatik Fitts/FFitts popülasyon farkı |
+| [MacKenzie, 1992](https://doi.org/10.1207/s15327051hci0701_3) | Human–Computer Interaction (hakemli) | Bibliyografik kayıt | HCI'da Fitts Yasası temel referansı |
+| [Cockburn, Gutwin ve Greenberg, 2007](https://doi.org/10.1145/1240624.1240723) | ACM CHI 2007 (hakemli) | Özet ve bibliyografik kayıt | Acemi görsel arama vs uzman Hick-Hyman menü modeli |
+| [Bailly, Lecolinet ve Nigay, 2016](https://doi.org/10.1145/3002171) | ACM Computing Surveys (hakemli) | Özet ve bibliyografik kayıt | Görsel menü tasarım uzayı ve değerlendirme taksonomisi |
+| [Hamborg, Hülsmann ve Kaspar, 2014](https://doi.org/10.1155/2014/946239) | Advances in HCI (hakemli) | Özet ve bibliyografik kayıt | “Kullanılabilir olan güzeldir” ters estetik etkisi (N=88) |
+| [Tuch ve diğerleri, 2012](https://doi.org/10.1016/j.chb.2012.03.024) | Computers in Human Behavior (hakemli) | Bibliyografik kayıt | Kullanılabilirlik, estetik ve duygu ilişkisi |
+| [Wagemans ve diğerleri, 2012](https://doi.org/10.1037/a0029333) | Psychological Bulletin (hakemli) | Özet ve bibliyografik kayıt | Klasik ve yeni Gestalt ilkelerinin yüz yıllık derlemesi |
+| [Palmer, 1992](https://doi.org/10.1016/0010-0285(92)90014-s) | Cognitive Psychology (hakemli) | Bibliyografik kayıt | Common Region birincil yayını |
+| [Palmer ve Rock, 1994](https://doi.org/10.3758/bf03200760) | Psychonomic Bulletin & Review (hakemli) | Bibliyografik kayıt | Uniform Connectedness birincil yayını |
+| [Cockburn, Quinn ve Gutwin, 2015](https://doi.org/10.1145/2702123.2702139) | ACM CHI 2015 (hakemli) | Özet ve bibliyografik kayıt | Etkileşimli yazılım görevlerinde Peak-End tercihi |
+| [Harrison, Yeo ve Hudson, 2010](https://doi.org/10.1145/1753326.1753556) / [2012 bölümü](https://doi.org/10.4018/978-1-4666-1628-8.ch016) | ACM CHI 2010 / kitap bölümü | Bibliyografik kayıt (2010) ve özet (2012) | İlerleme çubuğu temposunun algılanan bekleme süresine etkisi |
+| [Oulasvirta, Jokinen ve Howes, 2022](https://doi.org/10.1145/3491102.3517739) | ACM CHI 2022 (hakemli) | Özet ve bibliyografik kayıt | Etkileşimde sınırlı-optimal hesaplamalı rasyonellik çerçevesi |
+| [Liao ve Holz, 2025](https://doi.org/10.1145/3708359.3712114) | ACM IUI 2025 (hakemli) | Özet ve bibliyografik kayıt | Hesaplamalı rasyonellik temelli affordance algı modeli |
+| [Bai, Jin, Zhao ve Oulasvirta, 2026](https://arxiv.org/abs/2603.06006) | arXiv:2603.06006 (ön baskı) | Özet | Hiyerarşik kaynak rasyonelliği ve okuma/atlama davranışı |
+
+### Aldatıcı tasarım (Dark Patterns), İnsan–AI / ajan UX ve LLM denetim sınırları
+
+| Çalışma | Yayın yeri / durum | Görülen erişim düzeyi | Skill'deki rolü |
+| --- | --- | --- | --- |
+| [Mathur ve diğerleri, 2019](https://arxiv.org/abs/1907.07032) | ACM CSCW 2019 (arXiv:1907.07032) | Özet + HTML Tablo 1 | 7 kategori / 15 tür ve 5 özellikli ticari karanlık örüntü taksonomisi |
+| [Gray, Santos, Bielova ve Mildner, 2024](https://doi.org/10.1145/3613904.3642436) | ACM CHI 2024 (hakemli) | Özet ve bibliyografik kayıt | 10 taksonomiyi birleştiren 3 katmanlı 64 tür ontoloji |
+| [Pellkvist, Seaborn ve Kojima, 2026](https://arxiv.org/abs/2604.15338) | arXiv:2604.15338 (ön baskı) | Özet | WCAG/EAA ile aldatıcı örüntüler (Countdown, Auto-Play, Hidden Info) |
+| [Shi, Xiao, Hu, Shen ve Shen, 2026](https://arxiv.org/abs/2509.10830) | ACM CHI 2026 kabul (arXiv:2509.10830) | Özet + HTML Tablo 1 | 5 kategori / 11 alt tür LLM diyalog karanlık örüntüsü (N=34) |
+| [Amershi ve diğerleri, 2019](https://doi.org/10.1145/3290605.3300233) | ACM CHI 2019 (hakemli) | Özet ve bibliyografik kayıt | 49 uygulayıcı / 20 ürünle doğrulanan 18 İnsan–AI etkileşim rehberi |
+| [Li, Vorvoreanu, DeBellis ve Amershi, 2023](https://doi.org/10.1145/3511605) | ACM TOCHI 2023 (hakemli) | Özet ve bibliyografik kayıt | Optimal ve alt-optimal AI performansında erken değerlendirme protokolü |
+| [Buçinca, Malaya ve Gajos, 2021](https://arxiv.org/abs/2102.09692) | ACM CSCW 2021 (arXiv:2102.09692) | Özet | Bilişsel zorlama işlevleri, aşırı güven azalması ve memnuniyet/eşitsizlik ödünleşimi (N=199) |
+| [Vasconcelos ve diğerleri, 2023](https://arxiv.org/abs/2212.06823) | ACM CSCW 2023 (arXiv:2212.06823) | Özet | Doğrulama maliyet–fayda çerçevesi (5 çalışma, N=731) |
+| [Kang, Duan ve Mishra, 2026](https://arxiv.org/abs/2610.07800) | arXiv:2610.07800 (incelemede ön baskı) | Özet | Geri bildirimsiz görevlerde acemi aşırı güven kayması (N=110) |
+| [Wang, Xiao, Zhu ve Shen, 2026](https://arxiv.org/abs/2611.00291) | arXiv:2611.00291 (ön baskı) | Özet + HTML Bölüm 4 & 6 | 695 olaydan 3 evrede 12 insan–ajan etkileşim arızası ve otonomi kontrol noktaları |
+| [Wani, 2026](https://arxiv.org/abs/2609.00506) | UIST Adjunct 2026 (arXiv:2609.00506) | Özet | 4 sohbet yorgunluğu türü (pilot N=12; küçük örneklem sınırıyla kullan) |
+| [Li, Jiang ve Selvaraj, 2025](https://arxiv.org/abs/2511.00843) | arXiv:2511.00843 (ön baskı) | Özet | Şema ve bileşen havuzuyla sınırlandırılmış üretken arayüz (Portal UX Agent) |
+| [Conklin, Capra ve North, 2026](https://arxiv.org/abs/2610.02369) | arXiv:2610.02369 (ön baskı) | Özet + HTML başlıkları | HCI/WCAG ilkelerinin makine-okunur skill olarak kodlanması |
+| [Zhong, McDonald ve Hsieh, 2025](https://arxiv.org/abs/2507.02306) | arXiv:2507.02306 (ön baskı) | Özet + HTML Bölüm 4.3, 6 & 7 | Çok-kipli LLM sentetik sezgisel değerlendirme gücü ve ekranlar arası/bileşen kör noktaları |
+| [Bian ve diğerleri, 2025](https://arxiv.org/abs/2508.14104) | arXiv:2508.14104 (ön baskı) | Özet | Tıklamadan bilinmeyen çalışma zamanı GUI dinamikleri |
+| [Duan ve diğerleri, 2024](https://arxiv.org/abs/2407.08850) | ACM UIST 2024 (arXiv:2407.08850) | Özet | 983 mobil ekran / 3.059 eleştiri (UICrit) ve genel LLM tasarım değerlendirme boşluğu |
 
 ## Standartlar ve teknik rehberler
 

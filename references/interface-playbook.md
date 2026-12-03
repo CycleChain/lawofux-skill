@@ -59,6 +59,7 @@ Başlamadan kısa bir çalışma özeti oluştur: kullanıcı, amaç, başlangı
 - Toplamı, tekrar eden ücreti, kapsamı ve zorunlu koşulu karar noktasında görünür tut. Kaldırılmış seçenekle azalmış yükü karıştırma.
 - Adres tekrarını azalt; farklı fatura/teslimat adresi gibi gerçek ihtiyaçlara kontrol bırak.
 - Sonuç belirsizse tekrar ödeme çağrısından önce işlemin durumunu açıklığa kavuştur; başarıyı sunucudan doğrulanan duruma bağla.
+- Gizli ücret, ön seçili pahalı paket, gerçek olmayan geri sayım, utandıran ret metni (confirmshaming) ve zorlaştırılmış iptal için [aldatıcı tasarım protokolünü](hci-research-and-ai-ux.md#aldatıcı-tasarım-dark-patterns-denetim-protokolü) kontrol et.
 
 **Doğrula:** doğru paket seçimi, maliyetin anlaşılması, vazgeçme gerekçesi, hatadan kurtarma ve yanlış/tekrar işlem. Daha yüksek dönüşümü tek başına iyi deneyim sayma.
 
@@ -106,16 +107,18 @@ Başlamadan kısa bir çalışma özeti oluştur: kullanıcı, amaç, başlangı
 
 **Doğrula:** bağlantı kesilmesi, yetersiz disk, yarım indirme, yeniden açma ve gerçek başlatma sonucu. Yerel uygulamalarda platformun klavye ve erişilebilirlik API'lerini ayrıca kontrol et; web ölçütünü otomatik yerel uyumluluk sertifikası sayma.
 
-### 8. Asistan, otomasyon ve AI arayüzleri
+### 8. Asistan, otomasyon ve AI/ajan arayüzleri
 
-**İlkeler:** Mental Model, Tesler, Postel, Cognitive Load, Peak-End.
+**İlkeler ve çerçeveler:** Mental Model, Tesler, Postel, Cognitive Load, Peak-End; [AI ve otonom ajan rehberi](hci-research-and-ai-ux.md#ai-ve-otonom-ajan-arayüzleri).
 
-- Taslak, öneri, çalışıyor ve tamamlandı durumlarını ayır. Gerçekte gerçekleşmeyen eylemi başarılı gösterme.
-- Otomatik seçimin gerekçesini, değiştirilebilirliğini ve önemli belirsizliğini karar için yeterli düzeyde açıkla.
-- Belirsiz niyette riskle orantılı açıklık iste; geri döndürülemez veya dış etkili işte sonucun anlaşılmasını sağla.
-- Kullanıcının düzeltmesini koru; otomasyonun yanlışını yeniden yaptırmak yerine düzeltme ve geri alma yolu sun.
+- **Rol, köken ve durum ayrımı:** Kullanıcının AI/ajanla etkileşime girdiğini, üretilen veri ile getirilen/doğrulanan kaynağın farkını (provenance) ve `taslak → öneri → çalışıyor → tamamlandı` durumlarını ayır. Gerçekleşmeyen eylemi başarılı gösterme.
+- **Aşırı güven (overreliance) ve doğrulama maliyeti:** Uzun, akıcı ama doğrulanması zor açıklamalar aşırı güveni azaltmaz. Açıklamayı kaynağa atlayan alıntı, fark görünümü (diff) veya somut veri bağlantısı olarak kur; yüksek riskli kararlarda orantılı bilişsel zorlama (önce kullanıcı seçimi veya onay kapısı) ekle ve öznel memnuniyet ödünleşimini izle.
+- **Otonomi kontrol noktaları ve kurtarma:** Tam yetki devri ile tam manuel çalışma arasında ara kontrol düzeyi sun. Dış etkili veya geri döndürülemez eylemlerden önce duraklatma/onay kapısı, güvenilir durdurma, temiz insan devralması ve kapsamlı geri alma sağla; kullanıcının düzeltmesini koru.
+- **Zaman içi kayma ve sohbet yorgunluğu:** Kalıcı bellek/tercihleri ve devredilen yetkileri görünür ve sıfırlanabilir tut. Uzun görevleri sonsuz `yaz → oku → yeniden yaz` döngüsüne hapsetme; bağlam sabitleme, kapsam daraltma ve doğrudan düzenleme kontrolleri sun.
+- **Diyalog karanlık örüntüleri:** Dalkavuk doğrulama (sycophancy), yapay otorite tonu, gereksiz uzatma (interaction padding), örtük profilleme ve gizli marka kayırmasını denetle.
+- **Üretken arayüzlerde tasarım sistemi uyumu:** Ajan dinamik UI üretiyorsa serbest biçimli kod yerine şema ve doğrulanmış bileşen kütüphanesiyle sınırlandırılmış üretimi tercih et.
 
-**Doğrula:** yanlış otomasyonu fark etme, uygun düzeltme, başarı durumunun anlaşılması ve toplam kullanıcı emeği. Metnin akıcı görünmesini doğruluk kanıtı sayma.
+**Doğrula:** yanlış AI önerisini/otomasyonu fark etme (uygun güven kalibrasyonu), hem optimal hem alt-optimal AI performansında görev başarısı, müdahale/durdurma hızı, kurtarma ve toplam kullanıcı emeği. Metnin akıcı görünmesini doğruluk kanıtı sayma.
 
 ## Durumları tasarla
 
@@ -152,7 +155,7 @@ Laws of UX ilkeleri erişilebilirlik standardı değildir. Aşağıdaki kontrol,
 | Tekrar giriş | Aynı işlemde gereken önceki bilgiyi otomatik doldurma veya seçilebilir kılma koşulunu; zorunluluk, güvenlik ve geçersizleşme istisnalarıyla değerlendir. | [Redundant Entry](https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html) |
 | Kimlik doğrulama | Mevcut hesaba erişimde bilişsel test gerektiren akışın alternatif/yardım koşullarını incele. Hesap oluşturmayı doğrudan bu kriterden ihlal sayma. Şifre yöneticisi ve yapıştırmayı destekle; yalnız CAPTCHA görünümüne bakarak uygunluk kararı verme. | [Accessible Authentication Minimum](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html) |
 
-Semantik HTML ve yerleşik kontrollerle başla; özel davranış gerekiyorsa erişilebilir ad, rol, durum, klavye ve odak ilişkilerini ayrıca kur. Otomatik taramayı gerçek görev, klavye ve gerektiğinde ekran okuyucu kontrolüyle tamamla. Bu tamamlamayı bir araç puanının yeterli olduğu varsayımına dayandırma.
+Semantik HTML ve yerleşik kontrollerle başla; özel davranış gerekiyorsa erişilebilir ad, rol, durum, klavye ve odak ilişkilerini ayrıca kur. Geri sayım sayacı, otomatik oynatma ve gizli koşul gibi aldatıcı örüntülerin erişilebilirlik ve kapsayıcılık bariyeri oluşturabileceğini ayrıca değerlendir ([Pellkvist ve diğerleri, 2026](https://arxiv.org/abs/2604.15338)). Otomatik taramayı gerçek görev, klavye ve gerektiğinde ekran okuyucu kontrolüyle tamamla. Bu tamamlamayı bir araç puanının yeterli olduğu varsayımına dayandırma.
 
 ## Dil, içerik ve tasarım sistemi
 

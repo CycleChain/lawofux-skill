@@ -60,7 +60,7 @@
 
 **Denetle ve doğrula:** “En yoğun belirsizlik nerede yaşanıyor ve kullanıcı ayrılırken neyi biliyor?” Görev içindeki sorunları ve son değerlendirmeyi ayrı kaydet; vazgeçme, hata sonrası kurtarma ve sonucun doğru anlaşılmasını ölç.
 
-**Kaynak:** [Laws of UX](https://lawsofux.com/peak-end-rule/); [Do, Rupert ve Wolford — birincil çalışmanın açık özeti](https://link.springer.com/article/10.3758/PBR.15.1.96).
+**Kaynak:** [Laws of UX](https://lawsofux.com/peak-end-rule/); [Do, Rupert ve Wolford, 2008 — açık özet](https://link.springer.com/article/10.3758/PBR.15.1.96); etkileşimli görev dizilerinde [Cockburn, Quinn ve Gutwin, 2015](https://doi.org/10.1145/2702123.2702139).
 
 ## Postel’s Law
 
@@ -90,7 +90,7 @@
 
 **Denetle ve doğrula:** “Kullanıcı göreve odaklanırken bu değişikliği fark ediyor mu?” Görev sırasında durum değişikliğinin fark edilme oranını, tepki süresini ve yanlış tekrar tıklamalarını ölç. Klavye ve ekran okuyucu kullanımında sonucun anlaşılmasını ayrıca incele.
 
-**Kaynak:** [Laws of UX](https://lawsofux.com/selective-attention/); [NN/g — değişiklik körlüğü](https://www.nngroup.com/articles/change-blindness-definition/); [NN/g — reklam körlüğü araştırması](https://www.nngroup.com/articles/banner-blindness-old-and-new-findings/).
+**Kaynak:** [Laws of UX](https://lawsofux.com/selective-attention/); [NN/g — değişiklik körlüğü](https://www.nngroup.com/articles/change-blindness-definition/); [NN/g — reklam körlüğü araştırması](https://www.nngroup.com/articles/banner-blindness-old-and-new-findings/); sınırlı-optimal dikkat ve okuma modeli için [Oulasvirta, Jokinen ve Howes, 2022](https://doi.org/10.1145/3491102.3517739) ve [Bai ve diğerleri, 2026](https://arxiv.org/abs/2603.06006).
 
 ## Serial Position Effect
 

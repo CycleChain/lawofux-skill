@@ -15,9 +15,11 @@
 ## What It Covers
 
 - **All 30 Laws of UX principles** and **8 companion articles**, indexed with primary research, evidence boundaries, and common misinterpretations.
-- **Evidence tagging:** separates *Observation*, *Measurement*, *Hypothesis*, and *Unverified* claims — preventing agents from hallucinating click targets, screen-reader behavior, or conversion metrics from screenshots alone.
-- **Structured audit workflow:** task flow mapping → principle selection (3–5 focused principles or full 30-principle deep audit) → mechanism-based recommendations → trade-off resolution → separate severity/scope/confidence/cost prioritization (`S0–S4`).
-- **Interface playbook:** concrete patterns for forms, search, checkout, dashboards, content, launchers, UI states, WCAG 2.2 accessibility checks, INP responsiveness, and developer handoff.
+- **Peer-reviewed HCI & 2024–2026 arXiv grounding:** covers FFitts Law for touch targets, visual search vs. Hick-Hyman in menus, reverse aesthetic-usability effects, primary Gestalt foundations, computational rationality, and interactive Peak-End studies.
+- **Deceptive design (Dark Patterns) audit protocol:** checks commercial, WCAG/accessibility-linked, and conversational LLM dark patterns (Mathur et al. CSCW 2019, Gray et al. CHI 2024, Pellkvist et al. 2026, Shi et al. CHI 2026).
+- **Human–AI & Agentic UI guidelines:** addresses overreliance & verification cost-benefit (Amershi et al. CHI 2019, Buçinca et al. CSCW 2021, Vasconcelos et al. CSCW 2023), 12 human-agent interaction failure modes across autonomy checkpoints (Wang et al. 2026), conversational AI fatigue, and schema-bounded generative UI.
+- **Evidence tagging & LLM audit self-awareness:** separates *Observation*, *Measurement*, *Hypothesis*, and *Unverified* claims, and explicitly guards against known multimodal LLM UX audit blind spots (cross-screen flows, domain conventions, runtime dynamics).
+- **Structured audit workflow & playbook:** task flow mapping → principle selection (3–5 focused or 30-principle deep audit) → mechanism-based recommendations → trade-off resolution → separate severity/scope/confidence/cost prioritization (`S0–S4`), plus WCAG 2.2, INP, and developer handoff criteria.
 - **Progressive context loading:** `SKILL.md` loads reference modules on demand so agent context stays lean.
 
 ## Repository Structure
@@ -33,8 +35,9 @@
     ├── cognition-and-action.md               # 10 principles (Aesthetic-Usability → Hick's Law) + 2 articles
     ├── perception-and-mental-models.md       # 10 principles (Jakob's Law → Paradox of the Active User) + 3 articles
     ├── behavior-and-complexity.md            # 10 principles (Pareto Principle → Zeigarnik Effect) + 2 articles
-    ├── interface-playbook.md                 # Product patterns, states, WCAG 2.2, INP, measurement & handoff
-    └── sources-and-evidence.md               # Source index, primary studies, evidence tiers & update rules
+    ├── interface-playbook.md                 # Product patterns (incl. AI/agentic UI), states, WCAG 2.2, INP & handoff
+    ├── hci-research-and-ai-ux.md             # Modern HCI law limits, dark patterns protocol, Human-AI UX & LLM audit blind spots
+    └── sources-and-evidence.md               # Source index, primary studies, arXiv/HCI registry, evidence tiers & update rules
 ```
 
 ## Installation

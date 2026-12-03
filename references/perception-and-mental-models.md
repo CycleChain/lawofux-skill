@@ -46,7 +46,7 @@ Bu referansta **Kaynak özeti**, ilgili sayfanın kısa açıklamasıdır. **Uyg
 
 **Denetle ve doğrula:** Hangi eylemin hangi kaydı etkilediği açık mı? Yanlış veri–eylem eşleştirme oranını, farklı genişliklerde ve uzun içerikte karşılaştır.
 
-**Kaynak:** [Law of Common Region](https://lawsofux.com/law-of-common-region/); [NN/G: Common Region](https://www.nngroup.com/articles/common-region/). İkinci kaynak sınırların aşırı kullanımını da ele alır; özgün deney makalesi olarak sunma.
+**Kaynak:** [Law of Common Region](https://lawsofux.com/law-of-common-region/); [Palmer, 1992](https://doi.org/10.1016/0010-0285(92)90014-s); [Wagemans ve diğerleri, 2012](https://doi.org/10.1037/a0029333); [NN/G: Common Region](https://www.nngroup.com/articles/common-region/). NN/G yazısı sınırların aşırı kullanımını da ele alır; özgün deney makalesi olarak sunma.
 
 ## Law of Proximity
 
@@ -61,7 +61,7 @@ Bu referansta **Kaynak özeti**, ilgili sayfanın kısa açıklamasıdır. **Uyg
 
 **Denetle ve doğrula:** Açıklamanın üstteki mi alttaki mi alana ait olduğu karışıyor mu? Hata bulma süresini ve yanlış alan düzeltme sayısını gerçek içerikle ölç.
 
-**Kaynak:** [Law of Proximity](https://lawsofux.com/law-of-proximity/).
+**Kaynak:** [Law of Proximity](https://lawsofux.com/law-of-proximity/); [Wagemans ve diğerleri, 2012](https://doi.org/10.1037/a0029333).
 
 ## Law of Prägnanz
 
@@ -76,7 +76,7 @@ Bu referansta **Kaynak özeti**, ilgili sayfanın kısa açıklamasıdır. **Uyg
 
 **Denetle ve doğrula:** İlk bakışta ana görev ve bölüm yapısı doğru anlaşılıyor mu? Kısa bakış sonrası bölüm tanıma doğruluğunu gerçek görevin başarı oranıyla birlikte değerlendir.
 
-**Kaynak:** [Law of Prägnanz](https://lawsofux.com/law-of-pr%C3%A4gnanz/).
+**Kaynak:** [Law of Prägnanz](https://lawsofux.com/law-of-pr%C3%A4gnanz/); [Wagemans ve diğerleri, 2012](https://doi.org/10.1037/a0029333).
 
 ## Law of Similarity
 
@@ -91,7 +91,7 @@ Bu referansta **Kaynak özeti**, ilgili sayfanın kısa açıklamasıdır. **Uyg
 
 **Denetle ve doğrula:** Kullanıcı hangi öğelerin etkileşimli olduğunu ve hangisinin seçildiğini doğru ayırt ediyor mu? Tıklanabilirlik ve durum tanıma hatalarını, klavye kullanımını ve renk dışındaki ipuçlarının yeterliliğini değerlendir.
 
-**Kaynak:** [Law of Similarity](https://lawsofux.com/law-of-similarity/).
+**Kaynak:** [Law of Similarity](https://lawsofux.com/law-of-similarity/); [Wagemans ve diğerleri, 2012](https://doi.org/10.1037/a0029333).
 
 ## Law of Uniform Connectedness
 
@@ -106,7 +106,7 @@ Bu referansta **Kaynak özeti**, ilgili sayfanın kısa açıklamasıdır. **Uyg
 
 **Denetle ve doğrula:** Kullanıcı çizginin ne anlama geldiğini doğru açıklayabiliyor mu? Yön ve bağımlılık yorumlama doğruluğunu görsel ve metinsel temsillerde karşılaştır.
 
-**Kaynak:** [Law of Uniform Connectedness](https://lawsofux.com/law-of-uniform-connectedness/).
+**Kaynak:** [Law of Uniform Connectedness](https://lawsofux.com/law-of-uniform-connectedness/); [Palmer ve Rock, 1994](https://doi.org/10.3758/bf03200760); [Wagemans ve diğerleri, 2012](https://doi.org/10.1037/a0029333).
 
 ## Mental Model
 
@@ -121,7 +121,7 @@ Bu referansta **Kaynak özeti**, ilgili sayfanın kısa açıklamasıdır. **Uyg
 
 **Denetle ve doğrula:** Kullanıcı kaydetme ile yayınlamayı veya geri dönme ile hiyerarşide yukarı çıkmayı karıştırıyor mu? Think-aloud çalışmasında beklenti–sonuç uyuşmazlıklarını kaydet; bilgi mimarisinde card sorting ve tree testing kullan.
 
-**Kaynak:** [Mental Model](https://lawsofux.com/mental-model/); [NN/G: Mental Models](https://www.nngroup.com/articles/mental-models/).
+**Kaynak:** [Mental Model](https://lawsofux.com/mental-model/); [NN/G: Mental Models](https://www.nngroup.com/articles/mental-models/); affordance ve sınırlı rasyonellik için [Liao ve Holz, 2025](https://doi.org/10.1145/3708359.3712114).
 
 ## Miller’s Law
 

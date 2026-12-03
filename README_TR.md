@@ -15,9 +15,11 @@
 ## Neleri Kapsar?
 
 - **30 Laws of UX ilkesi ve 8 makale:** Birincil araştırmalar, kanıt sınırları ve sık yapılan yanlış yorumlarla birlikte dizinlenmiştir.
-- **Kanıt etiketleme:** *Gözlem*, *Ölçüm*, *Hipotez* ve *Doğrulanamadı* türlerini ayırır; ajanın ekran görüntüsünden tıklama alanı, ekran okuyucu davranışı veya dönüşüm oranı uydurmasını önler.
-- **Yapılandırılmış denetim iş akışı:** Görev akışı çıkarma → ilgili ilkeleri seçme (odaklı 3–5 ilke veya 30 ilkelik derin denetim) → mekanizma temelli öneri → çelişki çözümü → şiddet/kapsam/güven/maliyet ayrımıyla önceliklendirme (`S0–S4`).
-- **Uygulama rehberi:** Form, arama, checkout, dashboard, içerik, launcher, arayüz durumları, WCAG 2.2 erişilebilirlik kontrolleri, INP hız değerlendirmesi ve geliştiriciye aktarım ölçütleri.
+- **Hakemli HCI ve 2024–2026 arXiv dayanağı:** Dokunmatik hedefler için FFitts Yasası, menülerde görsel arama vs Hick-Hyman ayrımı, ters estetik-kullanılabilirlik bulgusu, birincil Gestalt temelleri, hesaplamalı rasyonellik ve etkileşimli Peak-End çalışmaları.
+- **Aldatıcı tasarım (Dark Patterns) denetim protokolü:** Ticari, WCAG/erişilebilirlik kesişimli ve diyalog/LLM karanlık örüntü kontrolleri (Mathur ve diğerleri CSCW 2019, Gray ve diğerleri CHI 2024, Pellkvist ve diğerleri 2026, Shi ve diğerleri CHI 2026).
+- **İnsan–AI ve otonom ajan (Agentic UI) arayüz rehberi:** Aşırı güven ve doğrulama maliyet–fayda dengesi (Amershi ve diğerleri CHI 2019, Buçinca ve diğerleri CSCW 2021, Vasconcelos ve diğerleri CSCW 2023), 12 insan–ajan etkileşim arızası ve otonomi kontrol noktaları (Wang ve diğerleri 2026), sohbet yorgunluğu ve şema sınırlı üretken UI.
+- **Kanıt etiketleme ve LLM denetim öz-farkındalığı:** *Gözlem*, *Ölçüm*, *Hipotez* ve *Doğrulanamadı* türlerini ayırır; çok-kipli LLM denetimlerinin ekranlar arası akış, bileşen geleneği ve çalışma zamanı kör noktalarına karşı koruma sağlar.
+- **Yapılandırılmış denetim iş akışı ve uygulama rehberi:** Görev akışı → ilke seçimi (3–5 odaklı veya 30 ilkelik derin denetim) → mekanizma temelli öneri → çelişki çözümü → `S0–S4` önceliklendirme, WCAG 2.2, INP ve geliştiriciye aktarım ölçütleri.
 - **Aşamalı bağlam yükleme:** `SKILL.md` yalnızca görevle ilgili referans dosyalarını açar; bağlam penceresini gereksiz yere doldurmaz.
 
 ## Depo Yapısı
@@ -33,8 +35,9 @@
     ├── cognition-and-action.md               # 10 ilke (Aesthetic-Usability → Hick's Law) + 2 makale
     ├── perception-and-mental-models.md       # 10 ilke (Jakob's Law → Paradox of the Active User) + 3 makale
     ├── behavior-and-complexity.md            # 10 ilke (Pareto Principle → Zeigarnik Effect) + 2 makale
-    ├── interface-playbook.md                 # Ürün örüntüleri, durumlar, WCAG 2.2, INP, ölçüm ve aktarım
-    └── sources-and-evidence.md               # Kaynak dizini, birincil çalışmalar, kanıt sınıfları ve kurallar
+    ├── interface-playbook.md                 # Ürün örüntüleri (AI/ajan UI dahil), durumlar, WCAG 2.2, INP ve aktarım
+    ├── hci-research-and-ai-ux.md             # Modern HCI sınırları, karanlık örüntüler, AI/ajan UX ve LLM denetim kör noktaları
+    └── sources-and-evidence.md               # Kaynak dizini, birincil çalışmalar, arXiv/HCI kaydı, kanıt sınıfları ve kurallar
 ```
 
 ## Kurulum

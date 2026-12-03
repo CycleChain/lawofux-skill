@@ -1,14 +1,16 @@
 ---
 name: lawofux
 description: >-
-  Apply all 30 Laws of UX principles to UI/UX design, interface audits, redesigns,
-  user flows, onboarding, forms, navigation, dashboards, checkout, mobile and
-  desktop interfaces. Use when asked to evaluate usability, explain a design
-  decision, improve task completion, review a screenshot/prototype/live UI, or
-  build an interface using user psychology. Includes Turkish guidance, detailed
-  principle references, evidence limits, accessibility checks, prioritization,
-  implementation criteria, and validation. Do not use for purely backend work
-  without a user-facing interaction or for an accessibility compliance claim alone.
+  Apply all 30 Laws of UX principles and peer-reviewed HCI/arXiv research to
+  UI/UX design, interface audits, redesigns, user flows, onboarding, forms,
+  navigation, dashboards, checkout, AI/agentic interfaces, dark-pattern checks,
+  mobile and desktop interfaces. Use when asked to evaluate usability, explain a
+  design decision, improve task completion, review a screenshot/prototype/live UI,
+  or build an interface using user psychology. Includes Turkish guidance, detailed
+  principle references, modern HCI boundaries, evidence limits, accessibility
+  checks, prioritization, implementation criteria, and validation. Do not use for
+  purely backend work without a user-facing interaction or for an accessibility
+  compliance claim alone.
 ---
 
 # Laws of UX ile Tasarla ve Denetle
@@ -28,8 +30,9 @@ Bu skill'in iş akışı, denetim soruları, ürün senaryoları ve kabul ölç�
 | Seçimler, zihinsel yük, hedefleme, hız, odak, ilerleme | [Biliş ve etkileşim: 10 ilke + 2 makale](references/cognition-and-action.md) |
 | Gruplama, alışkanlıklar, öğrenme, bellek, onboarding | [Algı ve zihinsel modeller: 10 ilke + 3 makale](references/perception-and-mental-models.md) |
 | Dikkat, tamamlama, karmaşıklık, dayanıklılık | [Davranış ve karmaşıklık: 10 ilke + 2 makale](references/behavior-and-complexity.md) |
-| Form, arama, checkout, dashboard, içerik, launcher; erişilebilirlik ve ölçüm | [Uygulama ve doğrulama rehberi](references/interface-playbook.md) |
-| Kaynak kapsamı, 8. makale, birincil araştırmalar, tartışmalı iddialar | [Kaynak ve kanıt kaydı](references/sources-and-evidence.md) |
+| Form, arama, checkout, dashboard, içerik, launcher, AI UI; erişilebilirlik ve ölçüm | [Uygulama ve doğrulama rehberi](references/interface-playbook.md) |
+| Modern HCI sınırları (FFitts, görsel arama), karanlık örüntüler, AI/ajan UX ve LLM denetim kör noktaları | [Modern HCI, karanlık örüntüler ve AI/ajan UX](references/hci-research-and-ai-ux.md) |
+| Kaynak kapsamı, 8. makale, birincil araştırmalar, arXiv/HCI kaydı, tartışmalı iddialar | [Kaynak ve kanıt kaydı](references/sources-and-evidence.md) |
 
 ## 2. Önce kanıt sınırını belirle
 
@@ -39,7 +42,7 @@ Bu skill'in iş akışı, denetim soruları, ürün senaryoları ve kabul ölç�
 4. **Mevcut kanıtı incele:** ekran/akış, hata kayıtları, destek talepleri, kullanıcı araştırması ve analitik gerçekten sunulmuşsa bunlardan yararlan. Erişemediğin veriyi varmış gibi kullanma.
 5. **Eksik bağlamı yönet:** yararlı işi durdurmadan makul varsayımı belirt. Yalnızca tasarımı kökten değiştirecek eksik bilgi için odaklı soru sor.
 
-Ekran görüntüsünden klavye sırası, gerçek tıklama alanı, ekran okuyucu davranışı, ağ gecikmesi veya dönüşüm oranı doğrulanamaz. Bu alanları **doğrulanamadı** olarak işaretle; görselden ölçülen değerleri uygulama değeri sayma. Kodda tanımlı bir davranışın canlı ortamda başarıyla çalıştığını test etmeden iddia etme.
+Ekran görüntüsünden klavye sırası, gerçek tıklama alanı, ekran okuyucu davranışı, ağ gecikmesi veya dönüşüm oranı doğrulanamaz. Bu alanları **doğrulanamadı** olarak işaretle; görselden ölçülen değerleri uygulama değeri sayma. Kodda tanımlı bir davranışın canlı ortamda başarıyla çalıştığını test etmeden iddia etme. Çok-kipli LLM denetimleri tek ekrandaki yerleşim sorunlarında güçlü olsa da ekranlar arası akış tutarlılığı, bileşen gelenekleri, kullanıcı kontrolü ve tıklama gerektiren çalışma zamanı davranışlarında kör nokta taşır; mümkünse canlı akışı etkileşimle doğrula, değilse kapsam sınırını açıkça yaz (ayrıntı: [Modern HCI ve LLM denetim sınırları](references/hci-research-and-ai-ux.md#llm-destekli-ux-denetiminin-kör-noktaları)).
 
 Her önemli bulguyu şu kanıt türlerinden biriyle etiketle:
 
@@ -127,6 +130,8 @@ Bu tablo hızlı yönlendirmedir. İlkeyi bir bulguda kullanmadan önce belirsiz
 | Flow / kritik onay | Düşük riskli işte geri alma; geri döndürülemez sonuçta açık, orantılı kontrol kullan. |
 | Goal-Gradient / doğruluk | İlerlemeyi gerçek tamamlanma durumuna bağla; bilinmeyen sürede sahte yüzde verme. |
 | Postel / veri bütünlüğü | Biçimi esnek kabul et; anlam, izin ve iş kurallarını açıkça doğrula. |
+| AI akıcılığı / aşırı güven | AI çıktısını doğrulanabilir kanıtla destekle; kritik kararlarda doğrulama maliyetini düşür veya orantılı kontrol kapısı koy. |
+| Dönüşüm hedefi / kullanıcı özerkliği | Sahte aciliyet, gizli ücret, zor iptal ve dalkavuk sohbet yönlendirmesini reddet; açık karşılaştırma ve eşdeğer çıkış sun. |
 
 ## 6. Önceliklendir
 
@@ -176,7 +181,8 @@ Kabul ölçütünü “daha sezgisel olsun” diye bırakma. Örneğin: “Gönd
 - Gerekli seçenekler, etiketler ve bağlam sadeleştirme sırasında kaybolmuş mu?
 - Klavye, odak, dokunma hedefi, kontrast ve ekran okuyucu için ilgili kontroller yapılmış mı?
 - Yükleme, hata, iptal, geri alma ve sonuç mesajı ilgili yerlerde tanımlanmış mı?
-- Kullanıcıya yanıltıcı ilerleme, saklı maliyet veya zorlaştırılmış çıkış öneriliyor mu? Öneriliyorsa düzelt.
+- Kullanıcıya yanıltıcı ilerleme, saklı maliyet, zorlaştırılmış çıkış veya dalkavuk/manipülatif AI yönlendirmesi öneriliyor mu? Öneriliyorsa karanlık örüntü protokolüne göre düzelt.
+- AI veya otonom ajan akışında kaynak/köken (provenance), durdurma/devralma, geri alma ve aşırı güven (overreliance) kontrolleri ele alındı mı?
 - Nicel iddialar ölçüm veya birincil kaynağa dayanıyor mu?
 - Doğrulanamayanları ve uygulamanın sınırlarını açıkça belirttin mi?
 - Değişiklikten sonra aynı görevi tekrar kontrol edip kapsam yeterliyse işi tamamladın mı?
