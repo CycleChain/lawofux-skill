@@ -60,7 +60,7 @@ Dokunmatik hedef boyutlarını tek bir sayıya indirgeme; normatif web erişileb
 | [Apple HIG — Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) | Platform tasarım rehberi | `44×44 pt` (iOS, iPadOS, watchOS) | Görsel ikon küçük olsa bile etkileşimli vuruş alanını en az `44×44 pt` tut. |
 | [Android Developers](https://developer.android.com/guide/topics/ui/accessibility/apps) / [Material 3](https://m3.material.io/foundations/designing/structure) | Platform tasarım rehberi | `48×48 dp` | `24×24 dp` görsel ikonu dolgu (padding) ile en az `48×48 dp` dokunma alanına genişlet. |
 
-- **FFitts Law bağlantısı:** [Klasik yasaların modern HCI sınırlarında](hci-research-and-ai-ux.md#klasik-yasaların-modern-hci-sınırları) açıklandığı gibi parmak dokunuşu mesafeden bağımsız bir **mutlak hassasiyet tabanı** taşır. Hedefi küçültüp “mesafe kısa, sorun olmaz” varsayımı yapma; yaşlı, çocuk veya hareket hâlindeki segmentlerde dokunma hatasını gerçek cihazda doğrula.
+- **FFitts Law bağlantısı:** [Klasik yasaların modern HCI sınırlarında](hci-research-and-ai-ux.md#modern-hci-limits-on-classical-laws) açıklandığı gibi parmak dokunuşu mesafeden bağımsız bir **mutlak hassasiyet tabanı** taşır. Hedefi küçültüp “mesafe kısa, sorun olmaz” varsayımı yapma; yaşlı, çocuk veya hareket hâlindeki segmentlerde dokunma hatasını gerçek cihazda doğrula.
 - **Mobil etkileşim kontrolleri:** Görsel sınır ile dokunma alanını (hit-slop/padding) ayır; bitişik küçük hedefler arasına yanlış dokunmayı önleyen boşluk koy; sanal klavye açıldığında birincil eylemin ve aktif hata mesajının örtülmediğini kontrol et.
 
 ### Tek el tutuşu ve başparmak bölgesi (Thumb-Zone) kanıtı

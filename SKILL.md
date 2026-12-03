@@ -13,7 +13,7 @@ description: >-
 
 # Design and Audit with Laws of UX
 
-Make the user's task clearer, more accessible, and more trustworthy. Use Laws of UX principles to surface usability risks and design hypotheses—never as a substitute for real user behavior. **Match the user's response language** (e.g., reply in Turkish for Turkish prompts, English for English prompts), while keeping Laws of UX principle names in English for direct source cross-referencing. Deep reference modules under `references/` are currently authored in Turkish; read and apply them in whatever language the user speaks.
+Make the user's task clearer, more accessible, and more trustworthy. Use Laws of UX principles to surface usability risks and design hypotheses—never as a substitute for real user behavior. **Match the user's response language** (e.g., reply in Turkish for Turkish prompts, English for English prompts), while keeping Laws of UX principle names in English for direct source cross-referencing. `references/hci-research-and-ai-ux.md` is authored in English, while the remaining 7 deep reference modules under `references/` are currently authored in Turkish; read and apply them in whatever language the user speaks.
 
 ## 1. Sources and Reference Routing
 
@@ -34,6 +34,7 @@ Load only the modules needed for the task—do not pull every reference on every
 | Usability testing, research protocols, A/B experiments, validity & sample limits | [Research and experiments](references/research-and-experiments.md) |
 | Source index, 8th article, primary studies, arXiv/HCI registry, disputed claims | [Sources and evidence](references/sources-and-evidence.md) |
 | Live webpage or browser DOM inspection (hit targets, contrast, labels, 320px overflow) | Run [dom_ux_probe.js](scripts/dom_ux_probe.js) to upgrade *Unverified* checks into *Measurement* |
+| Worked audits & cross-language UI components (HTML/CSS, React/shadcn, Dear ImGui C++, SwiftUI) | [Examples catalog](examples/README.md) |
 
 Worked output references: [checkout audit example](examples/checkout-audit.md) and [AI assistant audit example](examples/ai-assistant-audit.md).
 
@@ -45,7 +46,7 @@ Worked output references: [checkout audit example](examples/checkout-audit.md) a
 4. **Inspect real evidence:** use screens/flows, error logs, support tickets, user research, or analytics only when actually supplied. Never fabricate missing data.
 5. **Handle missing context:** state reasonable assumptions without blocking useful work. Ask focused questions only when missing facts would fundamentally change the design.
 
-Keyboard tab order, true hit-target area, screen-reader behavior, network latency, and conversion rates cannot be verified from a screenshot. Mark them **Unverified**; never treat visual pixel estimates as implementation values or claim untested code works live. When auditing a live page or browser DOM, execute [`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js) to turn hit-target size, text contrast, missing accessible labels, and 320px horizontal overflow from **Unverified** into **Measurement**. Multimodal LLM/VLM audits are strong on single-screen layout issues but carry blind spots on cross-screen flow consistency, component conventions, user control, and click-triggered runtime behavior; verify live flows interactively when possible, otherwise state scope limits explicitly (see [LLM audit blind spots](references/hci-research-and-ai-ux.md#llm-destekli-ux-denetiminin-kör-noktaları)).
+Keyboard tab order, true hit-target area, screen-reader behavior, network latency, and conversion rates cannot be verified from a screenshot. Mark them **Unverified**; never treat visual pixel estimates as implementation values or claim untested code works live. When auditing a live page or browser DOM, execute [`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js) to turn hit-target size, text contrast, missing accessible labels, and 320px horizontal overflow from **Unverified** into **Measurement**. Multimodal LLM/VLM audits are strong on single-screen layout issues but carry blind spots on cross-screen flow consistency, component conventions, user control, and click-triggered runtime behavior; verify live flows interactively when possible, otherwise state scope limits explicitly (see [LLM audit blind spots](references/hci-research-and-ai-ux.md#blind-spots-of-llm-assisted-ux-auditing)).
 
 Tag every major finding with one evidence label (localize labels to the user's language, e.g., Turkish: `Gözlem / Ölçüm / Hipotez / Doğrulanamadı`):
 

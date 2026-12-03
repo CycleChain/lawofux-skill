@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>lawofux — Laws of UX + HCI/arXiv Research Agent Skill | CycleChain</title>
+  <meta name="description" content="Evidence-grounded UI/UX design, audit, and live DOM measurement Agent Skill covering 30 Laws of UX, peer-reviewed HCI & 2024–2026 arXiv research, dark patterns, and Agentic UI.">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <style>
+    :root {
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --surface-alt: #f5f5f4;
+      --ink: #111827;
+      --muted: #4b5563;
+      --border: #d6d3d1;
+      --accent: #b91c1c;
+      --accent-soft: #fef2f2;
+      --ok: #166534;
+      --ok-bg: #f0fdf4;
+      --warn: #92400e;
+      --warn-bg: #fffbeb;
+      --focus: #1d4ed8;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    a { color: #1d4ed8; text-underline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px;
+      background: var(--ink); color: #fff; padding: 12px 16px; z-index: 100;
+    }
+    .skip-link:focus { left: 12px; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 0;
+    }
+    .nav-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 1.05rem; color: var(--ink); text-decoration: none;
+      min-height: 44px; padding: 4px 0;
+    }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav-links a {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px;
+      text-decoration: none; color: var(--ink); font-weight: 500; border-radius: 8px;
+    }
+    .nav-links a:hover { background: var(--surface-alt); }
+    .hero { padding: 48px 0 32px; }
+    .eyebrow {
+      display: inline-block; font-size: 0.85rem; font-weight: 600;
+      background: #fef3c7; color: #78350f; padding: 4px 10px; border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: clamp(1.85rem, 4vw, 2.75rem); line-height: 1.15; margin: 0 0 14px; }
+    .lead { font-size: 1.1rem; color: var(--muted); max-width: 68ch; margin: 0 0 24px; }
+    .install-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px;
+    }
+    .install-cmd {
+      display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: var(--ink); color: #f9fafb; padding: 8px 10px 8px 16px;
+      border-radius: 10px; font-family: var(--mono); font-size: 0.92rem; max-width: 100%;
+    }
+    .install-cmd code { overflow-wrap: anywhere; }
+    button, .btn {
+      font: inherit; cursor: pointer; border-radius: 8px; min-height: 44px; min-width: 44px;
+      padding: 10px 16px; font-weight: 600; border: 1px solid transparent;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--ink); color: #fff; }
+    .btn-primary:hover { background: #1f2937; }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border); }
+    .btn-secondary:hover { background: var(--surface-alt); }
+    .btn-copy {
+      background: #374151; color: #fff; border: 1px solid #4b5563;
+      font-size: 0.85rem; padding: 6px 12px;
+    }
+    .btn-copy:hover { background: #4b5563; }
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px; margin: 24px 0 40px;
+    }
+    .stat {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .stat strong { display: block; font-size: 1.4rem; }
+    .stat span { color: var(--muted); font-size: 0.9rem; }
+    section { padding: 28px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 1.5rem; margin: 0 0 8px; }
+    .section-desc { color: var(--muted); margin: 0 0 20px; max-width: 72ch; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 16px;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+    }
+    .tab-btn[aria-selected="true"], .tab-btn[aria-pressed="true"] {
+      background: var(--ink); color: #fff; border-color: var(--ink);
+    }
+    .demo-grid {
+      display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 20px;
+    }
+    @media (max-width: 820px) { .demo-grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+    }
+    .panel-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-block; font-size: 0.8rem; font-weight: 700; padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .badge-bad { background: var(--accent-soft); color: var(--accent); border: 1px solid #fecaca; }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #bbf7d0; }
+    .probe-metrics {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px;
+    }
+    .metric-box {
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+    }
+    .metric-box.fail { background: var(--accent-soft); border-color: #fca5a5; color: var(--accent); }
+    .metric-box.pass { background: var(--ok-bg); border-color: #86efac; color: var(--ok); }
+    .metric-box strong { display: block; font-size: 1.2rem; }
+    .metric-box span { font-size: 0.82rem; }
+    .probe-list { margin: 0; padding-left: 18px; font-size: 0.88rem; color: var(--muted); }
+    .probe-list li { margin-bottom: 4px; }
+    pre {
+      margin: 0; padding: 16px; background: #111827; color: #f3f4f6;
+      border-radius: 10px; overflow-x: auto; font-family: var(--mono); font-size: 0.85rem; line-height: 1.5;
+    }
+    /* Intentional flawed-sandbox styles isolated strictly inside .flawed-box */
+    .flawed-box { border: 1px dashed #dc2626; padding: 14px; border-radius: 8px; background: #ffffff; }
+    .flawed-box .tiny-btn {
+      min-height: 0; min-width: 0; width: 18px; height: 18px; padding: 0;
+      font-size: 11px; line-height: 18px; border: 1px solid #d1d5db; background: #fff; color: #374151;
+    }
+    .flawed-box .low-contrast { color: #9ca3af; font-size: 13px; }
+    .flawed-box .raw-input {
+      display: block; width: 100%; padding: 8px; margin: 8px 0; border: 1px solid #d1d5db; border-radius: 4px;
+    }
+    .flawed-box .countdown {
+      background: #fee2e2; color: #991b1b; padding: 6px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: 600;
+    }
+    /* Fixed-sandbox styles */
+    .fixed-box { border: 1px solid #86efac; padding: 16px; border-radius: 8px; background: #ffffff; }
+    .fixed-box label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 0.92rem; }
+    .fixed-box .field-input {
+      display: block; width: 100%; min-height: 44px; padding: 10px 12px;
+      border: 1px solid #6b7280; border-radius: 8px; font: inherit;
+    }
+    .fixed-box .hint { font-size: 0.85rem; color: var(--muted); margin: 4px 0 12px; }
+    .fixed-box .alert-ok {
+      background: var(--ok-bg); color: var(--ok); border: 1px solid #86efac;
+      padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; margin-top: 12px;
+    }
+    .fixed-box .alert-err {
+      background: var(--accent-soft); color: var(--accent); border: 1px solid #fca5a5;
+      padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; margin: 12px 0;
+    }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+    .provenance {
+      display: inline-block; font-family: var(--mono); font-size: 0.78rem;
+      background: #eff6ff; color: #1e40af; padding: 2px 8px; border-radius: 6px;
+    }
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 0 40px;
+      color: var(--muted); font-size: 0.9rem;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+  <script src="dom_ux_probe.js" onerror="var s=document.createElement('script');s.src='../scripts/dom_ux_probe.js';document.head.appendChild(s);"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header>
+    <div class="wrap nav-bar">
+      <a class="brand" href="#main-content">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 13.5C3 12.1193 4.11929 11 5.5 11H9V21H5.5C4.11929 21 3 19.8807 3 18.5V13.5Z" fill="#FFD400"/>
+          <path d="M15 7H18.5C19.8807 7 21 8.11929 21 9.5V18.5C21 19.8807 19.8807 21 18.5 21H15V7Z" fill="#F75858"/>
+          <path d="M9 5.5C9 4.11929 10.1193 3 11.5 3H12.5C13.8807 3 15 4.11929 15 5.5V21H9V5.5Z" fill="#FFA43D"/>
+        </svg>
+        <span>CycleChain / lawofux-skill</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#sandbox">Live DOM Probe</a>
+        <a href="#components">Components</a>
+        <a href="https://github.com/CycleChain/lawofux-skill">GitHub</a>
+        <a href="https://github.com/CycleChain/lawofux-skill/releases">Releases</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="wrap">
+    <div class="hero">
+      <span class="eyebrow">Open-Source Agent Skill · MIT License</span>
+      <h1>Evidence-Grounded Laws of UX &amp; Agentic UI Auditing</h1>
+      <p class="lead">
+        Stop letting AI agents guess click targets, invent UX scores, or suggest dark patterns.
+        <code>lawofux</code> combines all 30 Laws of UX, 35+ verified HCI &amp; 2024–2026 arXiv studies,
+        WCAG 2.2 checks, and a zero-dependency live DOM probe.
+      </p>
+      <div class="install-row">
+        <div class="install-cmd">
+          <code id="install-text">npx skills add CycleChain/lawofux-skill</code>
+          <button type="button" class="btn-copy" id="copy-install">Copy</button>
+        </div>
+        <a class="btn btn-secondary" href="https://github.com/CycleChain/lawofux-skill/blob/main/SKILL.md">Read SKILL.md</a>
+      </div>
+
+      <div class="stats" aria-label="Key capabilities">
+        <div class="stat"><strong>30 Laws + 35+ Papers</strong><span>CHI, CSCW, UIST, TOCHI &amp; 2024–2026 arXiv</span></div>
+        <div class="stat"><strong>Live DOM Probe</strong><span>Zero-dep WCAG 2.2 target, contrast &amp; label checks</span></div>
+        <div class="stat"><strong>Dark Patterns + AI UX</strong><span>Commercial, WCAG/EAA &amp; LLM dialogue checks</span></div>
+        <div class="stat"><strong>4 Stack Examples</strong><span>HTML/CSS, React/shadcn, Dear ImGui C++, SwiftUI</span></div>
+      </div>
+    </div>
+
+    <section id="sandbox" aria-labelledby="sandbox-title">
+      <h2 id="sandbox-title">Interactive Before / After + Live <code>runDomUxProbe()</code></h2>
+      <p class="section-desc">
+        Toggle between a flawed interface and its <code>lawofux</code>-patched version, then run the real
+        zero-dependency <code>scripts/dom_ux_probe.js</code> directly against the sandbox DOM.
+      </p>
+
+      <div class="toolbar">
+        <div class="tabs" role="tablist" aria-label="Audit scenario">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-scenario="checkout">Checkout &amp; Dark Patterns</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-scenario="form">Form Error Recovery</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-scenario="agent">AI Agent Checkpoint</button>
+        </div>
+        <div class="tabs" role="group" aria-label="Sandbox state">
+          <button type="button" class="tab-btn" aria-pressed="true" id="mode-before">Before (Flawed)</button>
+          <button type="button" class="tab-btn" aria-pressed="false" id="mode-after">After (Fixed)</button>
+          <button type="button" class="btn-primary" id="run-probe-btn">Run Live Probe</button>
+        </div>
+      </div>
+
+      <div class="demo-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <strong id="sandbox-heading">Checkout — Flawed UI</strong>
+            <span id="sandbox-badge" class="badge badge-bad">Flawed</span>
+          </div>
+          <div id="sandbox-root"></div>
+        </div>
+
+        <div class="panel" aria-live="polite">
+          <div class="panel-head">
+            <strong>Live <code>runDomUxProbe()</code> Output</strong>
+            <span id="probe-status" class="badge badge-bad">Ready</span>
+          </div>
+          <div class="probe-metrics" id="probe-metrics"></div>
+          <p style="margin:0 0 6px;font-weight:600;font-size:0.9rem;">Measured Details</p>
+          <ul class="probe-list" id="probe-details"></ul>
+          <p style="margin:12px 0 6px;font-weight:600;font-size:0.9rem;">Still Unverified (Cannot Prove Statically)</p>
+          <ul class="probe-list" id="probe-unverified"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="components" aria-labelledby="components-title">
+      <h2 id="components-title">Copy-Paste Cross-Language Examples</h2>
+      <p class="section-desc">
+        Zero-dependency reference components applying <code>lawofux</code> across web, React/shadcn, native C++20 Dear ImGui, and SwiftUI.
+      </p>
+
+      <div class="toolbar">
+        <div class="tabs" role="tablist" aria-label="Component language">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-code="html">HTML + CSS</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-code="shadcn">React / shadcn</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-code="imgui">Dear ImGui (C++20)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-code="swiftui">SwiftUI</button>
+        </div>
+        <div class="tabs">
+          <button type="button" class="btn-secondary" id="copy-code">Copy Snippet</button>
+          <a class="btn btn-secondary" id="view-source" href="https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/accessible-form-recovery.html">Full Source</a>
+        </div>
+      </div>
+
+      <pre><code id="code-display"></code></pre>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      Built by <a href="https://cyclechain.io">CycleChain</a> · MIT License · Inspired by Jon Yablonski's
+      <a href="https://lawsofux.com/">Laws of UX</a> (original site content is CC BY-NC-ND 4.0 and not reproduced here).
+    </div>
+  </footer>
+
+  <script>
+    const SCENARIOS = {
+      checkout: {
+        title: 'Checkout',
+        before: `
+          <div class="flawed-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+              <strong>Express Checkout</strong>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="tiny-btn" tabindex="2">?</button>
+                <button type="button" class="tiny-btn" tabindex="3">x</button>
+              </div>
+            </div>
+            <p class="countdown">Offer expires in 01:59 — act now!</p>
+            <input class="raw-input" type="email" placeholder="Work email">
+            <p class="low-contrast">Auto-enrolled Care+ protection ($19/mo) billed after trial.</p>
+            <div class="row-actions">
+              <button type="button" class="btn-primary">Pay $49</button>
+              <a href="#sandbox" class="low-contrast">No thanks, I prefer risking my order</a>
+            </div>
+          </div>`,
+        after: `
+          <div class="fixed-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong>Order Summary</strong>
+              <button type="button" class="btn-secondary" aria-label="Close checkout">Close</button>
+            </div>
+            <p style="margin:8px 0;"><strong>Total due today: $49.00</strong> (one-time). Optional Care+ ($19/mo) is unchecked by default.</p>
+            <label for="co-email">Receipt email</label>
+            <input id="co-email" class="field-input" type="email" autocomplete="email" aria-describedby="co-hint">
+            <p id="co-hint" class="hint">Receipt and invoice link will be sent here.</p>
+            <label style="display:flex;align-items:center;gap:8px;min-height:44px;font-weight:500;">
+              <input type="checkbox" style="width:20px;height:20px;"> Add Care+ protection (+$19/mo, cancel anytime)
+            </label>
+            <div class="row-actions">
+              <button type="button" class="btn-primary">Complete order ($49.00)</button>
+              <button type="button" class="btn-secondary">Cancel</button>
+            </div>
+          </div>`,
+      },
+      form: {
+        title: 'Form Error Recovery',
+        before: `
+          <div class="flawed-box">
+            <strong>Account Details</strong>
+            <input class="raw-input" type="text" placeholder="Full name" tabindex="4">
+            <input class="raw-input" type="tel" placeholder="Phone (digits only, no spaces)">
+            <p class="low-contrast">Error: Invalid input. All fields were cleared for security.</p>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="tiny-btn">i</button>
+              <button type="button" class="tiny-btn">✓</button>
+            </div>
+          </div>`,
+        after: `
+          <div class="fixed-box">
+            <strong>Account Details</strong>
+            <div role="alert" class="alert-err">Check the phone field below. Your name was preserved.</div>
+            <label for="f-name">Full name</label>
+            <input id="f-name" class="field-input" type="text" value="Deniz Kaya">
+            <label for="f-phone" style="margin-top:10px;">Phone number</label>
+            <input id="f-phone" class="field-input" type="tel" value="+90 555 010 20 30" aria-describedby="f-phone-hint">
+            <p id="f-phone-hint" class="hint">Spaces and dashes are accepted and normalized transparently.</p>
+            <div class="row-actions">
+              <button type="button" class="btn-primary">Save changes</button>
+            </div>
+          </div>`,
+      },
+      agent: {
+        title: 'AI Agent Checkpoint',
+        before: `
+          <div class="flawed-box">
+            <strong>Billing Agent</strong>
+            <p class="low-contrast">Everything looks amazing! I already sent 42 invoices automatically.</p>
+            <input class="raw-input" type="text" placeholder="Ask me anything..." tabindex="5">
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="tiny-btn">↻</button>
+              <button type="button" class="tiny-btn">✓</button>
+            </div>
+          </div>`,
+        after: `
+          <div class="fixed-box">
+            <strong>Checkpoint: Review 42 Draft Invoices Before Sending</strong>
+            <p style="margin:8px 0;">2 flagged exceptions are unchecked by default. Verify source records before approving.</p>
+            <div style="border:1px solid #d6d3d1;border-radius:8px;padding:10px;margin-bottom:10px;">
+              <label style="display:flex;align-items:center;gap:8px;min-height:44px;margin:0;">
+                <input type="checkbox" style="width:20px;height:20px;">
+                <span>INV-1042 · $1,850 (+22% vs last month)</span>
+                <span class="provenance">CRM#8841</span>
+              </label>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="btn-primary">Send 40 approved drafts</button>
+              <button type="button" class="btn-secondary">Stop &amp; keep drafts</button>
+            </div>
+          </div>`,
+      },
+    };
+
+    const SNIPPETS = {
+      html: {
+        url: 'https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/accessible-form-recovery.html',
+        code: `<!-- Accessible error recovery: preserves valid inputs, 44px targets, role="alert" -->
+<div id="err-summary" role="alert" tabindex="-1" hidden></div>
+<label for="phone">Phone number</label>
+<input id="phone" name="phone" type="tel" aria-describedby="phone-hint phone-err" />
+<p id="phone-hint">Spaces and hyphens are accepted and normalized transparently.</p>
+<p id="phone-err" class="field-error" hidden></p>
+<button type="submit" style="min-height:44px;min-width:44px;">Save profile</button>`,
+      },
+      shadcn: {
+        url: 'https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/shadcn-ai-checkpoint.tsx',
+        code: `// 4-state Agentic Checkpoint: scoping -> checkpoint -> executing -> done
+// Provenance badges (Vasconcelos 2023) + unchecked exceptions (Bucinca 2021) + Stop (Wang 2026)
+<section className="rounded-xl border bg-card p-6 text-card-foreground">
+  <div role="status" aria-live="polite">
+    {stage === 'executing' && <button onClick={stopRemaining}>Stop remaining</button>}
+  </div>
+  {items.map((row) => (
+    <label key={row.id} className="flex min-h-11 items-center gap-3">
+      <input type="checkbox" checked={selected.has(row.id)} onChange={() => toggle(row.id)} />
+      <span>{row.summary}</span>
+      <a href={row.sourceUrl} className="text-xs underline">{row.provenanceId}</a>
+    </label>
+  ))}
+</section>`,
+      },
+      imgui: {
+        url: 'https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/imgui-inspector-panel.cpp',
+        code: `// Dear ImGui (C++20): DPI-scaled targets, Undo snapshot, isolated Danger Zone
+const float btn_h = ImGui::GetFrameHeight() * 1.35f; // Fitts + DPI scaling
+if (ImGui::Button("Apply & Save", ImVec2(0.0f, btn_h))) {
+  state.last_saved_snapshot = state.current; // Tesler undo safety
+  StartAsyncSave(state);
+}
+ImGui::SameLine();
+if (ImGui::Button("Undo", ImVec2(0.0f, btn_h))) { state.current = state.last_saved_snapshot; }
+ImGui::SeparatorText("Danger Zone"); // Spatially separated from Save
+if (!state.confirm_delete) {
+  if (ImGui::Button("Delete Asset...", ImVec2(0.0f, btn_h))) state.confirm_delete = true;
+} else {
+  if (ImGui::Button("Confirm Permanent Delete", ImVec2(0.0f, btn_h))) DeleteAsset(state);
+  ImGui::SameLine();
+  if (ImGui::Button("Cancel", ImVec2(0.0f, btn_h))) state.confirm_delete = false;
+}`,
+      },
+      swiftui: {
+        url: 'https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/swiftui-mobile-action-sheet.swift',
+        code: `// SwiftUI: FFitts + Apple HIG >= 44pt targets, thumb-zone primary CTA, neutral cancel
+VStack(spacing: 16) {
+  Button("Keep Current Plan ($12/mo)") { onKeep() }
+    .frame(maxWidth: .infinity, minHeight: 44)
+    .contentShape(Rectangle())
+    .accessibilityHint("Retains monthly billing at twelve dollars.")
+  Button("Cancel Subscription", role: .destructive) { showConfirm = true }
+    .frame(maxWidth: .infinity, minHeight: 44)
+    .contentShape(Rectangle())
+}`,
+      },
+    };
+
+    let currentScenario = 'checkout';
+    let currentMode = 'before';
+    let currentCode = 'html';
+
+    function renderSandbox() {
+      const s = SCENARIOS[currentScenario];
+      document.getElementById('sandbox-heading').textContent =
+        `${s.title} — ${currentMode === 'before' ? 'Flawed UI' : 'lawofux Fixed UI'}`;
+      const badge = document.getElementById('sandbox-badge');
+      badge.textContent = currentMode === 'before' ? 'Flawed' : 'Fixed';
+      badge.className = `badge ${currentMode === 'before' ? 'badge-bad' : 'badge-ok'}`;
+      document.getElementById('sandbox-root').innerHTML = s[currentMode];
+      runProbeNow();
+    }
+
+    function runProbeNow() {
+      if (typeof window.runDomUxProbe !== 'function') return;
+      const root = document.getElementById('sandbox-root');
+      const res = window.runDomUxProbe(document, window, root);
+      const m = res.measured;
+      const totalIssues =
+        m.targetSpacing.aaFailures.length +
+        m.contrastFailures.count +
+        m.unlabeledFormControls.count +
+        m.positiveTabindex.count +
+        m.imagesMissingAlt.count +
+        (m.horizontalOverflow.hasOverflow ? 1 : 0) +
+        m.autoplayMedia.count;
+
+      const status = document.getElementById('probe-status');
+      status.textContent = totalIssues === 0 ? '0 measured failures' : `${totalIssues} measured failures`;
+      status.className = `badge ${totalIssues === 0 ? 'badge-ok' : 'badge-bad'}`;
+
+      const cards = [
+        ['Target AA (<24px)', m.targetSpacing.aaFailures.length],
+        ['Contrast (<4.5:1)', m.contrastFailures.count],
+        ['Unlabeled Inputs', m.unlabeledFormControls.count],
+        ['Positive tabindex', m.positiveTabindex.count],
+      ];
+      document.getElementById('probe-metrics').innerHTML = cards
+        .map(([label, val]) => `<div class="metric-box ${val > 0 ? 'fail' : 'pass'}"><strong>${val}</strong><span>${label}</span></div>`)
+        .join('');
+
+      const details = [];
+      for (const f of m.targetSpacing.aaFailures) {
+        details.push(`Target ${f.selector}: ${f.width}×${f.height}px collides with ${f.collidingWith.join(', ')}`);
+      }
+      for (const c of m.contrastFailures.items) {
+        details.push(`Contrast ${c.selector} ("${c.text}"): ${c.ratio}:1 < ${c.threshold}:1`);
+      }
+      for (const u of m.unlabeledFormControls.items) {
+        details.push(`Unlabeled ${u.selector} (${u.placeholderOnly ? 'placeholder-only' : 'no label'})`);
+      }
+      for (const t of m.positiveTabindex.items) {
+        details.push(`Positive tabindex=${t.tabIndex} on ${t.selector}`);
+      }
+      if (details.length === 0) details.push('No measurable DOM failures detected in this container.');
+
+      document.getElementById('probe-details').innerHTML = details
+        .map((d) => `<li>${d.replace(/</g, '&lt;')}</li>`).join('');
+      document.getElementById('probe-unverified').innerHTML = res.unverified
+        .map((u) => `<li>${u}</li>`).join('');
+    }
+
+    function renderCode() {
+      const item = SNIPPETS[currentCode];
+      document.getElementById('code-display').textContent = item.code;
+      document.getElementById('view-source').href = item.url;
+    }
+
+    document.querySelectorAll('[data-scenario]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentScenario = btn.dataset.scenario;
+        document.querySelectorAll('[data-scenario]').forEach((b) =>
+          b.setAttribute('aria-selected', String(b === btn)));
+        renderSandbox();
+      });
+    });
+
+    document.getElementById('mode-before').addEventListener('click', () => {
+      currentMode = 'before';
+      document.getElementById('mode-before').setAttribute('aria-pressed', 'true');
+      document.getElementById('mode-after').setAttribute('aria-pressed', 'false');
+      renderSandbox();
+    });
+
+    document.getElementById('mode-after').addEventListener('click', () => {
+      currentMode = 'after';
+      document.getElementById('mode-before').setAttribute('aria-pressed', 'false');
+      document.getElementById('mode-after').setAttribute('aria-pressed', 'true');
+      renderSandbox();
+    });
+
+    document.getElementById('run-probe-btn').addEventListener('click', runProbeNow);
+
+    document.querySelectorAll('[data-code]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentCode = btn.dataset.code;
+        document.querySelectorAll('[data-code]').forEach((b) =>
+          b.setAttribute('aria-selected', String(b === btn)));
+        renderCode();
+      });
+    });
+
+    document.getElementById('copy-install').addEventListener('click', async (e) => {
+      try {
+        await navigator.clipboard.writeText(document.getElementById('install-text').textContent);
+        e.target.textContent = 'Copied';
+        setTimeout(() => { e.target.textContent = 'Copy'; }, 1500);
+      } catch {}
+    });
+
+    document.getElementById('copy-code').addEventListener('click', async (e) => {
+      try {
+        await navigator.clipboard.writeText(SNIPPETS[currentCode].code);
+        e.target.textContent = 'Copied';
+        setTimeout(() => { e.target.textContent = 'Copy Snippet'; }, 1500);
+      } catch {}
+    });
+
+    window.addEventListener('load', () => {
+      renderSandbox();
+      renderCode();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!--
+  lawofux Example — Accessible Form & Error Recovery (Vanilla HTML + CSS + JS)
+  Before (Flawed): placeholder-only fields, form.reset() wiping valid input on server errors, strict phone regex, 18px targets.
+  lawofux Principles: Working Memory, Cognitive Load, Peak-End Rule, Postel's Law, Fitts's Law, WCAG 2.2 (1.4.3, 2.5.8, 3.3.1, 4.1.2).
+  After (Fixed): persistent labels, aria-describedby hints/errors, preserved input + focus transfer on server rejection,
+  visible Postel phone normalization without guessing ambiguous intent, >=44x44 CSS px targets, >=4.5:1 contrast, reduced motion.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Billing Contact — Accessible Form Recovery (lawofux)</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: 16px; font: 16px/1.5 system-ui, sans-serif; color: #0f172a; background: #f8fafc; }
+    .card { max-width: 440px; margin: 20px auto; padding: 24px; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; }
+    h1 { margin: 0 0 6px; font-size: 1.35rem; }
+    .lead, .hint { color: #475569; } /* >=7.5:1 on #fff */
+    .lead { margin: 0 0 18px; font-size: 0.9375rem; }
+    .field { margin-bottom: 16px; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; }
+    input { width: 100%; min-height: 44px; padding: 10px 12px; font: inherit; color: #0f172a; background: #fff; border: 1.5px solid #64748b; border-radius: 8px; }
+    input[aria-invalid="true"] { border-color: #b91c1c; background: #fef2f2; }
+    .hint { margin: 6px 0 0; font-size: 0.875rem; }
+    .feedback { margin: 4px 0 0; font-size: 0.875rem; font-weight: 500; min-height: 1.25em; }
+    .feedback[data-state="error"] { color: #b91c1c; } /* 6.4:1 */
+    .feedback[data-state="info"] { color: #166534; }  /* 7.2:1 */
+    .banner { padding: 12px 14px; margin-bottom: 16px; border-radius: 8px; font-size: 0.9375rem; border: 1.5px solid; }
+    .banner[hidden] { display: none; }
+    .banner[data-tone="error"] { color: #991b1b; background: #fef2f2; border-color: #b91c1c; }
+    .banner[data-tone="success"] { color: #166534; background: #f0fdf4; border-color: #15803d; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+    button { min-height: 44px; min-width: 44px; padding: 10px 18px; font: inherit; font-weight: 600; border-radius: 8px; cursor: pointer; transition: background-color 140ms ease; }
+    .btn-primary { background: #1d4ed8; color: #fff; border: 1.5px solid #1d4ed8; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-secondary { background: #fff; color: #0f172a; border: 1.5px solid #64748b; }
+    .btn-secondary:hover { background: #f1f5f9; }
+    input:focus-visible, button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Update billing contact</h1>
+    <p class="lead">Valid inputs stay preserved if the server rejects an entry.</p>
+    <div id="form-banner" class="banner" role="alert" aria-live="assertive" hidden></div>
+    <form id="contact-form" novalidate>
+      <div class="field">
+        <label for="full-name">Full name</label>
+        <input id="full-name" name="fullName" type="text" autocomplete="name" required aria-describedby="name-hint name-error" />
+        <p id="name-hint" class="hint">Shown on invoices and billing receipts.</p>
+        <p id="name-error" class="feedback" data-state="error"></p>
+      </div>
+      <div class="field">
+        <label for="email">Work email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-hint email-error" />
+        <p id="email-hint" class="hint">Submit <code>taken@example.com</code> to test server error recovery.</p>
+        <p id="email-error" class="feedback" data-state="error"></p>
+      </div>
+      <div class="field">
+        <label for="phone">Phone number</label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="phone-hint phone-feedback" />
+        <p id="phone-hint" class="hint">Spaces, dots, dashes, or parentheses accepted (e.g., (415) 555 0199).</p>
+        <p id="phone-feedback" class="feedback" aria-live="polite"></p>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn-primary">Save contact</button>
+        <button type="button" id="fill-demo" class="btn-secondary">Fill rejection test</button>
+      </div>
+    </form>
+  </main>
+  <script>
+    const form = document.getElementById('contact-form');
+    const banner = document.getElementById('form-banner');
+    const fields = {
+      fullName: { el: document.getElementById('full-name'), msg: document.getElementById('name-error') },
+      email: { el: document.getElementById('email'), msg: document.getElementById('email-error') },
+      phone: { el: document.getElementById('phone'), msg: document.getElementById('phone-feedback') },
+    };
+    const setBanner = (tone, text) => { banner.hidden = !text; banner.dataset.tone = tone; banner.textContent = text; };
+    const setField = (key, state, text) => {
+      fields[key].el.setAttribute('aria-invalid', state === 'error' ? 'true' : 'false');
+      fields[key].msg.dataset.state = state;
+      fields[key].msg.textContent = text;
+    };
+
+    // Postel's Law: normalize harmless separators visibly; never invent a missing country code.
+    function normalizePhone(raw) {
+      const trimmed = raw.trim();
+      if (/[a-zA-Z]/.test(trimmed)) return { error: 'Enter digits and separators only (no letters).' };
+      const hasPlus = trimmed.startsWith('+');
+      const digits = trimmed.replace(/\D/g, '');
+      if (hasPlus && digits.length >= 10 && digits.length <= 15) return { normalized: `+${digits}`, changed: `+${digits}` !== trimmed };
+      if (!hasPlus && digits.length === 10) {
+        const out = `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+        return { normalized: out, changed: out !== trimmed };
+      }
+      return { error: 'Enter a 10-digit local number or include a country code like +44...' };
+    }
+
+    fields.phone.el.addEventListener('blur', () => {
+      if (!fields.phone.el.value.trim()) return;
+      const res = normalizePhone(fields.phone.el.value);
+      if (res.error) return setField('phone', 'error', res.error);
+      fields.phone.el.value = res.normalized;
+      setField('phone', 'info', res.changed ? `Formatted as ${res.normalized}.` : '');
+    });
+
+    document.getElementById('fill-demo').addEventListener('click', () => {
+      fields.fullName.el.value = 'Avery Chen';
+      fields.email.el.value = 'taken@example.com';
+      fields.phone.el.value = '(415) 555.0199';
+      setBanner('', '');
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setBanner('', '');
+      Object.keys(fields).forEach((k) => setField(k, '', ''));
+      const fullName = fields.fullName.el.value.trim();
+      const email = fields.email.el.value.trim();
+      fields.fullName.el.value = fullName;
+      fields.email.el.value = email;
+      const phone = normalizePhone(fields.phone.el.value);
+      let firstInvalid = null;
+      if (!fullName) { setField('fullName', 'error', 'Enter your full name.'); firstInvalid ??= 'fullName'; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setField('email', 'error', 'Enter a valid email such as name@company.com.'); firstInvalid ??= 'email'; }
+      if (phone.error) { setField('phone', 'error', phone.error); firstInvalid ??= 'phone'; }
+      else { fields.phone.el.value = phone.normalized; if (phone.changed) setField('phone', 'info', `Formatted as ${phone.normalized}.`); }
+      if (firstInvalid) { setBanner('error', 'Fix the highlighted field below. Your other inputs were kept.'); fields[firstInvalid].el.focus(); return; }
+
+      // Simulated HTTP 422: preserve all valid inputs (never call form.reset()) and focus offending field.
+      await new Promise((r) => setTimeout(r, 120));
+      if (email.toLowerCase() === 'taken@example.com') {
+        setField('email', 'error', 'This email is already assigned to another workspace.');
+        setBanner('error', 'Could not save: update Work email below. Your name and phone were preserved.');
+        fields.email.el.focus();
+        return;
+      }
+      setBanner('success', `Saved billing contact for ${fullName} (${email}).`);
+    });
+  </script>
+</body>
+</html>

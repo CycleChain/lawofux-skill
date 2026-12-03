@@ -1,5 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
 import {
   parseColor,
   compositeOver,
@@ -120,27 +122,27 @@ describe('evaluateTargetSpacing (WCAG 2.2 SC 2.5.8 & 2.5.5)', () => {
 });
 
 describe('runDomUxProbe guard & mock DOM contract', () => {
+  const makeEl = (tag, { attrs = {}, rect, style, text = '', parent = null } = {}) => ({
+    nodeType: 1,
+    tagName: tag.toUpperCase(),
+    id: attrs.id || '',
+    className: attrs.class || '',
+    textContent: text,
+    childNodes: text ? [{ nodeType: 3, nodeValue: text }] : [],
+    parentElement: parent,
+    muted: Boolean(attrs.muted),
+    hasAttribute: (name) => Object.prototype.hasOwnProperty.call(attrs, name),
+    getAttribute: (name) => (Object.prototype.hasOwnProperty.call(attrs, name) ? String(attrs[name]) : null),
+    getBoundingClientRect: () => rect,
+    closest: () => null,
+    _style: style,
+  });
+
   it('throws cleanly when called without document/window in Node', () => {
     assert.throws(() => runDomUxProbe(undefined, undefined), /requires browser document and window/);
   });
 
   it('returns measured, heuristicWarnings, and unverified sections on a minimal mock DOM', () => {
-    const makeEl = (tag, { attrs = {}, rect, style, text = '', parent = null } = {}) => ({
-      nodeType: 1,
-      tagName: tag.toUpperCase(),
-      id: attrs.id || '',
-      className: attrs.class || '',
-      textContent: text,
-      childNodes: text ? [{ nodeType: 3, nodeValue: text }] : [],
-      parentElement: parent,
-      muted: Boolean(attrs.muted),
-      hasAttribute: (name) => Object.prototype.hasOwnProperty.call(attrs, name),
-      getAttribute: (name) => (Object.prototype.hasOwnProperty.call(attrs, name) ? String(attrs[name]) : null),
-      getBoundingClientRect: () => rect,
-      closest: () => null,
-      _style: style,
-    });
-
     const inputEl = makeEl('input', {
       attrs: { type: 'email', placeholder: 'Email', tabindex: '2' },
       rect: { left: 0, top: 0, width: 16, height: 16 },
@@ -201,5 +203,180 @@ describe('runDomUxProbe guard & mock DOM contract', () => {
     assert.equal(report.measured.autoplayMedia.count, 1);
     assert.equal(report.heuristicWarnings.focusOutlineSuppressed.count, 1);
     assert.ok(Array.isArray(report.unverified) && report.unverified.length >= 4);
+  });
+
+  it('scopes queries and horizontal overflow to an explicit root container', () => {
+    const outsideInput = makeEl('input', {
+      attrs: { type: 'text', placeholder: 'Outside', tabindex: '5' },
+      rect: { left: 0, top: 0, width: 16, height: 16 },
+      style: {
+        display: 'block',
+        visibility: 'visible',
+        outlineStyle: 'none',
+        outlineWidth: '0px',
+        color: '#888888',
+        backgroundColor: '#ffffff',
+        fontSize: '14px',
+        fontWeight: '400',
+      },
+      text: 'Outside failure',
+    });
+    const outsideImg = makeEl('img', {
+      attrs: { src: 'outside.png' },
+      rect: { left: 0, top: 30, width: 50, height: 50 },
+      style: { display: 'block', visibility: 'visible' },
+    });
+    const outsideVideo = makeEl('video', {
+      attrs: { autoplay: '' },
+      rect: { left: 0, top: 90, width: 100, height: 50 },
+      style: { display: 'block', visibility: 'visible' },
+    });
+
+    const docLabel = makeEl('label', {
+      attrs: { for: 'scoped-email' },
+      rect: { left: 0, top: 0, width: 80, height: 20 },
+      style: { display: 'block', visibility: 'visible' },
+      text: 'Email address',
+    });
+    const scopedInput = makeEl('input', {
+      attrs: { id: 'scoped-email', type: 'email' },
+      rect: { left: 0, top: 20, width: 44, height: 44 },
+      style: {
+        display: 'block',
+        visibility: 'visible',
+        outlineStyle: 'solid',
+        outlineWidth: '2px',
+        color: '#000000',
+        backgroundColor: '#ffffff',
+        fontSize: '16px',
+        fontWeight: '400',
+      },
+    });
+    const scopedText = makeEl('p', {
+      rect: { left: 0, top: 70, width: 200, height: 20 },
+      style: {
+        display: 'block',
+        visibility: 'visible',
+        color: '#777777',
+        backgroundColor: '#ffffff',
+        fontSize: '14px',
+        fontWeight: '400',
+      },
+      text: 'Scoped low contrast',
+    });
+
+    const doc = {
+      documentElement: { scrollWidth: 1024 },
+      querySelectorAll(selector) {
+        if (selector === 'label[for]') return [docLabel];
+        if (selector.includes('a[href]')) return [outsideInput, scopedInput];
+        if (selector === '*') return [outsideInput, outsideImg, outsideVideo, scopedInput, scopedText];
+        if (selector.includes('select')) return [outsideInput, scopedInput];
+        if (selector === '[tabindex]') return [outsideInput];
+        if (selector === 'img') return [outsideImg];
+        if (selector.includes('video[autoplay]')) return [outsideVideo];
+        return [];
+      },
+    };
+
+    const makeRoot = (scrollWidth, clientWidth) => ({
+      scrollWidth,
+      clientWidth,
+      querySelectorAll(selector) {
+        if (selector.includes('a[href]')) return [scopedInput];
+        if (selector === '*') return [scopedInput, scopedText];
+        if (selector.includes('select')) return [scopedInput];
+        return [];
+      },
+    });
+
+    const win = {
+      innerWidth: 1024,
+      innerHeight: 768,
+      getComputedStyle: (el) => el._style,
+    };
+
+    const overflowingReport = runDomUxProbe(doc, win, makeRoot(420, 320));
+    assert.equal(overflowingReport.measured.targetSpacing.totalChecked, 1);
+    assert.equal(overflowingReport.measured.contrastFailures.count, 1);
+    assert.equal(overflowingReport.measured.contrastFailures.items[0].text, 'Scoped low contrast');
+    assert.equal(overflowingReport.measured.unlabeledFormControls.count, 0);
+    assert.equal(overflowingReport.measured.positiveTabindex.count, 0);
+    assert.equal(overflowingReport.measured.imagesMissingAlt.count, 0);
+    assert.equal(overflowingReport.measured.autoplayMedia.count, 0);
+    assert.equal(overflowingReport.heuristicWarnings.focusOutlineSuppressed.count, 0);
+    assert.equal(overflowingReport.measured.horizontalOverflow.hasOverflow, true);
+    assert.equal(overflowingReport.measured.horizontalOverflow.scrollWidth, 420);
+    assert.equal(overflowingReport.measured.horizontalOverflow.clientWidth, 320);
+    assert.equal(overflowingReport.measured.horizontalOverflow.overflowPx, 100);
+
+    // Non-overflowing container stays clean even when document itself overflows the viewport
+    doc.documentElement.scrollWidth = 1400;
+    const cleanRootReport = runDomUxProbe(doc, win, makeRoot(300, 320));
+    assert.equal(cleanRootReport.measured.horizontalOverflow.hasOverflow, false);
+    assert.equal(cleanRootReport.measured.horizontalOverflow.overflowPx, 0);
+  });
+
+  it('loads as a classic browser <script> via UMD/IIFE without type="module"', () => {
+    const code = fs.readFileSync(new URL('./dom_ux_probe.js', import.meta.url), 'utf8');
+    const buttonEl = makeEl('button', {
+      attrs: { id: 'cta' },
+      rect: { left: 0, top: 0, width: 44, height: 44 },
+      style: {
+        display: 'inline-block',
+        visibility: 'visible',
+        outlineStyle: 'solid',
+        outlineWidth: '2px',
+        color: '#000000',
+        backgroundColor: '#ffffff',
+        fontSize: '16px',
+        fontWeight: '600',
+      },
+      text: 'Continue',
+    });
+
+    const doc = {
+      documentElement: { scrollWidth: 320 },
+      querySelectorAll(selector) {
+        if (selector.includes('a[href]')) return [buttonEl];
+        if (selector === '*') return [buttonEl];
+        return [];
+      },
+    };
+    const win = {
+      innerWidth: 320,
+      innerHeight: 640,
+      getComputedStyle: (el) => el._style,
+    };
+    const sandbox = { window: win, document: doc };
+    sandbox.globalThis = sandbox;
+
+    vm.runInNewContext(code, sandbox, { filename: 'dom_ux_probe.js' });
+    // Re-running in the same VM context must not fail (DevTools paste / repeated injection)
+    vm.runInContext(code, sandbox, { filename: 'dom_ux_probe.js' });
+
+    assert.equal(typeof win.runDomUxProbe, 'function');
+    assert.equal(typeof sandbox.runDomUxProbe, 'function');
+    assert.equal(typeof win.DomUxProbe, 'object');
+    assert.equal(typeof sandbox.DomUxProbe, 'object');
+    assert.equal(win.DomUxProbe.runDomUxProbe, win.runDomUxProbe);
+    assert.equal(win.DomUxProbe.contrastRatio('#000000', '#ffffff'), 21);
+    for (const key of [
+      'parseColor',
+      'compositeOver',
+      'relativeLuminance',
+      'contrastRatio',
+      'evaluateTargetSpacing',
+      'runDomUxProbe',
+    ]) {
+      assert.equal(typeof win.DomUxProbe[key], 'function');
+    }
+
+    const report = win.runDomUxProbe();
+    assert.equal(report.viewport.width, 320);
+    assert.equal(report.viewport.height, 640);
+    assert.equal(report.measured.targetSpacing.totalChecked, 1);
+    assert.equal(report.measured.contrastFailures.count, 0);
+    assert.equal(report.measured.horizontalOverflow.hasOverflow, false);
   });
 });

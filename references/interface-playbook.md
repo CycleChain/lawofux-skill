@@ -59,7 +59,7 @@ Başlamadan kısa bir çalışma özeti oluştur: kullanıcı, amaç, başlangı
 - Toplamı, tekrar eden ücreti, kapsamı ve zorunlu koşulu karar noktasında görünür tut. Kaldırılmış seçenekle azalmış yükü karıştırma.
 - Adres tekrarını azalt; farklı fatura/teslimat adresi gibi gerçek ihtiyaçlara kontrol bırak.
 - Sonuç belirsizse tekrar ödeme çağrısından önce işlemin durumunu açıklığa kavuştur; başarıyı sunucudan doğrulanan duruma bağla.
-- Gizli ücret, ön seçili pahalı paket, gerçek olmayan geri sayım, utandıran ret metni (confirmshaming) ve zorlaştırılmış iptal için [aldatıcı tasarım protokolünü](hci-research-and-ai-ux.md#aldatıcı-tasarım-dark-patterns-denetim-protokolü) kontrol et.
+- Gizli ücret, ön seçili pahalı paket, gerçek olmayan geri sayım, utandıran ret metni (confirmshaming) ve zorlaştırılmış iptal için [aldatıcı tasarım protokolünü](hci-research-and-ai-ux.md#deceptive-design-dark-patterns-audit-protocol) kontrol et.
 
 **Doğrula:** doğru paket seçimi, maliyetin anlaşılması, vazgeçme gerekçesi, hatadan kurtarma ve yanlış/tekrar işlem. Daha yüksek dönüşümü tek başına iyi deneyim sayma.
 
@@ -109,7 +109,7 @@ Başlamadan kısa bir çalışma özeti oluştur: kullanıcı, amaç, başlangı
 
 ### 8. Asistan, otomasyon ve AI/ajan arayüzleri
 
-**İlkeler ve çerçeveler:** Mental Model, Tesler, Postel, Cognitive Load, Peak-End; [AI ve otonom ajan rehberi](hci-research-and-ai-ux.md#ai-ve-otonom-ajan-arayüzleri).
+**İlkeler ve çerçeveler:** Mental Model, Tesler, Postel, Cognitive Load, Peak-End; [AI ve otonom ajan rehberi](hci-research-and-ai-ux.md#human-ai-and-autonomous-agent-interfaces).
 
 - **Rol, köken ve durum ayrımı:** Kullanıcının AI/ajanla etkileşime girdiğini, üretilen veri ile getirilen/doğrulanan kaynağın farkını (provenance) ve `taslak → öneri → çalışıyor → tamamlandı` durumlarını ayır. Gerçekleşmeyen eylemi başarılı gösterme.
 - **Aşırı güven (overreliance) ve doğrulama maliyeti:** Uzun, akıcı ama doğrulanması zor açıklamalar aşırı güveni azaltmaz. Açıklamayı kaynağa atlayan alıntı, fark görünümü (diff) veya somut veri bağlantısı olarak kur; yüksek riskli kararlarda orantılı bilişsel zorlama (önce kullanıcı seçimi veya onay kapısı) ekle ve öznel memnuniyet ödünleşimini izle.
