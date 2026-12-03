@@ -1,0 +1,15 @@
+interface:
+  display_name: Laws of UX Tasarım ve Denetim
+  short_description: 30 UX ilkesiyle tasarla, denetle ve doğrula
+  default_prompt: $lawofux kullanarak bu arayüzü görev akışı, kullanılabilirlik
+    ve erişilebilirlik açısından değerlendir; öncelikli sorunları somut düzeltmeler
+    ve kabul ölçütleriyle sun.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
