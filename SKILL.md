@@ -1,188 +1,180 @@
 ---
 name: lawofux
 description: >-
-  Apply all 30 Laws of UX principles and peer-reviewed HCI/arXiv research to
-  UI/UX design, interface audits, redesigns, user flows, onboarding, forms,
-  navigation, dashboards, checkout, AI/agentic interfaces, dark-pattern checks,
-  mobile and desktop interfaces. Use when asked to evaluate usability, explain a
-  design decision, improve task completion, review a screenshot/prototype/live UI,
-  or build an interface using user psychology. Includes Turkish guidance, detailed
-  principle references, modern HCI boundaries, evidence limits, accessibility
-  checks, prioritization, implementation criteria, and validation. Do not use for
-  purely backend work without a user-facing interaction or for an accessibility
-  compliance claim alone.
+  Apply all 30 Laws of UX principles, peer-reviewed HCI/arXiv research,
+  dark-pattern audits, AI/agentic UI guardrails, cognitive/mobile accessibility,
+  UX research protocols, and live DOM UX probing (scripts/dom_ux_probe.js) to
+  UI/UX design, audits, redesigns, forms, navigation, dashboards, checkout, and
+  assistant workflows. Responds in the user's language (e.g., English or
+  Turkish) with evidence tags, trade-off resolution, prioritization, and
+  observable acceptance criteria. Do not use for purely backend work without a
+  user-facing interaction or for a standalone accessibility compliance claim.
 ---
 
-# Laws of UX ile Tasarla ve Denetle
+# Design and Audit with Laws of UX
 
-Kullanıcının görevini daha anlaşılır, erişilebilir ve güvenilir hâle getir. Laws of UX ilkelerini sorun keşfetmek ve tasarım hipotezi üretmek için kullan; gerçek kullanıcı davranışının yerine koyma. Çıktı dilini kullanıcının diliyle eşleştir; ilke adlarını kaynaklarla karşılaştırılabilmeleri için İngilizce koru.
+Make the user's task clearer, more accessible, and more trustworthy. Use Laws of UX principles to surface usability risks and design hypotheses—never as a substitute for real user behavior. **Match the user's response language** (e.g., reply in Turkish for Turkish prompts, English for English prompts), while keeping Laws of UX principle names in English for direct source cross-referencing. Deep reference modules under `references/` are currently authored in Turkish; read and apply them in whatever language the user speaks.
 
-## 1. Kaynak ve başvuru düzeni
+## 1. Sources and Reference Routing
 
-Temel kaynak: Jon Yablonski, [Laws of UX](https://lawsofux.com/). İnceleme tarihi: **15 Kasım 2026**. Kapsam: İngilizce ana dizindeki 30 ilke, 8 makale, Info ve Book tanıtım sayfaları. Kitabın tamamının veya bütün dış bağlantıların incelendiğini varsayma.
+Primary source: Jon Yablonski, [Laws of UX](https://lawsofux.com/) (reviewed **November 15, 2026**; 30 English directory principles, 8 articles, Info and Book overview pages). Do not assume the full book or every outbound link was read.
 
-Bu skill'in iş akışı, denetim soruları, ürün senaryoları ve kabul ölçütleri özgün uygulama sentezidir. Kaynaktaki kısa açıklamalar ile bu önerileri ayır. Kaynak metinlerini, illüstrasyonları ve posterleri yeniden üretme. Kaynak sahipliğini ve doğrulama sınırlarını [kaynak kaydında](references/sources-and-evidence.md) koru.
+This skill's workflow, audit prompts, product patterns, and acceptance criteria are original syntheses. Separate brief source descriptions from your recommendations. Never reproduce source prose, illustrations, or posters (`CC BY-NC-ND 4.0`). Preserve attribution and verification boundaries in [sources-and-evidence.md](references/sources-and-evidence.md).
 
-İhtiyaca göre aşağıdaki dosyaları aç; her görevde bütün referansları yükleme:
+Load only the modules needed for the task—do not pull every reference on every request:
 
-| İhtiyaç | Oku |
+| Need | Open |
 | --- | --- |
-| Seçimler, zihinsel yük, hedefleme, hız, odak, ilerleme | [Biliş ve etkileşim: 10 ilke + 2 makale](references/cognition-and-action.md) |
-| Gruplama, alışkanlıklar, öğrenme, bellek, onboarding | [Algı ve zihinsel modeller: 10 ilke + 3 makale](references/perception-and-mental-models.md) |
-| Dikkat, tamamlama, karmaşıklık, dayanıklılık | [Davranış ve karmaşıklık: 10 ilke + 2 makale](references/behavior-and-complexity.md) |
-| Form, arama, checkout, dashboard, içerik, launcher, AI UI; erişilebilirlik ve ölçüm | [Uygulama ve doğrulama rehberi](references/interface-playbook.md) |
-| Modern HCI sınırları (FFitts, görsel arama), karanlık örüntüler, AI/ajan UX ve LLM denetim kör noktaları | [Modern HCI, karanlık örüntüler ve AI/ajan UX](references/hci-research-and-ai-ux.md) |
-| Kaynak kapsamı, 8. makale, birincil araştırmalar, arXiv/HCI kaydı, tartışmalı iddialar | [Kaynak ve kanıt kaydı](references/sources-and-evidence.md) |
+| Choices, cognitive load, targeting, speed, focus, progress | [Cognition and action: 10 principles + 2 articles](references/cognition-and-action.md) |
+| Grouping, habits, learning, memory, onboarding | [Perception and mental models: 10 principles + 3 articles](references/perception-and-mental-models.md) |
+| Attention, completion, complexity, resilience | [Behavior and complexity: 10 principles + 2 articles](references/behavior-and-complexity.md) |
+| Forms, search, checkout, dashboards, content, launchers, AI UI; WCAG 2.2 & INP | [Interface playbook](references/interface-playbook.md) |
+| Modern HCI limits (FFitts, visual search), dark patterns, AI/agent UX, LLM blind spots | [HCI research, dark patterns & AI/agent UX](references/hci-research-and-ai-ux.md) |
+| Cognitive/neurodivergent accessibility, mobile thumb zones, safe areas, RTL/i18n | [Inclusive and mobile UX](references/inclusive-and-mobile-ux.md) |
+| Usability testing, research protocols, A/B experiments, validity & sample limits | [Research and experiments](references/research-and-experiments.md) |
+| Source index, 8th article, primary studies, arXiv/HCI registry, disputed claims | [Sources and evidence](references/sources-and-evidence.md) |
+| Live webpage or browser DOM inspection (hit targets, contrast, labels, 320px overflow) | Run [dom_ux_probe.js](scripts/dom_ux_probe.js) to upgrade *Unverified* checks into *Measurement* |
 
-## 2. Önce kanıt sınırını belirle
+Worked output references: [checkout audit example](examples/checkout-audit.md) and [AI assistant audit example](examples/ai-assistant-audit.md).
 
-1. **Girdiyi sınıflandır:** canlı ürün, kod, prototip, ekran görüntüsü veya yalnızca fikir.
-2. **Görevi yaz:** kim, hangi bağlamda, hangi işi, hangi başarılı sonuca ulaşmak için yapıyor? Gerekliyse yeni kullanıcı ve uzman kullanıcıyı ayır.
-3. **Kısıtları çıkar:** cihaz/girdi biçimi, dil, erişilebilirlik gereksinimi, veri yoğunluğu, mevcut tasarım sistemi, teknik ve iş kısıtları.
-4. **Mevcut kanıtı incele:** ekran/akış, hata kayıtları, destek talepleri, kullanıcı araştırması ve analitik gerçekten sunulmuşsa bunlardan yararlan. Erişemediğin veriyi varmış gibi kullanma.
-5. **Eksik bağlamı yönet:** yararlı işi durdurmadan makul varsayımı belirt. Yalnızca tasarımı kökten değiştirecek eksik bilgi için odaklı soru sor.
+## 2. Set Evidence Boundaries First
 
-Ekran görüntüsünden klavye sırası, gerçek tıklama alanı, ekran okuyucu davranışı, ağ gecikmesi veya dönüşüm oranı doğrulanamaz. Bu alanları **doğrulanamadı** olarak işaretle; görselden ölçülen değerleri uygulama değeri sayma. Kodda tanımlı bir davranışın canlı ortamda başarıyla çalıştığını test etmeden iddia etme. Çok-kipli LLM denetimleri tek ekrandaki yerleşim sorunlarında güçlü olsa da ekranlar arası akış tutarlılığı, bileşen gelenekleri, kullanıcı kontrolü ve tıklama gerektiren çalışma zamanı davranışlarında kör nokta taşır; mümkünse canlı akışı etkileşimle doğrula, değilse kapsam sınırını açıkça yaz (ayrıntı: [Modern HCI ve LLM denetim sınırları](references/hci-research-and-ai-ux.md#llm-destekli-ux-denetiminin-kör-noktaları)).
+1. **Classify the input:** live product, source code, prototype, screenshot, or concept only.
+2. **Define the task:** who, in what context, doing what job, to reach what outcome? Separate novice vs. expert users when relevant.
+3. **Extract constraints:** device/input mode, language, accessibility needs, data density, existing design system, and technical/business constraints.
+4. **Inspect real evidence:** use screens/flows, error logs, support tickets, user research, or analytics only when actually supplied. Never fabricate missing data.
+5. **Handle missing context:** state reasonable assumptions without blocking useful work. Ask focused questions only when missing facts would fundamentally change the design.
 
-Her önemli bulguyu şu kanıt türlerinden biriyle etiketle:
+Keyboard tab order, true hit-target area, screen-reader behavior, network latency, and conversion rates cannot be verified from a screenshot. Mark them **Unverified**; never treat visual pixel estimates as implementation values or claim untested code works live. When auditing a live page or browser DOM, execute [`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js) to turn hit-target size, text contrast, missing accessible labels, and 320px horizontal overflow from **Unverified** into **Measurement**. Multimodal LLM/VLM audits are strong on single-screen layout issues but carry blind spots on cross-screen flow consistency, component conventions, user control, and click-triggered runtime behavior; verify live flows interactively when possible, otherwise state scope limits explicitly (see [LLM audit blind spots](references/hci-research-and-ai-ux.md#llm-destekli-ux-denetiminin-kör-noktaları)).
 
-- **Gözlem:** görülen ekran, okunmuş kod, kaydedilmiş hata veya doğrudan kullanıcı ifadesi.
-- **Ölçüm:** yöntemi, koşulu ve örneklemi belli test sonucu.
-- **Hipotez:** ilkeden türetilen, henüz denenmemiş olası etki.
-- **Doğrulanamadı:** mevcut girdinin göstermediği davranış veya eksik veri.
+Tag every major finding with one evidence label (localize labels to the user's language, e.g., Turkish: `Gözlem / Ölçüm / Hipotez / Doğrulanamadı`):
 
-## 3. Görev üzerinden incele
+- **Observation:** visible UI, read code, logged error, or direct user quote.
+- **Measurement:** test or probe result with explicit method, condition, and viewport/sample.
+- **Hypothesis:** principle-derived expected effect not yet empirically tested.
+- **Unverified:** behavior not observable from current inputs or missing data.
 
-### 3.1 Akışı çıkar
+## 3. Inspect Through the Task
 
-Başlangıç → anlama/bulma → karar → eylem → geri bildirim → sonuç/iyileşme adımlarını yaz. Her adımda kullanıcının görmesi, hatırlaması, seçmesi ve yapması gerekenleri çıkar. Gereksiz işi kaldır; gerekli bilgiyi erişilebilir tut.
+### 3.1 Map the flow
+Write out `entry → understand/locate → decide → act → feedback → outcome/recovery`. Identify what users must see, recall, choose, and do at each step; cut unnecessary work while keeping required context visible. Cover the happy path and relevant exceptions: first use, empty state, long text, loading, partial success, validation error, network failure, permission limits, cancel, back, and resume. Omit states irrelevant to the product.
 
-En az normal akışı ve ilgili istisnaları düşün: ilk kullanım, boş veri, uzun içerik, yükleme, kısmi başarı, doğrulama hatası, ağ hatası, yetki kısıtı, iptal, geri dönüş ve kaldığı yerden devam. Ürün için anlamsız durumları ekleme.
+### 3.2 Select relevant principles
+For a focused task, pick the **3–5** most explanatory principles (a working focus cap, not a UX law). For a deep audit, assess all 30 principles and tag each **relevant / supporting / not applicable / insufficient data**. Never invent artificial issues just to cite a principle.
 
-### 3.2 İlgili ilkeleri seç
+### 3.3 Explain the mechanism
+Ground every recommendation in this chain:
+**Observation → user impact → mechanism/principle → proposed change → trade-off → verification.**
+Never emit bare verdicts like "violates Hick's Law." Explain which comparison or step breaks and how the proposed change alters user effort.
 
-Dar bir görevde en açıklayıcı **3–5 ilkeyi** seç; bu sayı bir UX yasası değil, raporu odaklamak için çalışma tercihidir. Derin denetimde 30 ilkenin tamamını değerlendir; her birine **ilgili / destekleyici / uygulanamaz / veri yetersiz** durumu ver. Her ilke için yapay bir sorun üretme.
+### 3.4 Design or implement
+When the user asks to build or fix UI, deliver concrete design or code matching their stack and design system—not just an audit memo. When asked for review only, report findings without modifying code. Specify copy, states, layout relationships, interactions, and acceptance criteria. Prefer the smallest coherent root-cause fix over an unsolicited visual overhaul.
 
-### 3.3 Mekanizmayı açıkla
+### 3.5 Verify
+Re-evaluate the change on the target task. Proportionate to risk, verify keyboard/touch input, error recovery, narrow viewports (e.g., 320px), long copy, and slow connections. Never trade away task success, user control, or accessibility for aesthetics or raw click-through gains. Report executed checks separately from recommended tests.
 
-Her öneriyi şu zincirle temellendir:
+## 4. Thirty-Principle Decision Map
 
-**Gözlem → kullanıcıya etkisi → ilgili mekanizma/ilke → önerilen değişiklik → ödünleşim → doğrulama.**
+Quick-routing index only. Read the detailed reference card before citing a principle where nuance or boundary conditions apply.
 
-“Hick's Law'a aykırı” gibi tek başına bir hüküm verme. Örneğin, birbirinden ayırt edilemeyen paketlerin hangi karşılaştırmayı zorlaştırdığını ve önerilen gruplamanın neyi değiştirdiğini açıkla.
-
-### 3.4 Tasarla veya uygula
-
-Kullanıcı arayüz geliştirilmesini istiyorsa mevcut teknoloji ve tasarım sistemine uygun somut tasarım/kod üret; yalnızca denetim raporuyla yetinme. İnceleme isteniyorsa uygulamayı değiştirmeden bulguları sun. Bileşenlerin metinlerini, durumlarını, yerleşim ilişkilerini, etkileşimlerini ve kabul ölçütlerini belirle. Genel görsel yenileme yerine sorunun köküne dokunan en küçük tutarlı değişikliği tercih et.
-
-### 3.5 Doğrula
-
-Değişikliği ilgili görevde tekrar incele. Riskin gerektirdiği ölçüde gerçek klavye/dokunma, hata, dar ekran, uzun metin ve yavaş bağlantı davranışını kontrol et. Görev başarısını, kullanıcı kontrolünü ve erişilebilirliği estetik veya yalnızca tıklama artışına feda etme. Gerçekleştirilen ve önerilen testleri ayrı bildir.
-
-## 4. Otuz ilke için karar haritası
-
-Bu tablo hızlı yönlendirmedir. İlkeyi bir bulguda kullanmadan önce belirsizliğin veya özel koşulun bulunduğu ayrıntılı kartı oku.
-
-| İlke | Tasarımda sor | İlk müdahale / sınır |
+| Principle | Design question | First intervention / boundary |
 | --- | --- | --- |
-| Aesthetic-Usability Effect | Beğenilme ile görev başarısını karıştırıyor muyum? | Görsel düzeni iyileştir; başarı ve hata ölçümünü ayrıca yap. |
-| Choice Overload | Seçenekleri karşılaştırmak neden zor? | İlgili filtre, açıklayıcı fark ve karşılaştırma sun; sadece seçenek sayısını azaltma. |
-| Chunking | Hangi parçalar aynı anlamlı işe ait? | Başlık ve gruplarla ilişki kur; sayfalamayı otomatik çözüm sayma. |
-| Cognitive Bias | Varsayımımızı hangi kanıt çürütebilir? | Karşıt örnek ve farklı kullanıcı bağlamı ara; kullanıcıya yanlılık tanısı koyma. |
-| Cognitive Load | Kullanıcı gereksiz neyi hatırlıyor veya çözüyor? | Bilgiyi karar anında göster; gerekli karmaşıklığı gizleme. |
-| Doherty Threshold | Eylemin alındığı ve tamamlandığı anlar anlaşılır mı? | Hızlı, doğru geri bildirim sağla; 400 ms'yi evrensel SLA veya INP eşiği sayma. |
-| Fitts's Law | Hedefe ulaşmak ve doğru hedefi seçmek zor mu? | Gerçek tıklama alanını ve ayrımı iyileştir; görsel ikon boyutuna güvenme. |
-| Flow | Kullanıcının odaklı işi nerede kesiliyor? | Bağlamı ve ilerlemeyi koru; güvenlik/kritik onayı sırf akıcılık için kaldırma. |
-| Goal-Gradient Effect | Ne kadar iş kaldığı anlaşılır mı? | Gerçek ilerleme ve somut kalan adım göster; sahte ilerleme üretme. |
-| Hick's Law | Karar ayrımı ve seçenek belirsizliği nerede? | İsimlendir, grupla, gerektiğinde aşamalı göster; arama ile ezberden seçimi eşitleme. |
-| Jakob's Law | Hangi mevcut alışkanlık burada işe yarar? | Yerleşik davranışları koru; kanıtlı kullanıcı faydası için yeniliğe izin ver. |
-| Law of Common Region | Çerçeve gerçekten bir ilişki mi anlatıyor? | İlgili parçaları kapsa; ilgisiz bilgileri aynı kartta ilişkilendirme. |
-| Law of Proximity | Boşluk doğru ilişkiyi mi gösteriyor? | Etiket/alan ve satır/eylem ilişkisini dar ekranda da koru. |
-| Law of Prägnanz | Temsil anlaşılır mı, yoksa kullanıcı şekli mi çözüyor? | Açık biçim ve etiket kullan; minimalizmi hedef hâline getirme. |
-| Law of Similarity | Aynı görünenler aynı mı davranıyor? | Görünüm–anlam eşleşmesi kur; yalnızca renge dayanma. |
-| Law of Uniform Connectedness | Çizgi/bağ gerçekten bir ilişkiyi mi temsil ediyor? | Bağın yönünü ve anlamını göster; ilişkiyi metinle de erişilebilir kıl. |
-| Mental Model | Kullanıcı bu işlemin ne yapacağını düşünüyor? | Ürün iç yapısı yerine kullanıcı dili ve beklentileriyle tasarla. |
-| Miller's Law | Ekranlar arasında belleğe ne yükleniyor? | Tanıma ve anlamlı gruplama kullan; menüye 7±2 kotası koyma. |
-| Occam's Razor | Aynı ihtiyacı daha az varsayımla çözebilir miyiz? | Gereksiz mekanizmayı kaldır; gerekli açıklama/işlevi koru. |
-| Paradox of the Active User | Kullanıcı okumadan başladığında ilerleyebiliyor mu? | Yaparken öğrenme, bağlamsal yardım ve geri bulunabilir rehber sun. |
-| Pareto Principle | Hangi görevler değer ve sorunların çoğunu oluşturuyor? | Veriye göre önceliklendir; 80/20'yi ölçülmüş oran sayma. |
-| Parkinson's Law | Gereksiz süre ve adım nerede oluşuyor? | Sürtünmeyi azalt; kullanıcıya yapay süre baskısı yaratma. |
-| Peak-End Rule | Kritik an ve sonuç ne kadar anlaşılır/güvenilir? | Hata toparlanması ve kapanışı iyileştir; ara adımlardaki sorunu görmezden gelme. |
-| Postel's Law | Güvenle normalize edilebilir çeşitlilik var mı? | Zararsız biçim esnekliği sağla; belirsiz anlamı sessizce değiştirme. |
-| Selective Attention | Görev için gereken bilgi nerede kaçırılıyor? | Bilgiyi ilgili eyleme yaklaştır; her şeyi öne çıkarma. |
-| Serial Position Effect | Sıra göreve mi, varsayılan hatırlama etkisine mi dayanıyor? | Görev mantığını koru; kritik bilgiye baş/son konumun ötesinde erişim sağla. |
-| Tesler's Law | Gerekli karmaşıklığı kim taşıyor? | Sistem güvenle yapabiliyorsa üstlensin; kullanıcı kontrolünü koru. |
-| Von Restorff Effect | Hangi tek fark gerçekten anlam taşıyor? | Anlamlı önceliği ayırt et; bütün öğeleri vurgulayarak etkiyi yok etme. |
-| Working Memory | Kullanıcının zihninde taşıması gereken bağlam ne? | Karşılaştırmayı ve taslağı görünür tut; sabit kapasite sayısı varsayma. |
-| Zeigarnik Effect | Kesinti sonrası işi sürdürmek kolay mı? | Taslak ve devam noktası sağla; bellek/geri dönüş artışı garanti etme. |
+| Aesthetic-Usability Effect | Am I confusing visual appeal with task success? | Improve visual order; measure completion and errors separately. |
+| Choice Overload | Why is comparing options hard? | Provide relevant filters, clear diffs, and trade-offs; do not blindly cut options. |
+| Chunking | Which pieces belong to one meaningful step? | Group with clear headings; do not treat pagination as an automatic fix. |
+| Cognitive Bias | What evidence could refute our assumption? | Seek counter-examples and varied contexts; never diagnose bias onto users. |
+| Cognitive Load | What is the user forced to recall or decode? | Show needed facts at the decision point; do not hide essential complexity. |
+| Doherty Threshold | Are action receipt and completion unmistakable? | Give fast, accurate feedback; do not treat 400 ms as a universal SLA or INP cap. |
+| Fitts's Law | Is reaching and hitting the right target hard? | Expand real hit targets and spacing; do not trust visual icon bounds. |
+| Flow | Where is focused work interrupted? | Preserve context and progress; never strip critical safety confirmations for flow. |
+| Goal-Gradient Effect | Is remaining work clear and honest? | Show real progress and concrete remaining steps; never fake progress. |
+| Hick's Law | Where do decision ambiguity and scanning stall? | Label, group, and stage options; do not equate search with recall-based menus. |
+| Jakob's Law | Which existing user habits help here? | Keep established conventions; deviate only for evidence-backed user gain. |
+| Law of Common Region | Does this container signal a real relationship? | Enclose related items; do not box unrelated data into one card. |
+| Law of Proximity | Does whitespace encode the right pairing? | Preserve label/field and row/action pairing on narrow screens too. |
+| Law of Prägnanz | Is the form clear, or must users decode shapes? | Use explicit structure and labels; never chase minimalism as an end. |
+| Law of Similarity | Do identical-looking controls behave identically? | Align appearance with meaning; never rely on color alone. |
+| Law of Uniform Connectedness | Does a line/link represent a true relationship? | Show link direction and meaning; expose the relationship in text/semantics. |
+| Mental Model | What does the user expect this action to do? | Design around user language and expectations, not internal system architecture. |
+| Miller's Law | What is loaded into memory across screens? | Favor recognition and meaningful grouping; never enforce a 7±2 menu quota. |
+| Occam's Razor | Can we meet the need with fewer assumptions? | Remove unnecessary mechanisms; preserve needed guidance and functionality. |
+| Paradox of the Active User | Can someone progress without reading docs first? | Support learning-by-doing, inline help, and re-findable guidance. |
+| Pareto Principle | Which tasks drive most value or failures? | Prioritize with real data; never treat 80/20 as a measured ratio. |
+| Parkinson's Law | Where do needless steps or delays accumulate? | Cut workflow friction; never inject artificial countdown pressure. |
+| Peak-End Rule | Are critical moments and endings trustworthy? | Strengthen error recovery and completion clarity; do not neglect middle steps. |
+| Postel's Law | What harmless input variance can we normalize? | Accept flexible formats safely; never silently alter ambiguous intent. |
+| Selective Attention | Where is task-critical info missed? | Place cues next to the relevant action; do not highlight everything at once. |
+| Serial Position Effect | Does ordering fit the task or rely on recall? | Preserve task logic; keep critical items reachable beyond first/last slots. |
+| Tesler's Law | Who carries irreducible complexity? | Shift safe automation to the system while preserving user control. |
+| Von Restorff Effect | Which single distinction actually matters? | Highlight meaningful priority; over-highlighting destroys distinctiveness. |
+| Working Memory | What context must the user juggle mentally? | Keep comparisons and drafts visible; never assume a fixed capacity number. |
+| Zeigarnik Effect | Is resuming after interruption effortless? | Provide drafts and clear resume points; do not promise universal recall lift. |
 
-## 5. Çelişkileri çöz
+## 5. Resolve Tensions
 
-Önce görev başarısı, erişilebilirlik, veri doğruluğu ve kullanıcı kontrolünü koru. Sonra bağlama göre hız, öğrenilebilirlik, yoğunluk ve görsel karakter arasında karar ver. İki ilke çatışıyorsa iki makul seçenek ve seçim gerekçesi sun.
+Protect task completion, accessibility, data integrity, and user control first; then balance speed, learnability, density, and visual character for the context. When principles conflict, present two viable options with selection rationale.
 
-| Gerilim | Çözüm yolu |
+| Tension | Resolution path |
 | --- | --- |
-| Hick / Tesler | Seçeneği kaldırmadan önce gerekli olup olmadığını belirle; gelişmiş kontrole gerektiği yerde erişim bırak. |
-| Fitts / yoğun dashboard | Büyük hedef ve yeterli ayrım sağla; önemli karşılaştırmaları gereksiz ekranlara dağıtma. |
-| Jakob / yenilik | Kritik görevde tanıdık davranışı koru; yeni davranışı keşfedilebilir ve geri alınabilir kıl, deneyle karşılaştır. |
-| Aesthetic / erişilebilirlik | Marka ifadesini kontrast, okunurluk, odak ve açık etiketlerle birlikte çöz. |
-| Aşamalı gösterim / Working Memory | Sonraki adımda gereken özet ve seçimleri görünür tut; geri dönünce veriyi koru. |
-| Flow / kritik onay | Düşük riskli işte geri alma; geri döndürülemez sonuçta açık, orantılı kontrol kullan. |
-| Goal-Gradient / doğruluk | İlerlemeyi gerçek tamamlanma durumuna bağla; bilinmeyen sürede sahte yüzde verme. |
-| Postel / veri bütünlüğü | Biçimi esnek kabul et; anlam, izin ve iş kurallarını açıkça doğrula. |
-| AI akıcılığı / aşırı güven | AI çıktısını doğrulanabilir kanıtla destekle; kritik kararlarda doğrulama maliyetini düşür veya orantılı kontrol kapısı koy. |
-| Dönüşüm hedefi / kullanıcı özerkliği | Sahte aciliyet, gizli ücret, zor iptal ve dalkavuk sohbet yönlendirmesini reddet; açık karşılaştırma ve eşdeğer çıkış sun. |
+| Hick / Tesler | Confirm whether an option is necessary before cutting it; keep advanced controls reachable where needed. |
+| Fitts / dense dashboard | Provide adequate hit targets and spacing without scattering essential comparisons across extra screens. |
+| Jakob / novelty | Keep familiar behavior on critical tasks; make novel patterns discoverable, reversible, and test-validated. |
+| Aesthetic / accessibility | Express brand alongside contrast, legibility, visible focus, and explicit labels. |
+| Progressive disclosure / Working Memory | Keep summaries and prior choices visible at the next step; preserve input when navigating back. |
+| Flow / critical confirmation | Use undo for low-risk actions; use clear, proportionate confirmation gates for irreversible effects. |
+| Goal-Gradient / honesty | Tie progress indicators to real state; never show fake percentages for unknown durations. |
+| Postel / data integrity | Accept flexible formatting; validate semantics, permissions, and business rules explicitly. |
+| AI fluency / overreliance | Pair fluent AI output with low-cost verifiable provenance; add proportionate checkpoints on high-stakes actions. |
+| Conversion pressure / user autonomy | Reject fake urgency, hidden fees, obstructed exit, and sycophantic AI steering; offer honest comparisons and symmetric opt-out. |
 
-## 6. Önceliklendir
+## 6. Prioritize
 
-Şiddeti, kapsamı, kanıt güvenini ve uygulama maliyetini ayrı tut. Bunları matematiksel doğruluğu varmış gibi tek bir “UX puanı”na çarpma.
+Keep severity, scope, evidence confidence, and implementation cost separate. Never multiply them into a fake single "UX score."
 
-| Şiddet | Kullanıcı etkisi | Varsayılan sıra |
+| Severity | User impact | Default order |
 | --- | --- | --- |
-| S4 — Engelleyici | Ana görev tamamlanamıyor, veri kaybı oluşuyor veya bir kullanıcı grubu temel göreve erişemiyor. | Önce çöz. |
-| S3 — Ciddi | Sık/belirgin hata, büyük gecikme veya zor toparlanma var. | Sıradaki iyileştirme. |
-| S2 — Orta | Tekrar eden ama aşılabilir sürtünme veya belirsizlik var. | Etki ve maliyetle planla. |
-| S1 — Küçük | Görevi belirgin engellemeyen tutarlılık/görsel düzen sorunu var. | Uygun kapsamda birleştir. |
-| S0 — Bilgi | Doğrulanmış sorun yok; olumlu bulgu veya araştırma fırsatı var. | Sorun listesine şişirme olarak ekleme. |
+| S4 — Blocker | Core task cannot complete, data is lost, or a user group is locked out of an essential task. | Fix first. |
+| S3 — Serious | Frequent/clear errors, major delay, or hard recovery. | Next priority. |
+| S2 — Moderate | Recurring but surmountable friction or ambiguity. | Schedule by impact and cost. |
+| S1 — Minor | Consistency or visual polish issue not blocking the task. | Batch opportunistically. |
+| S0 — Info | No verified defect; positive finding or research opportunity. | Do not pad defect counts. |
 
-**Kapsam:** etkilenen görev/segment/sıklık; veri yoksa “bilinmiyor”. **Güven:** yüksek/orta/düşük ve neden. **Maliyet:** projeye göre göreli küçük/orta/büyük; tahmin olduğunu belirt. Ciddi fakat düşük güvenli iddiayı kesin hata gibi sunma; önce doğrulama adımını öner.
+**Scope:** affected task, segment, and frequency ("unknown" if no data). **Confidence:** high/medium/low with rationale. **Cost:** project-relative small/medium/large (explicitly marked as estimate). Never present a serious but low-confidence claim as a confirmed defect—propose verification first. This scale is a working convention of this skill, not a Laws of UX standard. Never downgrade an accessibility barrier solely because the affected user segment is small.
 
-Bu ölçek skill'in çalışma yöntemidir; Laws of UX tarafından yayımlanmış standart değildir. Erişilebilirlik engelini yalnızca kullanıcı sayısı düşük diye küçük sayma.
+## 7. Make Outputs Actionable
 
-## 7. Çıktıyı kullanılabilir hâle getir
+Scale length to the request and report in this order:
 
-İşin boyutuna uyarlayarak şu sırayla raporla:
+1. **Bottom line:** highest-impact user problem and recommended direction.
+2. **Scope & evidence:** reviewed screens/code/tasks, environment, assumptions, and *Unverified* items.
+3. **Priority findings:** concrete fixes using the finding schema below.
+4. **Design or implementation:** requested wireframe, flow, copy, component states, or code patch.
+5. **Verification:** checks already run, open uncertainties, and recommended tests/metrics.
+6. **Sources:** public primary URLs and standards actually used. Keep internal `references/` paths as working docs—cite primary public sources in user-facing deliverables.
 
-1. **Sonuç:** en önemli kullanıcı sorunu ve önerilen yön.
-2. **Kapsam/kanıt:** incelenen ekranlar, görevler, ortam; varsayımlar ve doğrulanamayanlar.
-3. **Öncelikli bulgular:** aşağıdaki formatta somut düzeltmeler.
-4. **Tasarım veya uygulama:** istenen wireframe, akış, metin, bileşen davranışı ya da kod.
-5. **Doğrulama:** yapılan testler, kalan belirsizlikler ve önerilen ölçüm.
-6. **Kaynak:** kullanılan ilke kartlarının dayandığı kamuya açık asıl URL'ler ve gerekli birincil kaynaklar. İç referans dosyalarını çalışma başvurusu olarak kullan; kullanıcıya verilen kaynakçada iç dosya yolları yerine özgün kaynakları göster.
-
-| Alan | Yazılacak içerik |
+| Field | Content |
 | --- | --- |
-| Kimlik ve yer | F-01, ekran/bileşen/akış adımı |
-| Kanıt | Gözlem/ölçüm/hipotez/doğrulanamadı; ekran veya dosya referansı |
-| Kullanıcı etkisi | Hangi görevin nasıl zorlaştığı |
-| İlke | En açıklayıcı 1–3 ilke ve mekanizma |
-| Öncelik | Şiddet, kapsam, güven ve maliyet ayrı ayrı |
-| Değişiklik | Uygulanabilir yerleşim, metin, durum veya davranış |
-| Ödünleşim | Hangi yarar karşılığında neyin değişeceği |
-| Kabul ve test | Gözlenebilir koşul, ölçüm yöntemi, gereken ortam |
+| ID & location | `F-01`, screen/component/flow step |
+| Evidence | `Observation / Measurement / Hypothesis / Unverified` + file/screen/probe reference |
+| User impact | Which task breaks or slows down and how |
+| Principle | Top 1–3 explanatory principles + mechanism |
+| Priority | Severity, scope, confidence, and cost listed separately |
+| Change | Concrete layout, copy, state, or behavior fix |
+| Trade-off | What shifts in exchange for the gain |
+| Acceptance & test | Observable pass condition, verification method, and required environment |
 
-Kabul ölçütünü “daha sezgisel olsun” diye bırakma. Örneğin: “Gönderim başarısız olduğunda girilmiş alanlar korunur; sorun alanla ilişkilendirilir; kullanıcı klavyeyle düzeltip tekrar gönderebilir.” Hedef süre/yüzde verilmemişse sayı uydurma; başlangıç ölçümünü ve hedef belirleme adımını yaz.
+Never leave acceptance criteria vague ("make it more intuitive"). Example: "When submission fails, all entered values persist; the error links to its field; a keyboard-only user can fix and resubmit." If no baseline target exists, do not invent target percentages or durations—specify the baseline measurement and goal-setting step.
 
-## 8. Son kalite kontrolü
+## 8. Final Quality Checklist
 
-- Öneri gerçek bir göreve ve görülebilir kanıta bağlı mı?
-- İlke açıklaması ile özgün tasarım hipotezi ayrılmış mı?
-- Masaüstü/mobil, yeni/uzman kullanıcı veya ilgili segment farkı düşünülmüş mü?
-- Gerekli seçenekler, etiketler ve bağlam sadeleştirme sırasında kaybolmuş mu?
-- Klavye, odak, dokunma hedefi, kontrast ve ekran okuyucu için ilgili kontroller yapılmış mı?
-- Yükleme, hata, iptal, geri alma ve sonuç mesajı ilgili yerlerde tanımlanmış mı?
-- Kullanıcıya yanıltıcı ilerleme, saklı maliyet, zorlaştırılmış çıkış veya dalkavuk/manipülatif AI yönlendirmesi öneriliyor mu? Öneriliyorsa karanlık örüntü protokolüne göre düzelt.
-- AI veya otonom ajan akışında kaynak/köken (provenance), durdurma/devralma, geri alma ve aşırı güven (overreliance) kontrolleri ele alındı mı?
-- Nicel iddialar ölçüm veya birincil kaynağa dayanıyor mu?
-- Doğrulanamayanları ve uygulamanın sınırlarını açıkça belirttin mi?
-- Değişiklikten sonra aynı görevi tekrar kontrol edip kapsam yeterliyse işi tamamladın mı?
+- Is every recommendation tied to a real user task and visible/measured evidence?
+- Are source principle summaries kept distinct from original design hypotheses?
+- Are desktop/mobile, novice/expert, and inclusive/cognitive user differences accounted for?
+- Were essential options, labels, and context preserved during simplification?
+- Were keyboard, focus, touch target, contrast, and screen-reader checks covered—using `scripts/dom_ux_probe.js` on live DOM when available, or explicitly marked **Unverified**?
+- Are loading, error, cancel, undo, and confirmation states specified where needed?
+- Dark-pattern guard: are fake urgency/progress, hidden fees, obstructed exit, and sycophantic/manipulative AI steering absent (or flagged and fixed)?
+- AI/agentic guard: are provenance, stop/takeover, undo/checkpoints, and overreliance verification costs addressed?
+- Are quantitative claims backed by real measurements or primary sources?
+- Are *Unverified* boundaries and scope limits stated honestly?
+- After editing, did you re-verify the target task before closing?

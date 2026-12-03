@@ -1,0 +1,22 @@
+name: Validate Skill
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run DOM UX probe tests
+        run: node --test scripts/dom_ux_probe.test.mjs
+      - name: Validate skill integrity
+        run: node scripts/validate_skill.mjs

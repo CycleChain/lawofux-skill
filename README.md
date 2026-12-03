@@ -1,43 +1,58 @@
 # Laws of UX Agent Skill (`lawofux`)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg?style=flat-square)](LICENSE)
+[![Validate](https://github.com/CycleChain/lawofux-skill/actions/workflows/validate.yml/badge.svg?style=flat-square)](https://github.com/CycleChain/lawofux-skill/actions/workflows/validate.yml)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-SKILL.md-5b5bd6?style=flat-square)](SKILL.md)
 [![Laws Covered](https://img.shields.io/badge/Laws%20of%20UX-30%20principles-2ea44f?style=flat-square)](references/sources-and-evidence.md)
 
 - [🇹🇷 Türkçe (Turkish)](README_TR.md)
 
-> **Evidence-grounded UI/UX design, audit, and validation skill for AI coding agents — covering all 30 Laws of UX principles.**
+> **Evidence-grounded UI/UX design, audit, and validation skill for AI coding agents — covering all 30 Laws of UX principles, modern HCI research, dark-pattern checks, AI/agentic UI guardrails, and live DOM UX probing.**
 
-`lawofux` is an open-source Agent Skill written in Turkish (with English principle names preserved for direct source cross-referencing, and output language automatically matched to the user's prompt). It guides AI agents through task-based UX audits, design decisions, trade-off resolution, accessibility checks, and observable acceptance criteria without turning UX heuristics into dogma.
+`lawofux` is an open-source Agent Skill with a crisp English core (`SKILL.md`, `scripts/`, `examples/`, `evals/`) that automatically matches the user's response language (e.g., English or Turkish) while keeping Laws of UX principle names in English for direct source cross-referencing. It guides AI agents through task-based UX audits, design decisions, trade-off resolution, accessibility checks, live DOM measurements, and observable acceptance criteria without turning heuristics into dogma.
 
 ---
 
 ## What It Covers
 
-- **All 30 Laws of UX principles** and **8 companion articles**, indexed with primary research, evidence boundaries, and common misinterpretations.
-- **Peer-reviewed HCI & 2024–2026 arXiv grounding:** covers FFitts Law for touch targets, visual search vs. Hick-Hyman in menus, reverse aesthetic-usability effects, primary Gestalt foundations, computational rationality, and interactive Peak-End studies.
-- **Deceptive design (Dark Patterns) audit protocol:** checks commercial, WCAG/accessibility-linked, and conversational LLM dark patterns (Mathur et al. CSCW 2019, Gray et al. CHI 2024, Pellkvist et al. 2026, Shi et al. CHI 2026).
-- **Human–AI & Agentic UI guidelines:** addresses overreliance & verification cost-benefit (Amershi et al. CHI 2019, Buçinca et al. CSCW 2021, Vasconcelos et al. CSCW 2023), 12 human-agent interaction failure modes across autonomy checkpoints (Wang et al. 2026), conversational AI fatigue, and schema-bounded generative UI.
-- **Evidence tagging & LLM audit self-awareness:** separates *Observation*, *Measurement*, *Hypothesis*, and *Unverified* claims, and explicitly guards against known multimodal LLM UX audit blind spots (cross-screen flows, domain conventions, runtime dynamics).
-- **Structured audit workflow & playbook:** task flow mapping → principle selection (3–5 focused or 30-principle deep audit) → mechanism-based recommendations → trade-off resolution → separate severity/scope/confidence/cost prioritization (`S0–S4`), plus WCAG 2.2, INP, and developer handoff criteria.
-- **Progressive context loading:** `SKILL.md` loads reference modules on demand so agent context stays lean.
+- **All 30 Laws of UX principles & 8 companion articles:** indexed with primary research, evidence boundaries, and common misinterpretations.
+- **Peer-reviewed HCI & 2024–2026 arXiv grounding:** FFitts Law for touch targets, visual search vs. Hick-Hyman in menus, reverse aesthetic-usability effects, primary Gestalt foundations, computational rationality, and interactive Peak-End studies.
+- **Deceptive design (Dark Patterns) audit protocol:** commercial, WCAG/EAA accessibility-linked, and conversational LLM dark-pattern checks (Mathur et al. CSCW 2019, Gray et al. CHI 2024, Pellkvist et al. 2026, Shi et al. CHI 2026).
+- **Human–AI & Agentic UI guidelines:** overreliance & verification cost-benefit (Amershi et al. CHI 2019, Buçinca et al. CSCW 2021, Vasconcelos et al. CSCW 2023), 12 human–agent interaction failure modes across autonomy checkpoints (Wang et al. 2026), conversational AI fatigue, and schema-bounded generative UI.
+- **Inclusive, cognitive & mobile ergonomics:** W3C COGA guidance, WCAG 2.2 mobile/cognitive boundaries, touch target guidelines, thumb-zone evidence limits, and RTL / text-expansion resilience ([`references/inclusive-and-mobile-ux.md`](references/inclusive-and-mobile-ux.md)).
+- **UX research & experimentation protocols:** unbiased usability task scripts, formative test methods, standardized UX metrics (SEQ, UMUX-Lite, SUS, NASA-TLX), and A/B test guardrails ([`references/research-and-experiments.md`](references/research-and-experiments.md)).
+- **Zero-dependency live DOM UX probe:** turns hit-target size, text contrast, missing accessible labels, and `320px` horizontal overflow from *Unverified* into *Measurement* ([`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js)).
+- **Evidence tagging, worked examples & automated validation:** separates *Observation*, *Measurement*, *Hypothesis*, and *Unverified* claims; ships worked before/after examples ([`examples/`](examples/checkout-audit.md)), eval cases ([`evals/cases.json`](evals/cases.json)), and CI validation ([`scripts/validate_skill.mjs`](scripts/validate_skill.mjs)).
 
 ## Repository Structure
 
 ```text
 .
-├── SKILL.md                                  # Core skill instructions, decision map, workflow & quality checklist
+├── SKILL.md                                  # English core instructions, routing table, 30-law map & checklist
 ├── agents/
 │   └── openai.yaml                           # Metadata for Codex / ChatGPT / OpenAI Agents
 ├── assets/
 │   └── icon.svg                              # Skill icon
+├── examples/
+│   ├── checkout-audit.md                     # End-to-end synthetic checkout audit, patch & acceptance criteria
+│   └── ai-assistant-audit.md                 # End-to-end synthetic AI agent workspace audit & checkpoint redesign
+├── evals/
+│   └── cases.json                            # Trigger, non-trigger, and epistemic red-line evaluation cases
+├── scripts/
+│   ├── dom_ux_probe.js                       # Zero-dependency browser DOM / ESM UX measurement probe
+│   ├── dom_ux_probe.test.mjs                 # Node built-in unit tests for contrast & target-size geometry
+│   └── validate_skill.mjs                    # Frontmatter, links, anchors, icon, hygiene & eval schema validator
+├── .github/workflows/
+│   └── validate.yml                          # CI running probe tests and skill validator on push & PR
 └── references/
     ├── cognition-and-action.md               # 10 principles (Aesthetic-Usability → Hick's Law) + 2 articles
     ├── perception-and-mental-models.md       # 10 principles (Jakob's Law → Paradox of the Active User) + 3 articles
     ├── behavior-and-complexity.md            # 10 principles (Pareto Principle → Zeigarnik Effect) + 2 articles
     ├── interface-playbook.md                 # Product patterns (incl. AI/agentic UI), states, WCAG 2.2, INP & handoff
-    ├── hci-research-and-ai-ux.md             # Modern HCI law limits, dark patterns protocol, Human-AI UX & LLM audit blind spots
-    └── sources-and-evidence.md               # Source index, primary studies, arXiv/HCI registry, evidence tiers & update rules
+    ├── hci-research-and-ai-ux.md             # Modern HCI limits, dark patterns, Human–AI UX & LLM audit blind spots
+    ├── inclusive-and-mobile-ux.md            # Cognitive/neurodivergent UX (COGA), mobile touch, thumb zones & i18n/RTL
+    ├── research-and-experiments.md           # Usability task scripts, UX metrics & A/B experimentation guardrails
+    └── sources-and-evidence.md               # Source index, primary studies, arXiv/HCI registry & evidence tiers
 ```
 
 ## Installation
@@ -68,15 +83,47 @@ git clone https://github.com/CycleChain/lawofux-skill.git ~/.claude/skills/lawof
 
 ## Usage
 
-Invoke the skill explicitly with `/lawofux` or `$lawofux`, or ask a UI/UX evaluation or design question so the agent activates it automatically.
+Invoke the skill explicitly with `/lawofux` or `$lawofux`, or ask a UI/UX evaluation, design, or research question so the agent activates it automatically.
 
 Example prompts:
 
-- `/lawofux Audit this checkout flow for task completion, error recovery, and accessibility.`
-- `/lawofux Compare these two dashboard layouts and explain trade-offs with concrete acceptance criteria.`
+- `/lawofux Audit this checkout flow for task completion, error recovery, dark patterns, and accessibility.`
+- `/lawofux Review this AI assistant workflow for overreliance, provenance, stop/undo controls, and checkpoint design.`
 - `/lawofux Bu kayıt formunu görev akışı, bilişsel yük ve erişilebilirlik açısından incele; öncelikli düzeltmeleri öner.`
 
-> **Note:** Internal skill instructions and reference documents are authored in Turkish, while all principle names stay in English and the skill instructs the agent to match the user's response language.
+### Live DOM UX Probe & Validation
+
+When auditing a live page in **Playwright**, **ego-browser**, or **Chrome/Firefox DevTools**, load [`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js) at desktop and `320px` viewports and call `window.runDomUxProbe()` to upgrade hit-target size, text contrast, missing accessible labels, and horizontal overflow from *Unverified* into *Measurement*:
+
+```js
+// Playwright (or inject as module in ego-browser / DevTools and run window.runDomUxProbe())
+await page.setViewportSize({ width: 320, height: 568 });
+await page.addScriptTag({ path: 'scripts/dom_ux_probe.js', type: 'module' });
+const measurements = await page.evaluate(() => window.runDomUxProbe());
+```
+
+Run the zero-dependency unit tests and repository validation suite locally (Node 20+):
+
+```bash
+node --test scripts/dom_ux_probe.test.mjs
+node scripts/validate_skill.mjs
+```
+
+## Worked Examples
+
+- [E-Commerce Checkout Audit](examples/checkout-audit.md) — synthetic checkout snippet with hidden recurring fee, looping fake timer, `18×18 px` close icon, form reset on error, and confirmshaming → full `lawofux` audit, diff patch, and acceptance criteria.
+- [AI Operations Assistant Audit](examples/ai-assistant-audit.md) — synthetic billing agent with auto-execution, unverifiable fluent output, no stop/undo, and sycophantic follow-ups → checkpoint state redesign and optimal/sub-optimal verification plan.
+
+## Contributing & Language Policy
+
+- **English core:** `SKILL.md`, `agents/openai.yaml`, `scripts/`, `examples/`, `evals/`, and `README.md` are maintained in English so global contributors and coding agents can read, audit, and extend the skill directly.
+- **Reference modules:** Deep reference guides under `references/` are currently authored in Turkish (preserving English Laws of UX principle names) and can be applied in any response language.
+- **How to contribute:** Pull requests adding verified primary HCI citations, DOM probe checks, worked examples, eval cases, or English translations of `references/*.md` are welcome.
+- **Before opening a PR:** Verify every change locally with:
+
+```bash
+node --test scripts/dom_ux_probe.test.mjs && node scripts/validate_skill.mjs
+```
 
 ## Attribution & Source Scope
 
@@ -84,7 +131,7 @@ This skill references Jon Yablonski's [Laws of UX](https://lawsofux.com/) (revie
 
 - This project is **not** an official Laws of UX product or a translation of the book.
 - Original site text, illustrations, and posters on `lawsofux.com` are published under **CC BY-NC-ND 4.0** and are **not** reproduced here.
-- All audit workflows, decision tables, interface playbooks, evidence classifications, and acceptance criteria in this repository are original syntheses by [CycleChain](https://cyclechain.io).
+- All audit workflows, decision tables, interface playbooks, probe scripts, examples, and acceptance criteria in this repository are original syntheses by [CycleChain](https://cyclechain.io).
 
 ## License
 

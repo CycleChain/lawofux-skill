@@ -21,6 +21,7 @@
 - [Articles dizinindeki](https://lawsofux.com/articles/) sekiz makalenin ana metnini ve örnek bağlamlarını kapsa.
 - [Info](https://lawsofux.com/info/) sayfasından sahiplik, amaç ve kaynak lisansı bilgisini; [Book](https://lawsofux.com/book/) sayfasından yalnız tanıtım ve kapsam bilgisini al.
 - Seçili birincil araştırmaları, güncel eleştirileri ve resmî erişilebilirlik/performans kaynaklarını destekleyici doğrulama olarak kullan.
+- Bilişsel erişilebilirlik, mobil ergonomi, yerelleştirme/RTL ve kullanıcı araştırması/ölçüm çerçevelerini [inclusive-and-mobile-ux.md](inclusive-and-mobile-ux.md) ve [research-and-experiments.md](research-and-experiments.md) dosyalarında doğrulanmış birincil kaynaklarla ayrı tut.
 
 Kitabın tamamı, diğer dillerdeki kopyalar, poster dosyalarının tamamı, mağaza içeriği, röportajlar ve her dış bağlantının tam metni bu incelemenin kapsamı değildir. Bir Further Reading bağlantısının görünmesi, hedef kaynağın okunmuş olduğu anlamına gelmez. Site örneklerini güncel bir ürünün canlı davranışına kanıt sayma.
 
@@ -129,7 +130,7 @@ Cognitive Load sayfasında **“Cognitive Load Theory, Learning Difficulty, and 
 
 ## Genişletilmiş HCI ve arXiv araştırma kaydı
 
-Aşağıdaki kaynaklar **4 Aralık 2026** tarihinde doğrulandı ve [hci-research-and-ai-ux.md](hci-research-and-ai-ux.md) ile ilgili ilke kartlarına işlendi. Kural #6 gereği her kaydın yayın türü (hakemli vs arXiv ön baskı) ve gerçekten görülen erişim düzeyi açıkça belirtilir:
+Aşağıdaki kaynaklar **4 Aralık 2026** tarihinde doğrulandı ve [hci-research-and-ai-ux.md](hci-research-and-ai-ux.md), [inclusive-and-mobile-ux.md](inclusive-and-mobile-ux.md), [research-and-experiments.md](research-and-experiments.md) ile ilgili ilke kartlarına işlendi. Kural #6 gereği her kaydın yayın türü (hakemli, resmî rehber, saha gözlemi veya arXiv ön baskı) ve gerçekten görülen erişim düzeyi açıkça belirtilir:
 
 ### Motor etkileşim, menüler, estetik, Gestalt ve hesaplamalı rasyonellik
 
@@ -172,9 +173,33 @@ Aşağıdaki kaynaklar **4 Aralık 2026** tarihinde doğrulandı ve [hci-researc
 | [Bian ve diğerleri, 2025](https://arxiv.org/abs/2508.14104) | arXiv:2508.14104 (ön baskı) | Özet | Tıklamadan bilinmeyen çalışma zamanı GUI dinamikleri |
 | [Duan ve diğerleri, 2024](https://arxiv.org/abs/2407.08850) | ACM UIST 2024 (arXiv:2407.08850) | Özet | 983 mobil ekran / 3.059 eleştiri (UICrit) ve genel LLM tasarım değerlendirme boşluğu |
 
+### Bilişsel erişilebilirlik, mobil ergonomi ve UX ölçüm kaynakları
+
+| Çalışma / Kaynak | Yayın yeri / durum | Görülen erişim düzeyi | Skill'deki rolü |
+| --- | --- | --- | --- |
+| [W3C COGA — Making Content Usable, 2021](https://www.w3.org/TR/coga-usable/) | W3C Working Group Note (bilgilendirici; normatif WCAG değil) | Resmî W3C belgesi / başlıklar (özet, durum notu ve 8 hedef başlığı) | Bilişsel ve öğrenme erişilebilirliği için 8 tasarım hedefi |
+| [WCAG 2.2 Understanding — Text Spacing (1.4.12)](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html) | W3C WAI rehberi (Level AA) | Resmî W3C belgesi / başlıklar | Satır, paragraf, harf ve sözcük aralığı esnekliği |
+| [WCAG 2.2 Understanding — Timing Adjustable (2.2.1)](https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html) | W3C WAI rehberi (Level A) | Resmî W3C belgesi / başlıklar | Oturum/süre sınırı uzatma ve zaman baskısı önleme |
+| [WCAG 2.2 Understanding — Animation from Interactions (2.3.3)](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html) | W3C WAI rehberi (Level AAA) | Resmî W3C belgesi / başlıklar | Hareket azaltma (`prefers-reduced-motion`) rehberi |
+| [WCAG 2.2 Understanding — Dragging Movements (2.5.7)](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) | W3C WAI rehberi (Level AA) | Resmî W3C belgesi / başlıklar | Sürükleme hareketlerine tek dokunuş alternatifi |
+| [Apple HIG — Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) | Platform tasarım rehberi (Apple) | Makale sayfası ve DocC JSON metni | iOS/iPadOS/watchOS `44×44 pt` hedef, Dynamic Type ve Reduce Motion |
+| [Apple HIG — Right to Left](https://developer.apple.com/design/human-interface-guidelines/right-to-left) | Platform tasarım rehberi (Apple) | Makale sayfası ve DocC JSON metni | RTL yönlü ikon aynalama ve saat gibi evrensel nesneleri koruma |
+| [Android Developers — Accessibility Apps](https://developer.android.com/guide/topics/ui/accessibility/apps) / [Material 3 — Structure](https://m3.material.io/foundations/designing/structure) / [RTL](https://m3.material.io/foundations/layout/bidirectionality-rtl) | Platform tasarım rehberi (Google) | Android Developers metni (`48×48 dp`) + Material 3 sayfa başlıkları | Android/Material 3 `48×48 dp` dokunma hedefi ve RTL yerleşim rehberi |
+| [Hoober, 2013](https://www.uxmatters.com/mt/archives/2013/02/how-do-users-really-hold-mobile-devices.php) & [Hoober, 2017](https://www.uxmatters.com/mt/archives/2017/03/design-for-fingers-touch-and-people-part-1.php) | UXmatters (uygulayıcı saha gözlemi; hakemli deney değil) | Makale sayfası | Mobil tutuş dağılımı (1.333 gözlem) ve dinamik başparmak erişimi |
+| [W3C i18n — Text size in translation](https://www.w3.org/International/articles/article-text-size) & [qa-html-dir](https://www.w3.org/International/questions/qa-html-dir) | W3C Internationalization (bilgilendirici) | Resmî W3C belgesi / başlıklar | Çeviride metin genişlemesi oranları ve HTML `dir` RTL işaretlemesi |
+| [Unicode FAQ — Case Mapping](https://www.unicode.org/faq/casemap_charprop.html) | Unicode Consortium (teknik SSS) | Makale sayfası | Türkçe/Azerice/Litvanca dile özgü `İ/i/I/ı` harf katlama kuralları |
+| [Sauro ve Dumas, 2009](https://doi.org/10.1145/1518701.1518946) | ACM CHI 2009 (hakemli) | Özet ve bibliyografik kayıt | Görev sonrası tek soruluk Likert/SEQ (N=26) karşılaştırması |
+| [Lewis, Utesch ve Maher, 2013](https://doi.org/10.1145/2470654.2481287) | ACM CHI 2013 (hakemli) | Özet ve bibliyografik kayıt | 2 maddelik UMUX-Lite ölçeği (güvenirlik `.82–.83`, SUS korelasyonu `.81`) |
+| [Brooke, 1996](https://doi.org/10.1201/9781498710411-35) | *Usability Evaluation in Industry*, CRC Press (hakemli bölüm) | Özet ve bibliyografik kayıt | 10 maddelik System Usability Scale (SUS, 0–100; yüzde değildir) |
+| [Hart ve Staveland, 1988](https://doi.org/10.1016/S0166-4115%2808%2962386-9) & [Hart, 2006](https://doi.org/10.1177/154193120605000909) | *Advances in Psychology* 1988 / HFES 2006 (hakemli) | Bibliyografik kayıt (1988) ve özet (2006) | 6 boyutlu NASA-TLX öznel iş yükü ve 550 çalışmalık 20 yıl derlemesi (Raw TLX bağlamı) |
+| [Nielsen ve Landauer, 1993](https://doi.org/10.1145/169059.169166) | ACM INTERCHI 1993 (hakemli) | Özet ve bibliyografik kayıt | Kullanılabilirlik sorunu keşfi için Poisson modeli (11 çalışma) |
+| [Faulkner, 2003](https://doi.org/10.3758/BF03195514) | *Behavior Research Methods, Instruments, & Computers* (hakemli) | Özet ve bibliyografik kayıt | 60 kullanıcıda 5'li alt kümelerin %55–%99 değişkenliği (10 kullanıcı %80+, 20 kullanıcı %95+) |
+| [Kohavi ve diğerleri, 2013](https://doi.org/10.1145/2487575.2488217) | ACM SIGKDD 2013 (hakemli) | Özet ve bibliyografik kayıt | Büyük ölçekli çevrimiçi kontrollü deneyler ve koruyucu metrik disiplini |
+| [Johari ve diğerleri, 2017](https://doi.org/10.1145/3097983.3097992) | ACM SIGKDD 2017 (hakemli) | Özet ve bibliyografik kayıt | A/B testlerinde erken bakıp durdurma (peeking) riski ve her zaman geçerli çıkarım |
+
 ## Standartlar ve teknik rehberler
 
-[WCAG 2.2](https://www.w3.org/TR/WCAG22/) normatif başvurudur. [Uygulama rehberindeki](interface-playbook.md#erişilebilirliği-ayrıca-doğrula) bağlantılar W3C'nin seçili Understanding sayfaları ve WAI-ARIA APG'dir; bunları kendi rollerinde kullan. Understanding/APG açıklamaları ile normatif başarı ölçütünü birbirine karıştırma. Bu skill tüm WCAG koşullarını kapsamaz.
+[WCAG 2.2](https://www.w3.org/TR/WCAG22/) normatif başvurudur. [Uygulama rehberindeki](interface-playbook.md#erişilebilirliği-ayrıca-doğrula) ve [kapsayıcı/mobil rehberdeki](inclusive-and-mobile-ux.md) bağlantılar W3C'nin seçili Understanding sayfaları, WAI-ARIA APG, W3C i18n ve [W3C COGA](https://www.w3.org/TR/coga-usable/) (W3C Working Group Note) belgeleridir; bunları kendi rollerinde kullan. Understanding/APG/COGA açıklamaları veya Apple HIG / Android / Material 3 platform rehberleri ile normatif WCAG başarı ölçütünü birbirine karıştırma. Bu skill tüm WCAG koşullarını kapsamaz.
 
 [web.dev INP](https://web.dev/articles/inp) güncel web tepki metriği için teknik birincil kaynaktır. Etkileşimden sonraki boyama ile bütün işlemin tamamlanmasını ayır. Kaynak güncellenirse sayısal eşikleri tekrar doğrula.
 

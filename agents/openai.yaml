@@ -1,9 +1,9 @@
 interface:
-  display_name: Laws of UX Tasarım ve Denetim
-  short_description: 30 UX ilkesiyle tasarla, denetle ve doğrula
-  default_prompt: $lawofux kullanarak bu arayüzü görev akışı, kullanılabilirlik
-    ve erişilebilirlik açısından değerlendir; öncelikli sorunları somut düzeltmeler
-    ve kabul ölçütleriyle sun.
+  display_name: Laws of UX Design & Audit
+  short_description: Design, audit, and validate UI/UX with 30 principles + HCI research
+  default_prompt: Use $lawofux to evaluate this interface for task flow, usability,
+    accessibility, dark patterns, and evidence-backed fixes with concrete acceptance
+    criteria. Match my prompt language.
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:
