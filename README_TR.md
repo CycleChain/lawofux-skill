@@ -24,6 +24,7 @@
 - **Aldatıcı tasarım (Dark Patterns) denetim protokolü:** Ticari, WCAG/EAA erişilebilirlik kesişimli ve diyalog/LLM karanlık örüntü kontrolleri (Mathur ve diğerleri CSCW 2019, Gray ve diğerleri CHI 2024, Pellkvist ve diğerleri 2026, Shi ve diğerleri CHI 2026).
 - **İnsan–AI ve otonom ajan (Agentic UI) arayüz rehberi:** Aşırı güven ve doğrulama maliyet–fayda dengesi (Amershi ve diğerleri CHI 2019, Buçinca ve diğerleri CSCW 2021, Vasconcelos ve diğerleri CSCW 2023), 12 insan–ajan etkileşim arızası ve otonomi kontrol noktaları (Wang ve diğerleri 2026), sohbet yorgunluğu ve şema sınırlı üretken UI.
 - **Kapsayıcı, bilişsel ve mobil ergonomi:** W3C COGA rehberi, WCAG 2.2 mobil/bilişsel sınırları, dokunma hedefi rehberleri, başparmak bölgesi kanıt sınırları ve RTL / Türkçe metin genişlemesi ([`references/inclusive-and-mobile-ux.md`](references/inclusive-and-mobile-ux.md)).
+- **Çok-çerçeveli UI bileşen en iyi uygulamaları:** 14 doğrulanmış resmî belgeden (W3C APG, GOV.UK, Apple HIG, React Aria, Base UI, Radix, DaisyUI, Shoelace, PrimeVue, Vuetify, Kobalte, GTK4/Libadwaita, Godot 4, Textual) türetilen 8 bileşen değişmezi ve örüntü matrisi ([`references/component-best-practices.md`](references/component-best-practices.md)).
 - **UX araştırma ve deney protokolleri:** Yönlendirmesiz kullanılabilirlik görev senaryoları, ölçüm ölçekleri (SEQ, UMUX-Lite, SUS, NASA-TLX) ve A/B deney koruma kuralları ([`references/research-and-experiments.md`](references/research-and-experiments.md)).
 - **Bağımlılıksız canlı DOM UX sondası:** Hedef boyutu, metin kontrastı, eksik erişilebilir etiket ve `320px` yatay taşma kontrollerini *Doğrulanamadı* yerine *Ölçüm* düzeyine taşır ([`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js)).
 - **OpenCV görsel ekran ayrıştırıcısı:** Statik ekran görüntülerini ve yerel uygulama karelerini (ör. Dear ImGui, mobil yakalamalar) dış çerçeve (chrome), kenarlıklı kutular, iç içe derinlik, iç dolgu (padding), içerik blokları, odak/salience noktaları ve kırpılmış parçalara ayırır ([`scripts/ui_vision_probe.py`](scripts/ui_vision_probe.py)).
@@ -43,10 +44,10 @@
 ├── docs/
 │   └── index.html                            # GitHub Pages etkileşimli Önce/Sonra vitrini ve canlı DOM sondası
 ├── examples/
-│   ├── README.md                             # Örnek denetim ve 19 çok-çerçeveli kopyala-yapıştır bileşen dizini
+│   ├── README.md                             # Örnek denetim ve 28 çok-çerçeveli kopyala-yapıştır bileşen dizini
 │   ├── checkout-audit.md                     # Uçtan uca sentetik ödeme akışı denetimi, kod yaması ve kabul ölçütleri
 │   ├── ai-assistant-audit.md                 # Uçtan uca sentetik AI ajan arayüzü denetimi ve kontrol noktası tasarımı
-│   └── components/                           # 19 bağımsız UI bileşeni (CSS/HTMX, React, Vue/Svelte/Angular, Mobil, Masaüstü/Rust)
+│   └── components/                           # 28 bağımsız UI bileşeni (CSS/HTMX/Shadow DOM, React, Vue/Svelte/Solid/Angular, Mobil, Masaüstü/Oyun/TUI)
 ├── evals/
 │   └── cases.json                            # Tetikleme, tetiklememe, uzantı ve epistemik kırmızı çizgi senaryoları (18)
 ├── extensions/
@@ -74,6 +75,7 @@
     ├── perception-and-mental-models.md       # 10 ilke (Jakob's Law → Paradox of the Active User) + 3 makale
     ├── behavior-and-complexity.md            # 10 ilke (Pareto Principle → Zeigarnik Effect) + 2 makale
     ├── interface-playbook.md                 # Ürün örüntüleri (AI/ajan UI dahil), durumlar, WCAG 2.2, INP ve aktarım
+    ├── component-best-practices.md           # Çok-çerçeveli bileşen değişmezleri (14 doğrulanmış resmî belge: W3C APG, GOV.UK, Apple HIG, React Aria, Base UI, Radix, DaisyUI, Shoelace, PrimeVue, Vuetify, Kobalte, GTK4/Libadwaita, Godot 4, Textual)
     ├── hci-research-and-ai-ux.md             # Modern HCI sınırları, karanlık örüntüler, AI/ajan UX ve LLM denetim kör noktaları
     ├── inclusive-and-mobile-ux.md            # Bilişsel/nöroçeşitli erişilebilirlik (COGA), mobil dokunma, başparmak bölgesi ve RTL
     ├── research-and-experiments.md           # Kullanılabilirlik görev şablonu, UX metrikleri ve A/B deney koruma kuralları
@@ -161,24 +163,24 @@ Bağımlılıksız birim testlerini, OpenCV sonda testlerini ve depo doğrulamas
 node --test scripts/dom_ux_probe.test.mjs && python3 -m unittest scripts/test_ui_vision_probe.py && node scripts/validate_skill.mjs
 ```
 
-## Uçtan Uca Örnekler ve 19 Çok-Çerçeveli Bileşen
+## Uçtan Uca Örnekler ve 28 Çok-Çerçeveli Bileşen
 
 Tüm doğrulama notları [examples/README.md](examples/README.md) dizininde, canlı etkileşimli vitrin https://cyclechain.github.io/lawofux-skill/ adresindedir:
 
 - [E-Ticaret Ödeme Akışı Denetimi](examples/checkout-audit.md) — gizli abonelik ücreti, sahte geri sayım, `18×18 px` kapatma ikonu, hatada form sıfırlama ve confirmshaming → tam `lawofux` denetimi ve kod yaması.
 - [AI Operasyon Asistanı Denetimi](examples/ai-assistant-audit.md) — onaysız dış eylem, kaynaksız özet, durdurma/geri alma eksikliği ve dalkavuk yönlendirme → kontrol noktalı durum tasarımı.
 
-| Kategori | Bağımsız Bileşenler (19) | Temel UX Odağı |
+| Kategori | Bağımsız Bileşenler (28) | Temel UX Odağı |
 | --- | --- | --- |
-| **Web — CSS ve HTMX (4)** | [HTML/CSS Form](examples/components/accessible-form-recovery.html), [Bootstrap 5 Fatura](examples/components/bootstrap-billing-form.html), [Tailwind Komut Paleti](examples/components/tailwind-command-palette.html), [HTMX 422 Swap](examples/components/htmx-inline-error-swap.html) | Girdi koruyan HTTP 422 kurtarma, yerel `<dialog>`, gruplu komutlar, `hx-indicator`, `≥ 44px` hedefler |
-| **Web — React UI (5)** | [shadcn AI Onayı](examples/components/shadcn-ai-checkpoint.tsx), [MUI Filtre](examples/components/mui-data-filter-bar.tsx), [AntD Toplu Tablo](examples/components/antd-bulk-actions-table.tsx), [Chakra Çekmece](examples/components/chakra-accessible-drawer.tsx), [Mantine Adım Sihirbazı](examples/components/mantine-wizard-stepper.tsx) | Ajan onay kapısı, sınırlı filtreler, güvenli toplu arşiv, kaydedilmemiş değişiklik koruması, kayıpsız adımlar |
-| **Web — Vue, Svelte ve Angular (3)** | [Vue / Nuxt UI Ayarlar](examples/components/vue-nuxtui-settings-form.vue), [Svelte 5 Ödeme](examples/components/svelte-checkout-recovery.svelte), [Angular 19+ Form](examples/components/angular-reactive-recovery-form.component.ts) | Reaktif 422 koruması + ilk hatalı alana odak, Postel normalleştirme + Geri Al, şeffaf `tabular-nums` tutar |
+| **Web — CSS, Hipermedya ve Web Bileşenleri (6)** | [HTML/CSS Form](examples/components/accessible-form-recovery.html), [Bootstrap 5 Fatura](examples/components/bootstrap-billing-form.html), [Tailwind Komut Paleti](examples/components/tailwind-command-palette.html), [DaisyUI Modal](examples/components/daisyui-modal-confirm.html), [HTMX 422 Swap](examples/components/htmx-inline-error-swap.html), [Shoelace Shadow Dialog](examples/components/shoelace-lit-shadow-dialog.html) | Girdi koruyan HTTP 422 kurtarma, yerel `<dialog>` ve Shadow DOM `sl-request-close`, gruplu komutlar, `hx-indicator`, `≥ 44px` hedefler |
+| **Web — React ve Headless Primitives (7)** | [shadcn AI Onayı](examples/components/shadcn-ai-checkpoint.tsx), [MUI Filtre](examples/components/mui-data-filter-bar.tsx), [Base UI AlertDialog](examples/components/baseui-alert-dialog.tsx), [React Aria Form](examples/components/react-aria-accessible-form.tsx), [AntD Toplu Tablo](examples/components/antd-bulk-actions-table.tsx), [Chakra Çekmece](examples/components/chakra-accessible-drawer.tsx), [Mantine Adım Sihirbazı](examples/components/mantine-wizard-stepper.tsx) | Ajan onay kapısı, sınırlı filtreler, APG AlertDialog ve GOV.UK hata özeti, güvenli toplu arşiv, kaydedilmemiş değişiklik koruması, kayıpsız adımlar |
+| **Web — Vue, Svelte, Solid ve Angular (5)** | [Vue / Nuxt UI Ayarlar](examples/components/vue-nuxtui-settings-form.vue), [PrimeVue ConfirmDialog](examples/components/primevue-confirm-dialog.vue), [Svelte 5 Ödeme](examples/components/svelte-checkout-recovery.svelte), [Solid / Kobalte AlertDialog](examples/components/solid-kobalte-alert-dialog.tsx), [Angular 19+ Form](examples/components/angular-reactive-recovery-form.component.ts) | Reaktif 422 koruması + ilk hatalı alana odak, `defaultFocus: 'reject'` ve yazılı silme kilidi, Postel normalleştirme + Geri Al, şeffaf `tabular-nums` tutar |
 | **Mobil — Yerel ve Çapraz Platform (4)** | [SwiftUI Ekran](examples/components/swiftui-mobile-action-sheet.swift), [Jetpack Compose Ödeme](examples/components/compose-payment-sheet.kt), [Flutter M3 Onay](examples/components/flutter-checkout-confirm.dart), [React Native Sepet](examples/components/react-native-accessible-cart.tsx) | FFitts `≥ 44pt`/`48dp` hedefler, Dynamic Type / `%200` yazı ölçeği, biyometrik+parola yedeği, Akış + Geri Al |
-| **Masaüstü ve Immediate-Mode (3)** | [Dear ImGui (C++20)](examples/components/imgui-inspector-panel.cpp), [egui (Rust)](examples/components/egui-inspector-panel.rs), [Qt 6 / QML](examples/components/qt-qml-destructive-confirm.qml) | DPI/metin ölçekli hedefler, Undo anlık görüntüsü, dürüst adım ilerlemesi + İptal, ayrılmış Danger Zone |
+| **Masaüstü, Oyun Motoru ve Terminal (6)** | [Dear ImGui (C++20)](examples/components/imgui-inspector-panel.cpp), [egui (Rust)](examples/components/egui-inspector-panel.rs), [Qt 6 / QML](examples/components/qt-qml-destructive-confirm.qml), [GTK4 / Libadwaita](examples/components/gtk4-adwaita-alert-dialog.py), [Godot 4 Menü](examples/components/godot-accessible-menu.gd), [Textual TUI Dağıtım](examples/components/textual-deploy-confirm.py) | DPI/metin ölçekli hedefler, `Adw.AlertDialog` güvenli iptal, 4 yönlü gamepad odak grafiği, `80×24` TUI `ModalScreen`, Undo anlık görüntüsü ve ayrılmış Danger Zone |
 
 ## Katkı ve Dil Politikası
 
-- **İngilizce çekirdek:** Küresel katkıcıların ve kodlama ajanlarının doğrudan okuyup geliştirebilmesi için `SKILL.md`, `references/hci-research-and-ai-ux.md`, `agents/openai.yaml`, `scripts/`, `examples/`, `evals/`, `docs/` ve `README.md` İngilizce sürdürülür.
+- **İngilizce çekirdek:** Küresel katkıcıların ve kodlama ajanlarının doğrudan okuyup geliştirebilmesi için `SKILL.md`, `references/hci-research-and-ai-ux.md`, `references/component-best-practices.md`, `agents/openai.yaml`, `scripts/`, `examples/`, `evals/`, `docs/` ve `README.md` İngilizce sürdürülür.
 - **Türkçe derin referanslar:** `references/` altındaki diğer 7 ayrıntılı başvuru dosyası şu an Türkçe yazılmıştır (Laws of UX ilke adları İngilizce korunur) ve ajan tarafından herhangi bir yanıt dilinde uygulanabilir.
 - **Katkı çağrısı:** Doğrulanmış birincil HCI kaynakları, yeni DOM sonda kontrolleri, örnek denetimler, değerlendirme senaryoları veya `references/*.md` için İngilizce çeviri PR'ları memnuniyetle kabul edilir.
 - **PR açmadan önce:** Tüm kontrolleri yerelde doğrulayın:

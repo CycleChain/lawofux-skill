@@ -1,0 +1,135 @@
+<!--
+  lawofux Example — Irreversible Action Confirm Modal (HTML + DaisyUI Method 1 <dialog class="modal"> + offline tokens)
+  Stack: DaisyUI v5 Method 1 (https://daisyui.com/components/modal/) + W3C APG AlertDialog / GOV.UK Error Recovery
+  Before: clickable div modal without Escape/focus return, default focus on Delete, silent dismissal on API error, 32px targets.
+  Principles: Native <dialog> showModal() + <form method="dialog">, W3C APG role="alertdialog", Fitts's Law (>=44x44px), WCAG 2.2 AA.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Workspace Deletion Modal — DaisyUI Method 1 (lawofux)</title>
+  <style>
+    /* Embedded DaisyUI-equivalent semantic tokens & utilities (zero CDN required) */
+    :root { --b1: #ffffff; --b2: #f1f5f9; --b3: #cbd5e1; --bc: #0f172a; --bc-muted: #475569; --er: #b91c1c; --er-hover: #991b1b; --er-soft: #fef2f2; --er-ink: #991b1b; --su-soft: #ecfdf5; --su-ink: #065f46; --focus: #1d4ed8; }
+    *, *::before, *::after { box-sizing: border-box; } [hidden] { display: none !important; }
+    body { margin: 0; padding: 1rem; font: 16px/1.5 system-ui, -apple-system, sans-serif; color: var(--bc); background: var(--b2); }
+    main { max-width: 34rem; margin-inline: auto; display: flex; flex-direction: column; gap: 1rem; }
+    .card { background: var(--b1); border: 1px solid var(--b3); border-radius: 0.75rem; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    h1, h2, h3, p { margin: 0; } .text-lg { font-size: 1.125rem; font-weight: 700; } .text-sm { font-size: 0.875rem; } .text-muted { color: var(--bc-muted); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; min-width: 2.75rem; padding: 0.625rem 1rem; border-radius: 0.5rem; font: 600 0.875rem/1.25 inherit; cursor: pointer; border: 1.5px solid var(--bc-muted); background: var(--b1); color: var(--bc); transition: background-color 140ms ease; }
+    .btn:hover { background: var(--b2); } .btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+    .btn-outline { background: var(--b1); color: var(--bc); }
+    .btn-error { background: var(--er); border-color: var(--er); color: #ffffff; } .btn-error:hover { background: var(--er-hover); }
+    .btn-error-outline { background: var(--er-soft); border-color: var(--er); color: var(--er-ink); }
+    .btn[aria-pressed="true"] { background: #eff6ff; border-color: var(--focus); color: #1e3a8a; }
+    button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .alert { border-radius: 0.5rem; padding: 0.75rem 1rem; font-size: 0.875rem; border: 1.5px solid var(--b3); background: var(--b2); color: var(--bc); }
+    .alert-error { border-color: var(--er); background: var(--er-soft); color: var(--er-ink); font-weight: 500; }
+    .alert-success { border-color: #047857; background: var(--su-soft); color: var(--su-ink); font-weight: 500; }
+    dialog.modal { width: min(calc(100vw - 24px), 30rem); max-width: calc(100vw - 24px); max-height: calc(100dvh - 32px); padding: 0; margin: auto; border: 0; background: transparent; overflow: visible; }
+    dialog.modal::backdrop { background: rgb(15 23 42 / 0.6); }
+    .modal-box { width: 100%; max-height: calc(100dvh - 32px); overflow-y: auto; background: var(--b1); color: var(--bc); border: 1px solid var(--b3); border-radius: 0.75rem; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.875rem; }
+    .modal-action { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem; margin-top: 0.5rem; }
+    .modal-action form { margin: 0; display: contents; }
+    @media (prefers-reduced-motion: reduce) { .btn { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card" aria-labelledby="page-heading">
+      <h1 id="page-heading" class="text-lg">Production API cluster</h1>
+      <p class="text-sm text-muted">Deleting <strong>prod-eu-west</strong> revokes 6 signing keys and stops 14 active webhooks immediately.</p>
+      <div class="row">
+        <button id="open-delete-modal" type="button" class="btn btn-error-outline">Delete cluster...</button>
+        <button id="simulate-failure" type="button" class="btn btn-outline" aria-pressed="false">Simulate API error: Off</button>
+      </div>
+      <p id="page-status" class="alert" role="status" aria-live="polite">Cluster prod-eu-west is active.</p>
+    </section>
+  </main>
+
+  <!-- DaisyUI Method 1: native <dialog class="modal"> with W3C APG role="alertdialog" -->
+  <dialog id="delete_cluster_modal" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-desc">
+    <div class="modal-box">
+      <h2 id="modal-title" class="text-lg">Delete cluster "prod-eu-west"?</h2>
+      <p id="modal-desc" class="text-sm text-muted">This cannot be undone. All 6 signing keys will be revoked immediately and 14 webhook endpoints will stop receiving events.</p>
+
+      <div id="modal-error" class="alert alert-error" role="alert" hidden></div>
+
+      <div class="modal-action">
+        <!-- Non-destructive Cancel sits in <form method="dialog"> and receives default focus -->
+        <form method="dialog">
+          <button id="modal-cancel" class="btn btn-outline" value="cancel">Cancel</button>
+        </form>
+        <button id="modal-confirm" type="button" class="btn btn-error">Delete cluster</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const modal = document.getElementById('delete_cluster_modal');
+    const openBtn = document.getElementById('open-delete-modal');
+    const failToggle = document.getElementById('simulate-failure');
+    const cancelBtn = document.getElementById('modal-cancel');
+    const confirmBtn = document.getElementById('modal-confirm');
+    const modalError = document.getElementById('modal-error');
+    const pageStatus = document.getElementById('page-status');
+
+    let shouldFail = false;
+    let isBusy = false;
+
+    failToggle.addEventListener('click', () => {
+      shouldFail = !shouldFail;
+      failToggle.setAttribute('aria-pressed', String(shouldFail));
+      failToggle.textContent = `Simulate API error: ${shouldFail ? 'On' : 'Off'}`;
+    });
+
+    openBtn.addEventListener('click', () => {
+      modalError.hidden = true;
+      modalError.textContent = '';
+      modal.showModal();
+      // W3C APG AlertDialog: place initial focus on the non-destructive Cancel action.
+      cancelBtn.focus();
+    });
+
+    // Block Escape dismissal while an irreversible network request is in flight.
+    modal.addEventListener('cancel', (event) => {
+      if (isBusy) event.preventDefault();
+    });
+
+    modal.addEventListener('close', () => {
+      openBtn.focus();
+    });
+
+    confirmBtn.addEventListener('click', async () => {
+      if (isBusy) return;
+      isBusy = true;
+      modalError.hidden = true;
+      cancelBtn.disabled = true;
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = 'Deleting cluster...';
+
+      await new Promise((resolve) => setTimeout(resolve, 60));
+
+      isBusy = false;
+      cancelBtn.disabled = false;
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = 'Delete cluster';
+
+      if (shouldFail) {
+        // Keep the dialog open with a persistent inline error instead of silently dismissing.
+        modalError.textContent = 'HTTP 503: Could not delete prod-eu-west because a backup job is running. Retry in a moment or cancel.';
+        modalError.hidden = false;
+        cancelBtn.focus();
+        return;
+      }
+
+      modal.close('deleted');
+      pageStatus.className = 'alert alert-success';
+      pageStatus.textContent = 'Cluster prod-eu-west was permanently deleted.';
+    });
+  </script>
+</body>
+</html>

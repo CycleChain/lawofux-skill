@@ -243,7 +243,7 @@
         <div class="stat"><strong>30 Laws + 35+ Papers</strong><span>CHI, CSCW, UIST, TOCHI &amp; 2024–2026 arXiv</span></div>
         <div class="stat"><strong>Live DOM &amp; OpenCV Probes</strong><span>Zero-dep WCAG 2.2 DOM probe &amp; screenshot decomposer</span></div>
         <div class="stat"><strong>8 UI Stack Adapters (--extend)</strong><span>shadcn, Tailwind, Bootstrap, MUI, AntD, SwiftUI, Flutter, ImGui</span></div>
-        <div class="stat"><strong>19 Stack Examples</strong><span>12 languages &amp; frameworks across Web, Mobile, Desktop &amp; Rust</span></div>
+        <div class="stat"><strong>28 Stack Examples</strong><span>15+ languages &amp; UI frameworks across Web, Mobile, Desktop, Game &amp; TUI</span></div>
       </div>
     </div>
 
@@ -291,17 +291,17 @@
     </section>
 
     <section id="components" aria-labelledby="components-title">
-      <h2 id="components-title">Copy-Paste Cross-Framework Examples (19)</h2>
+      <h2 id="components-title">Copy-Paste Cross-Framework Examples (28)</h2>
       <p class="section-desc">
-        Dependency-light reference components grouped into 5 chunks (Chunking + Hick's Law + Fitts's Law) across CSS/HTMX, React, Vue/Svelte/Angular, Mobile, and Desktop/Rust.
+        Dependency-light reference components grouped into 5 chunks (Chunking + Hick's Law + Fitts's Law) across CSS/HTMX/Shadow DOM, React &amp; Headless, Vue/Svelte/Solid/Angular, Mobile, and Desktop/Game/TUI.
       </p>
 
       <div class="cat-bar" role="group" aria-label="Component category">
-        <button type="button" class="cat-btn" aria-pressed="true" data-category="css-htmx">CSS &amp; HTMX (4)</button>
-        <button type="button" class="cat-btn" aria-pressed="false" data-category="react">React (5)</button>
-        <button type="button" class="cat-btn" aria-pressed="false" data-category="spa">Vue · Svelte · Angular (3)</button>
+        <button type="button" class="cat-btn" aria-pressed="true" data-category="css-htmx">CSS, HTMX &amp; Shadow DOM (6)</button>
+        <button type="button" class="cat-btn" aria-pressed="false" data-category="react">React &amp; Headless (7)</button>
+        <button type="button" class="cat-btn" aria-pressed="false" data-category="spa">Vue · Svelte · Solid · Angular (5)</button>
         <button type="button" class="cat-btn" aria-pressed="false" data-category="mobile">Mobile (4)</button>
-        <button type="button" class="cat-btn" aria-pressed="false" data-category="desktop">Desktop &amp; Rust (3)</button>
+        <button type="button" class="cat-btn" aria-pressed="false" data-category="desktop">Desktop, Game &amp; TUI (6)</button>
       </div>
 
       <div class="toolbar">
@@ -423,11 +423,11 @@
 
     const REPO_BASE = 'https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/';
     const CATEGORIES = {
-      'css-htmx': ['html', 'bootstrap', 'tailwind', 'htmx'],
-      react: ['shadcn', 'mui', 'antd', 'chakra', 'mantine'],
-      spa: ['vue', 'svelte', 'angular'],
+      'css-htmx': ['html', 'bootstrap', 'tailwind', 'daisyui', 'htmx', 'shoelace'],
+      react: ['shadcn', 'mui', 'baseui', 'reactaria', 'antd', 'chakra', 'mantine'],
+      spa: ['vue', 'primevue', 'svelte', 'solid', 'angular'],
       mobile: ['swiftui', 'compose', 'flutter', 'reactnative'],
-      desktop: ['imgui', 'egui', 'qt'],
+      desktop: ['imgui', 'egui', 'qt', 'gtk4', 'godot', 'textual'],
     };
 
     const SNIPPETS = {
@@ -482,6 +482,26 @@
 </dialog>
 <!-- dialog.addEventListener('close', () => { clearDanger(); lastTrigger?.focus(); }); -->`,
       },
+      daisyui: {
+        label: 'DaisyUI',
+        file: 'daisyui-modal-confirm.html',
+        code: `<!-- DaisyUI Method 1: native <dialog class="modal"> + W3C APG role="alertdialog" + safe Cancel focus -->
+<dialog id="delete_cluster_modal" class="modal" role="alertdialog" aria-modal="true"
+  aria-labelledby="modal-title" aria-describedby="modal-desc">
+  <div class="modal-box">
+    <h2 id="modal-title" class="text-lg">Delete cluster "prod-eu-west"?</h2>
+    <p id="modal-desc" class="text-sm text-muted">This cannot be undone. All 6 signing keys will be revoked.</p>
+    <div id="modal-error" class="alert alert-error" role="alert" hidden></div>
+    <div class="modal-action">
+      <form method="dialog">
+        <button id="modal-cancel" class="btn btn-outline" value="cancel">Cancel</button>
+      </form>
+      <button id="modal-confirm" type="button" class="btn btn-error">Delete cluster</button>
+    </div>
+  </div>
+</dialog>
+<!-- openBtn: modal.showModal(); cancelBtn.focus(); | close: openBtn.focus(); | cancel: if (isBusy) e.preventDefault(); -->`,
+      },
       htmx: {
         label: 'HTMX',
         file: 'htmx-inline-error-swap.html',
@@ -499,6 +519,25 @@
   </form>
 </section>
 <!-- On HTTP 422, server swaps #form-region with preserved values, role="alert", and focuses first invalid field -->`,
+      },
+      shoelace: {
+        label: 'Shoelace / Shadow DOM',
+        file: 'shoelace-lit-shadow-dialog.html',
+        code: `<!-- Shoelace <sl-dialog> + Open Shadow DOM: slot="footer", autofocus, sl-request-close unsaved-edits guard -->
+<sl-dialog id="release-dialog" label="Edit release note">
+  <form id="release-form">
+    <label for="release-title">Release title</label>
+    <input id="release-title" name="title" type="text" value="v2.4.0 Accessibility Update" autofocus />
+    <div id="unsaved-guard" class="guard" role="alert" hidden>
+      <p><strong>You have unsaved changes.</strong> Closing now will discard your edits.</p>
+      <button id="keep-editing" type="button" class="btn">Keep editing</button>
+      <button id="discard-edits" type="button" class="btn btn-danger">Discard changes</button>
+    </div>
+  </form>
+  <button slot="footer" id="cancel-dialog" type="button" class="btn">Cancel</button>
+  <button slot="footer" id="save-dialog" type="submit" form="release-form" class="btn btn-primary">Save changes</button>
+</sl-dialog>
+<!-- dialog.addEventListener('sl-request-close', (e) => { if (!isDirty()) return; e.preventDefault(); guard.hidden = false; keepBtn.focus(); }); -->`,
       },
       shadcn: {
         label: 'shadcn/ui',
@@ -539,6 +578,46 @@ const touchTargetSx = { minWidth: 44, minHeight: 44 } as const;
     {error} Your search query and selected filters were preserved.
   </Alert>
 )}`,
+      },
+      baseui: {
+        label: 'Base UI',
+        file: 'baseui-alert-dialog.tsx',
+        code: `// WorkspaceDeleteDialog (@base-ui/react/alert-dialog): initialFocus on Cancel, persistent alert, min-h-11
+<AlertDialog.Root open={open} onOpenChange={handleOpenChange}>
+  <AlertDialog.Trigger type="button" className="min-h-11 min-w-11">Delete workspace...</AlertDialog.Trigger>
+  <AlertDialog.Portal>
+    <AlertDialog.Backdrop className="fixed inset-0 bg-slate-900/60 motion-reduce:transition-none" />
+    <AlertDialog.Viewport className="fixed inset-0 flex items-center justify-center p-4">
+      <AlertDialog.Popup initialFocus={cancelButtonRef}>
+        <AlertDialog.Title>Delete workspace &ldquo;{workspace.name}&rdquo;?</AlertDialog.Title>
+        <AlertDialog.Description>Permanently deletes {workspace.name} and revokes {workspace.activeKeyCount} active API keys.</AlertDialog.Description>
+        {deleteError && <div role="alert">{deleteError}</div>}
+        <AlertDialog.Close ref={cancelButtonRef} disabled={isDeleting} className="min-h-11 min-w-11">Cancel</AlertDialog.Close>
+        <button type="button" disabled={isDeleting} onClick={handleConfirmDelete} className="min-h-11 min-w-11">Delete workspace</button>
+      </AlertDialog.Popup>
+    </AlertDialog.Viewport>
+  </AlertDialog.Portal>
+</AlertDialog.Root>`,
+      },
+      reactaria: {
+        label: 'React Aria',
+        file: 'react-aria-accessible-form.tsx',
+        code: `// ReactAriaAccessibleForm (react-aria-components): GOV.UK error summary + HTTP 422 value retention + min-h-11
+{errorEntries.length > 0 && (
+  <div role="alert"><h2>There is a problem</h2>
+    {errorEntries.map(([key, id, message]) => (
+      <a key={key} href={\`#\${id}\`} onClick={(e) => { e.preventDefault(); focusFieldById(id); }}>{message}</a>
+    ))}
+  </div>
+)}
+<Form validationBehavior="aria" validationErrors={validationErrors} onSubmit={handleSubmit} noValidate>
+  <TextField name={field.key} value={values[field.key]} onChange={(v) => updateField(field.key, v)} isRequired>
+    <Label>{field.label}</Label>
+    {field.hint && <Text slot="description">{field.hint}</Text>}
+    <Input id={field.id} autoComplete={field.autoComplete} className={inputCls} /><FieldError />
+  </TextField>
+  <Button type="submit" isDisabled={isSubmitting} className="min-h-11 min-w-11">Save profile</Button>
+</Form>`,
       },
       antd: {
         label: 'Ant Design v5',
@@ -616,6 +695,26 @@ const requestClose = () => {
   <UButton type="button" color="error" :loading="revoking" class="min-h-11 min-w-11" @click="confirmRevoke">Revoke key permanently</UButton>
 </UModal>`,
       },
+      primevue: {
+        label: 'PrimeVue 4',
+        file: 'primevue-confirm-dialog.vue',
+        code: `<!-- Account Settings (Vue 3 + PrimeVue 4): ConfirmDialog defaultFocus="reject", persistent <Message role="alert"> -->
+<script setup lang="ts">
+const confirm = useConfirm();
+function requestAccountDelete() {
+  confirm.require({
+    group: 'account-delete', defaultFocus: 'reject',
+    header: \`Delete account "\${form.accountName || 'this account'}"?\`,
+    rejectProps: { label: 'Cancel', severity: 'secondary', variant: 'outlined', class: 'min-h-11 min-w-11' },
+    acceptProps: { label: 'Delete account', severity: 'danger', class: 'min-h-11 min-w-11' },
+    accept: async () => { await props.onDeleteAccount?.(); },
+  });
+}
+<\/script>
+<ConfirmDialog group="account-delete" />
+<Message v-if="activeErrors().length > 0" severity="error" role="alert"><strong>There is a problem</strong></Message>
+<Button type="button" label="Delete account..." severity="danger" variant="outlined" class="min-h-11 min-w-11" @click="requestAccountDelete" />`,
+      },
       svelte: {
         label: 'Svelte 5',
         file: 'svelte-checkout-recovery.svelte',
@@ -634,6 +733,28 @@ const requestClose = () => {
 <input id="co-email" bind:this={emailEl} bind:value={email} type="email" required
   aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'co-email-hint co-email-err' : 'co-email-hint'} />
 <label class="check"><input type="checkbox" bind:checked={warranty} /><span>Add optional 2-year extended warranty</span></label>`,
+      },
+      solid: {
+        label: 'Solid / Kobalte',
+        file: 'solid-kobalte-alert-dialog.tsx',
+        code: `// WipeDatabaseDialog (SolidJS + @kobalte/core): APG AlertDialog + typed TextField preserving input on error
+<AlertDialog open={open()} onOpenChange={handleOpenChange}>
+  <AlertDialog.Trigger class="min-h-11">Wipe production database...</AlertDialog.Trigger>
+  <AlertDialog.Portal><AlertDialog.Overlay class="fixed inset-0 bg-black/50" />
+    <AlertDialog.Content class="w-full max-w-md rounded-xl bg-white p-6">
+      <AlertDialog.Title>Wipe "{props.databaseName}" permanently?</AlertDialog.Title>
+      <AlertDialog.Description>Irreversibly destroys {props.affectedRecords.toLocaleString()} production records.</AlertDialog.Description>
+      <form onSubmit={handleWipeSubmit} novalidate>
+        <TextField value={typedName()} onChange={handleInputChange} validationState={error() ? "invalid" : "valid"}>
+          <TextField.Input ref={inputRef} autocomplete="off" class="min-h-11 w-full" />
+          <TextField.ErrorMessage role="alert">{error()}</TextField.ErrorMessage>
+        </TextField>
+        <AlertDialog.CloseButton type="button" disabled={wiping()} class="min-h-11">Cancel</AlertDialog.CloseButton>
+        <button type="submit" disabled={wiping()} aria-busy={wiping()} class="min-h-11">Wipe Permanently</button>
+      </form>
+    </AlertDialog.Content>
+  </AlertDialog.Portal>
+</AlertDialog>`,
       },
       angular: {
         label: 'Angular 19+',
@@ -790,6 +911,66 @@ Pane {
   Button { visible: root.confirmDeleteOpen; text: "Confirm Delete"; implicitHeight: 44; onClicked: root.deleteConfirmed(root.assetName) }
   Button { visible: root.confirmDeleteOpen; text: "Cancel"; implicitHeight: 44; onClicked: root.confirmDeleteOpen = false }
 }`,
+      },
+      gtk4: {
+        label: 'GTK4 / Libadwaita',
+        file: 'gtk4-adwaita-alert-dialog.py',
+        code: `# ProjectDangerWindow (GTK4 + Libadwaita): Adw.AlertDialog with safe Cancel default + typed slug gate
+dialog = Adw.AlertDialog.new(
+    f"Delete “{self.project_slug}”?",
+    "This permanently removes 14,280 backups and revokes API keys. This action cannot be undone.",
+)
+dialog.add_response("cancel", "_Cancel")
+dialog.add_response("delete", "_Delete Permanently")
+dialog.set_response_appearance("delete", Adw.ResponseAppearance.DESTRUCTIVE)
+dialog.set_default_response("cancel")
+dialog.set_close_response("cancel")
+dialog.set_response_enabled("delete", False)
+entry.set_size_request(-1, 44)
+entry.update_property([Gtk.AccessibleProperty.LABEL], [f"Confirm project slug {self.project_slug}"])
+dialog.set_extra_child(extra_box)
+dialog.connect("response", self._on_delete_response)
+dialog.present(self)`,
+      },
+      godot: {
+        label: 'Godot 4 (GDScript)',
+        file: 'godot-accessible-menu.gd',
+        code: `# AccessiblePauseMenu (Godot 4 GDScript): deferred initial focus, 4-way neighbors, Cancel default, ui_* only
+extends Control
+class_name AccessiblePauseMenu
+const MIN_TARGET_SIZE := Vector2(220.0, 48.0)
+func _ready() -> void:
+\t_configure_targets_and_focus_modes()
+\t_wire_explicit_focus_neighbors()
+\t_configure_delete_dialog()
+\tresume_button.grab_focus.call_deferred()
+func _on_open_settings() -> void:
+\tvar focused := get_viewport().gui_get_focus_owner()
+\t_last_menu_focus = focused if focused != null else settings_button
+\tmain_panel.hide(); settings_panel.show(); volume_slider.grab_focus.call_deferred()
+func _on_request_delete_save() -> void:
+\tdelete_confirm_dialog.popup_centered()
+\tdelete_confirm_dialog.get_cancel_button().grab_focus.call_deferred()`,
+      },
+      textual: {
+        label: 'Textual (Python TUI)',
+        file: 'textual-deploy-confirm.py',
+        code: `# DeployConfirmScreen & DeployGateApp (Python Textual TUI): ModalScreen, Esc cancel, Cancel default focus
+class DeployConfirmScreen(ModalScreen[bool]):
+    BINDINGS = [("escape", "cancel", "Cancel")]
+    def compose(self) -> ComposeResult:
+        with Vertical(id="confirm-card"):
+            yield Static(f"Confirm production deploy ({self.plan.release_tag})?", id="confirm-title")
+            yield Static(f"Target: {self.plan.environment} | Services: {len(self.plan.services)}", id="diff-summary", markup=False)
+            with Horizontal(id="confirm-actions"):
+                yield Button("Cancel", id="cancel", variant="default")
+                yield Button("Deploy", id="deploy", variant="error")
+        yield Footer()
+    def on_mount(self) -> None:
+        self.query_one("#cancel", Button).focus()
+    def action_cancel(self) -> None: self.dismiss(False)
+    def on_button_pressed(self, event: Button.Pressed) -> None: self.dismiss(event.button.id == "deploy")
+# DeployGateApp: self.push_screen(DeployConfirmScreen(self.plan), self._on_deploy_decision)`,
       },
     };
 

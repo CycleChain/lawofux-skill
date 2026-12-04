@@ -15,7 +15,7 @@ description: >-
 
 # Design and Audit with Laws of UX
 
-Make the user's task clearer, more accessible, and more trustworthy. Use Laws of UX principles to surface usability risks and design hypotheses—never as a substitute for real user behavior. **Match the user's response language** (e.g., reply in Turkish for Turkish prompts, English for English prompts), while keeping Laws of UX principle names in English for direct source cross-referencing. `references/hci-research-and-ai-ux.md` is authored in English, while the remaining 7 deep reference modules under `references/` are currently authored in Turkish; read and apply them in whatever language the user speaks.
+Make the user's task clearer, more accessible, and more trustworthy. Use Laws of UX principles to surface usability risks and design hypotheses—never as a substitute for real user behavior. **Match the user's response language** (e.g., reply in Turkish for Turkish prompts, English for English prompts), while keeping Laws of UX principle names in English for direct source cross-referencing. `references/hci-research-and-ai-ux.md` and `references/component-best-practices.md` are authored in English, while the remaining 7 deep reference modules under `references/` are currently authored in Turkish; read and apply them in whatever language the user speaks.
 
 ## 1. Sources and Reference Routing
 
@@ -31,6 +31,7 @@ Load only the modules needed for the task—do not pull every reference on every
 | Grouping, habits, learning, memory, onboarding | [Perception and mental models: 10 principles + 3 articles](references/perception-and-mental-models.md) |
 | Attention, completion, complexity, resilience | [Behavior and complexity: 10 principles + 2 articles](references/behavior-and-complexity.md) |
 | Forms, search, checkout, dashboards, content, launchers, AI UI; WCAG 2.2 & INP | [Interface playbook](references/interface-playbook.md) |
+| Cross-framework UI component best practices (W3C APG, GOV.UK, Apple HIG, headless, desktop, game, TUI) | [Component best practices](references/component-best-practices.md) |
 | Modern HCI limits (FFitts, visual search), dark patterns, AI/agent UX, LLM blind spots | [HCI research, dark patterns & AI/agent UX](references/hci-research-and-ai-ux.md) |
 | Cognitive/neurodivergent accessibility, mobile thumb zones, safe areas, RTL/i18n | [Inclusive and mobile UX](references/inclusive-and-mobile-ux.md) |
 | Usability testing, research protocols, A/B experiments, validity & sample limits | [Research and experiments](references/research-and-experiments.md) |
@@ -38,7 +39,7 @@ Load only the modules needed for the task—do not pull every reference on every
 | Live webpage or browser DOM inspection (hit targets, contrast, labels, 320px overflow) | Run [dom_ux_probe.js](scripts/dom_ux_probe.js) to upgrade *Unverified* checks into *Measurement* |
 | Static screenshot / captured frame decomposition (chrome, borders, padding, content, crops) | Run [ui_vision_probe.py](scripts/ui_vision_probe.py) (`cv2` + `numpy`) for pixel-level layout geometry |
 | Composing with a UI framework or external skill (`/lawofux --extend shadcn\|tailwind\|bootstrap\|mui\|antd\|swiftui\|flutter\|imgui\|<skill>`) | [Extensions & composition contract](extensions/README.md) ([shadcn](extensions/shadcn.md), [tailwind](extensions/tailwind.md), [bootstrap](extensions/bootstrap.md), [mui](extensions/mui.md), [antd](extensions/antd.md), [swiftui](extensions/swiftui.md), [flutter](extensions/flutter.md), [imgui](extensions/imgui.md)) |
-| Worked audits & 19 cross-framework UI components (HTML/CSS, Bootstrap, Tailwind, HTMX, React [shadcn/MUI/AntD/Chakra/Mantine], Vue, Svelte, Angular, SwiftUI, Compose, Flutter, React Native, Dear ImGui, Rust egui, Qt/QML) | [Examples catalog](examples/README.md) |
+| Worked audits & 28 cross-framework UI components (HTML/CSS, Bootstrap, Tailwind, DaisyUI, HTMX, Shoelace, React [shadcn/MUI/Base UI/React Aria/AntD/Chakra/Mantine], Vue/PrimeVue, Svelte, Solid/Kobalte, Angular, SwiftUI, Compose, Flutter, React Native, Dear ImGui, Rust egui, Qt/QML, GTK4/Libadwaita, Godot 4, Textual TUI) | [Examples catalog](examples/README.md) |
 
 Worked output references: [checkout audit example](examples/checkout-audit.md) and [AI assistant audit example](examples/ai-assistant-audit.md).
 

@@ -24,6 +24,7 @@
 - **Deceptive design (Dark Patterns) audit protocol:** commercial, WCAG/EAA accessibility-linked, and conversational LLM dark-pattern checks (Mathur et al. CSCW 2019, Gray et al. CHI 2024, Pellkvist et al. 2026, Shi et al. CHI 2026).
 - **Human–AI & Agentic UI guidelines:** overreliance & verification cost-benefit (Amershi et al. CHI 2019, Buçinca et al. CSCW 2021, Vasconcelos et al. CSCW 2023), 12 human–agent interaction failure modes across autonomy checkpoints (Wang et al. 2026), conversational AI fatigue, and schema-bounded generative UI.
 - **Inclusive, cognitive & mobile ergonomics:** W3C COGA guidance, WCAG 2.2 mobile/cognitive boundaries, touch target guidelines, thumb-zone evidence limits, and RTL / text-expansion resilience ([`references/inclusive-and-mobile-ux.md`](references/inclusive-and-mobile-ux.md)).
+- **Cross-framework UI component best practices:** 8 component invariants and pattern matrix grounded in 14 verified official docs (W3C APG, GOV.UK, Apple HIG, React Aria, Base UI, Radix, DaisyUI, Shoelace, PrimeVue, Vuetify, Kobalte, GTK4/Libadwaita, Godot 4, Textual) ([`references/component-best-practices.md`](references/component-best-practices.md)).
 - **UX research & experimentation protocols:** unbiased usability task scripts, formative test methods, standardized UX metrics (SEQ, UMUX-Lite, SUS, NASA-TLX), and A/B test guardrails ([`references/research-and-experiments.md`](references/research-and-experiments.md)).
 - **Zero-dependency live DOM UX probe:** turns hit-target size, text contrast, missing accessible labels, and `320px` horizontal overflow from *Unverified* into *Measurement* ([`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js)).
 - **OpenCV UI screenshot decomposer:** decomposes static screenshots and native frames (e.g., Dear ImGui, mobile captures) into outer chrome, bordered containers, nesting depth, inner padding, content blocks, salience hotspots, and cropped visual slices ([`scripts/ui_vision_probe.py`](scripts/ui_vision_probe.py)).
@@ -43,10 +44,10 @@
 ├── docs/
 │   └── index.html                            # Interactive GitHub Pages Before/After showcase & live DOM probe
 ├── examples/
-│   ├── README.md                             # Index of worked audits & 19 cross-framework copy-paste components
+│   ├── README.md                             # Index of worked audits & 28 cross-framework copy-paste components
 │   ├── checkout-audit.md                     # End-to-end synthetic checkout audit, patch & acceptance criteria
 │   ├── ai-assistant-audit.md                 # End-to-end synthetic AI agent workspace audit & checkpoint redesign
-│   └── components/                           # 19 standalone UI components (CSS/HTMX, React, Vue/Svelte/Angular, Mobile, Desktop/Rust)
+│   └── components/                           # 28 standalone UI components (CSS/HTMX/Shadow DOM, React, Vue/Svelte/Solid/Angular, Mobile, Desktop/Game/TUI)
 ├── evals/
 │   └── cases.json                            # Trigger, non-trigger, extension & epistemic red-line eval cases (18)
 ├── extensions/
@@ -74,6 +75,7 @@
     ├── perception-and-mental-models.md       # 10 principles (Jakob's Law → Paradox of the Active User) + 3 articles
     ├── behavior-and-complexity.md            # 10 principles (Pareto Principle → Zeigarnik Effect) + 2 articles
     ├── interface-playbook.md                 # Product patterns (incl. AI/agentic UI), states, WCAG 2.2, INP & handoff
+    ├── component-best-practices.md           # Cross-framework component invariants (14 verified official docs: W3C APG, GOV.UK, Apple HIG, React Aria, Base UI, Radix, DaisyUI, Shoelace, PrimeVue, Vuetify, Kobalte, GTK4/Libadwaita, Godot 4, Textual)
     ├── hci-research-and-ai-ux.md             # Modern HCI limits, dark patterns, Human–AI UX & LLM audit blind spots
     ├── inclusive-and-mobile-ux.md            # Cognitive/neurodivergent UX (COGA), mobile touch, thumb zones & i18n/RTL
     ├── research-and-experiments.md           # Usability task scripts, UX metrics & A/B experimentation guardrails
@@ -161,24 +163,24 @@ Run the zero-dependency unit tests, OpenCV probe tests, and repository validatio
 node --test scripts/dom_ux_probe.test.mjs && python3 -m unittest scripts/test_ui_vision_probe.py && node scripts/validate_skill.mjs
 ```
 
-## Worked Audits & 19 Cross-Framework Components
+## Worked Audits & 28 Cross-Framework Components
 
 Browse full verification notes in [examples/README.md](examples/README.md) or try them live at https://cyclechain.github.io/lawofux-skill/:
 
 - [E-Commerce Checkout Audit](examples/checkout-audit.md) — synthetic checkout snippet with hidden recurring fee, looping fake timer, `18×18 px` close icon, form reset on error, and confirmshaming → full `lawofux` audit, diff patch, and acceptance criteria.
 - [AI Operations Assistant Audit](examples/ai-assistant-audit.md) — synthetic billing agent with auto-execution, unverifiable fluent output, no stop/undo, and sycophantic follow-ups → checkpoint state redesign and optimal/sub-optimal verification plan.
 
-| Category | Standalone Components (19) | Core UX Focus |
+| Category | Standalone Components (28) | Core UX Focus |
 | --- | --- | --- |
-| **Web — CSS & HTMX (4)** | [HTML/CSS Form](examples/components/accessible-form-recovery.html), [Bootstrap 5 Billing](examples/components/bootstrap-billing-form.html), [Tailwind Command Palette](examples/components/tailwind-command-palette.html), [HTMX 422 Swap](examples/components/htmx-inline-error-swap.html) | Error-preserving HTTP 422 recovery, native `<dialog>`, chunked commands, `hx-indicator`, `≥ 44px` targets |
-| **Web — React UI (5)** | [shadcn AI Checkpoint](examples/components/shadcn-ai-checkpoint.tsx), [MUI Filter Bar](examples/components/mui-data-filter-bar.tsx), [AntD Bulk Table](examples/components/antd-bulk-actions-table.tsx), [Chakra Drawer](examples/components/chakra-accessible-drawer.tsx), [Mantine Stepper](examples/components/mantine-wizard-stepper.tsx) | Agent checkpoints, bounded facets, safe bulk confirm, dirty-state close guard, lossless wizard steps |
-| **Web — Vue, Svelte & Angular (3)** | [Vue / Nuxt UI Settings](examples/components/vue-nuxtui-settings-form.vue), [Svelte 5 Checkout](examples/components/svelte-checkout-recovery.svelte), [Angular 19+ Form](examples/components/angular-reactive-recovery-form.component.ts) | Reactive 422 retention + first-invalid focus, Postel normalization + Undo, transparent `tabular-nums` billing |
+| **Web — CSS, Hypermedia & Web Components (6)** | [HTML/CSS Form](examples/components/accessible-form-recovery.html), [Bootstrap 5 Billing](examples/components/bootstrap-billing-form.html), [Tailwind Command Palette](examples/components/tailwind-command-palette.html), [DaisyUI Modal](examples/components/daisyui-modal-confirm.html), [HTMX 422 Swap](examples/components/htmx-inline-error-swap.html), [Shoelace Shadow Dialog](examples/components/shoelace-lit-shadow-dialog.html) | Error-preserving HTTP 422 recovery, native `<dialog>` & Shadow DOM `sl-request-close`, chunked commands, `hx-indicator`, `≥ 44px` targets |
+| **Web — React & Headless Primitives (7)** | [shadcn AI Checkpoint](examples/components/shadcn-ai-checkpoint.tsx), [MUI Filter Bar](examples/components/mui-data-filter-bar.tsx), [Base UI AlertDialog](examples/components/baseui-alert-dialog.tsx), [React Aria Form](examples/components/react-aria-accessible-form.tsx), [AntD Bulk Table](examples/components/antd-bulk-actions-table.tsx), [Chakra Drawer](examples/components/chakra-accessible-drawer.tsx), [Mantine Stepper](examples/components/mantine-wizard-stepper.tsx) | Agent checkpoints, bounded facets, APG AlertDialog & GOV.UK error summary, safe bulk confirm, dirty-state close guard, lossless wizard steps |
+| **Web — Vue, Svelte, Solid & Angular (5)** | [Vue / Nuxt UI Settings](examples/components/vue-nuxtui-settings-form.vue), [PrimeVue ConfirmDialog](examples/components/primevue-confirm-dialog.vue), [Svelte 5 Checkout](examples/components/svelte-checkout-recovery.svelte), [Solid / Kobalte AlertDialog](examples/components/solid-kobalte-alert-dialog.tsx), [Angular 19+ Form](examples/components/angular-reactive-recovery-form.component.ts) | Reactive 422 retention + first-invalid focus, `defaultFocus: 'reject'` & typed wipe gate, Postel normalization + Undo, transparent `tabular-nums` billing |
 | **Mobile — Native & Cross-Platform (4)** | [SwiftUI Sheet](examples/components/swiftui-mobile-action-sheet.swift), [Jetpack Compose Payment](examples/components/compose-payment-sheet.kt), [Flutter M3 Confirm](examples/components/flutter-checkout-confirm.dart), [React Native Cart](examples/components/react-native-accessible-cart.tsx) | FFitts `≥ 44pt`/`48dp` targets, Dynamic Type / `200%` font scale, biometric+password fallback, Flow + Undo |
-| **Desktop & Immediate-Mode (3)** | [Dear ImGui (C++20)](examples/components/imgui-inspector-panel.cpp), [egui (Rust)](examples/components/egui-inspector-panel.rs), [Qt 6 / QML](examples/components/qt-qml-destructive-confirm.qml) | DPI/text-scaled targets, Undo snapshots, honest step progress + Cancel, isolated Danger Zone & system palettes |
+| **Desktop, Game Engine & Terminal (6)** | [Dear ImGui (C++20)](examples/components/imgui-inspector-panel.cpp), [egui (Rust)](examples/components/egui-inspector-panel.rs), [Qt 6 / QML](examples/components/qt-qml-destructive-confirm.qml), [GTK4 / Libadwaita](examples/components/gtk4-adwaita-alert-dialog.py), [Godot 4 Menu](examples/components/godot-accessible-menu.gd), [Textual TUI Deploy](examples/components/textual-deploy-confirm.py) | DPI/text-scaled targets, `Adw.AlertDialog` safe cancel, explicit 4-way gamepad focus graph, `80×24` TUI `ModalScreen`, Undo snapshots & isolated Danger Zones |
 
 ## Contributing & Language Policy
 
-- **English core:** `SKILL.md`, `references/hci-research-and-ai-ux.md`, `agents/openai.yaml`, `scripts/`, `examples/`, `evals/`, `docs/`, and `README.md` are maintained in English so global contributors and coding agents can read, audit, and extend the skill directly.
+- **English core:** `SKILL.md`, `references/hci-research-and-ai-ux.md`, `references/component-best-practices.md`, `agents/openai.yaml`, `scripts/`, `examples/`, `evals/`, `docs/`, and `README.md` are maintained in English so global contributors and coding agents can read, audit, and extend the skill directly.
 - **Turkish reference modules:** The remaining 7 deep reference guides under `references/` are currently authored in Turkish (preserving English Laws of UX principle names) and can be applied in any response language.
 - **How to contribute:** Pull requests adding verified primary HCI citations, DOM probe checks, worked examples, eval cases, or English translations of `references/*.md` are welcome.
 - **Before opening a PR:** Verify every change locally with:
