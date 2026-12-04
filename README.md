@@ -27,7 +27,7 @@
 - **UX research & experimentation protocols:** unbiased usability task scripts, formative test methods, standardized UX metrics (SEQ, UMUX-Lite, SUS, NASA-TLX), and A/B test guardrails ([`references/research-and-experiments.md`](references/research-and-experiments.md)).
 - **Zero-dependency live DOM UX probe:** turns hit-target size, text contrast, missing accessible labels, and `320px` horizontal overflow from *Unverified* into *Measurement* ([`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js)).
 - **OpenCV UI screenshot decomposer:** decomposes static screenshots and native frames (e.g., Dear ImGui, mobile captures) into outer chrome, bordered containers, nesting depth, inner padding, content blocks, salience hotspots, and cropped visual slices ([`scripts/ui_vision_probe.py`](scripts/ui_vision_probe.py)).
-- **Composable UI-stack extensions (`/lawofux --extend <stack>`):** adapts audits and implementations to `shadcn`, `bootstrap`, `imgui`, or any external installed UI skill while keeping `lawofux` accessibility and data-integrity invariants intact ([`extensions/README.md`](extensions/README.md)).
+- **Composable UI-stack extensions (`/lawofux --extend <stack>`):** adapts audits and implementations across 8 bundled adapters (`shadcn`, `tailwind`, `bootstrap`, `mui`, `antd`, `swiftui`, `flutter`, `imgui`), comma-separated stacks, or any external installed UI skill while keeping `lawofux` accessibility and data-integrity invariants intact ([`extensions/README.md`](extensions/README.md)).
 - **Evidence tagging, worked examples & automated validation:** separates *Observation*, *Measurement*, *Hypothesis*, and *Unverified* claims; ships worked before/after examples ([`examples/`](examples/checkout-audit.md)), eval cases ([`evals/cases.json`](evals/cases.json)), and CI validation ([`scripts/validate_skill.mjs`](scripts/validate_skill.mjs)).
 
 ## Repository Structure
@@ -48,16 +48,24 @@
 │   ├── ai-assistant-audit.md                 # End-to-end synthetic AI agent workspace audit & checkpoint redesign
 │   └── components/
 │       ├── accessible-form-recovery.html     # Standalone HTML/CSS/JS error-preserving accessible form
+│       ├── bootstrap-billing-form.html       # Standalone Bootstrap 5 billing form & HTTP 422 recovery
 │       ├── shadcn-ai-checkpoint.tsx          # React/Tailwind shadcn-style 4-state AI agent checkpoint
+│       ├── mui-data-filter-bar.tsx           # React/MUI faceted filter bar with persistent Alert & 44px targets
 │       ├── imgui-inspector-panel.cpp         # C++20 Dear ImGui DPI-scaled inspector with Undo & Danger Zone
-│       └── swiftui-mobile-action-sheet.swift # SwiftUI 44pt FFitts/HIG thumb-zone action sheet
+│       ├── swiftui-mobile-action-sheet.swift # SwiftUI 44pt FFitts/HIG thumb-zone action sheet
+│       └── flutter-checkout-confirm.dart     # Flutter Material 3 48dp checkout confirmation & liveRegion recovery
 ├── evals/
-│   └── cases.json                            # Trigger, non-trigger, extension & epistemic red-line eval cases (13)
+│   └── cases.json                            # Trigger, non-trigger, extension & epistemic red-line eval cases (18)
 ├── extensions/
 │   ├── README.md                             # /lawofux --extend <stack> contract, auto-detection & precedence rules
 │   ├── _template.md                          # Minimal 4-section adapter template for new UI frameworks
 │   ├── shadcn.md                             # shadcn/ui (Radix/Base UI + Tailwind) tokens, components & pitfalls
+│   ├── tailwind.md                           # Bare Tailwind CSS v3/v4 tokens, focus-visible, oklch() & reflow pitfalls
 │   ├── bootstrap.md                          # Bootstrap 5.3+ forms, modals, dark theme & contrast pitfalls
+│   ├── mui.md                                # Material UI v6/v7 TextField, Alert, IconButton & palette pitfalls
+│   ├── antd.md                               # Ant Design v5 Form, Modal, Table, ConfigProvider & message pitfalls
+│   ├── swiftui.md                            # Apple SwiftUI 44pt HIG targets, Dynamic Type, VoiceOver & vision probe
+│   ├── flutter.md                            # Flutter Material 3 / Cupertino 48dp targets, Semantics & TextScaler
 │   └── imgui.md                              # Dear ImGui C++ native DPI, keyboard nav, Danger Zone & vision probe
 ├── scripts/
 │   ├── dom_ux_probe.js                       # Zero-dependency dual-mode UMD/Node DOM UX measurement probe
@@ -112,10 +120,26 @@ Invoke the skill explicitly with `/lawofux` or `$lawofux`, or ask a UI/UX evalua
 Example prompts:
 
 - `/lawofux Audit this checkout flow for task completion, error recovery, dark patterns, and accessibility.`
-- `/lawofux --extend shadcn Redesign this destructive billing modal and inline form errors using our shadcn/ui components.`
-- `/lawofux --extend bootstrap Audit this Bootstrap 5 signup form for floating-label truncation, contrast, and toast errors.`
+- `/lawofux --extend shadcn,tailwind Redesign this destructive billing modal and inline form errors using our shadcn/ui components.`
+- `/lawofux --extend mui Audit this MUI filter toolbar for size="small" icon traps, Snackbar-only errors, and text.secondary contrast.`
+- `/lawofux --extend swiftui Review this iOS settings sheet for 44pt HIG targets, Dynamic Type reflow, and VoiceOver labels.`
 - `/lawofux Review this AI assistant workflow for overreliance, provenance, stop/undo controls, and checkpoint design.`
 - `/lawofux Bu kayıt formunu görev akışı, bilişsel yük ve erişilebilirlik açısından incele; öncelikli düzeltmeleri öner.`
+
+### Stack Extensions (`--extend`)
+
+Pass `--extend <stack>` (or comma-separated stacks like `shadcn,tailwind`, or any external installed UI skill) to pair `lawofux` UX invariants with idiomatic framework primitives. See the full contract, auto-detection table, and precedence rules in [`extensions/README.md`](extensions/README.md).
+
+| Adapter | Target Stack | Platform Verification |
+| --- | --- | --- |
+| [`shadcn`](extensions/shadcn.md) | shadcn/ui (Radix/Base UI + Tailwind) | Web DOM (`dom_ux_probe.js`) |
+| [`tailwind`](extensions/tailwind.md) | Bare Tailwind CSS v3/v4 | Web DOM (`dom_ux_probe.js`) |
+| [`bootstrap`](extensions/bootstrap.md) | Bootstrap 5.3+ | Web DOM (`dom_ux_probe.js`) |
+| [`mui`](extensions/mui.md) | Material UI v6/v7 (React) | Web DOM (`dom_ux_probe.js`) |
+| [`antd`](extensions/antd.md) | Ant Design v5 (React) | Web DOM (`dom_ux_probe.js`) |
+| [`swiftui`](extensions/swiftui.md) | Apple SwiftUI (iOS/iPadOS/macOS) | Native (`ui_vision_probe.py --dpr 2/3` + VoiceOver / Xcode Inspector) |
+| [`flutter`](extensions/flutter.md) | Flutter Material 3 / Cupertino | Native (`ui_vision_probe.py --dpr 2/3` + `AccessibilityGuideline`) |
+| [`imgui`](extensions/imgui.md) | Dear ImGui (C++/bindings) | Native (`ui_vision_probe.py` + native DPI/keyboard checks) |
 
 ### OpenCV Screenshot Decomposer (`scripts/ui_vision_probe.py`)
 
@@ -138,11 +162,10 @@ const measurements = await page.evaluate(() => window.runDomUxProbe());
 // Optional scoped root: window.runDomUxProbe(document, window, document.querySelector('#checkout'))
 ```
 
-Run the zero-dependency unit tests and repository validation suite locally (Node 20 & 22):
+Run the zero-dependency unit tests, OpenCV probe tests, and repository validation suite locally:
 
 ```bash
-node --test scripts/dom_ux_probe.test.mjs
-node scripts/validate_skill.mjs
+node --test scripts/dom_ux_probe.test.mjs && python3 -m unittest scripts/test_ui_vision_probe.py && node scripts/validate_skill.mjs
 ```
 
 ## Worked Audits & Cross-Language Components
@@ -152,9 +175,12 @@ Browse all examples in [examples/README.md](examples/README.md) or try them live
 - [E-Commerce Checkout Audit](examples/checkout-audit.md) — synthetic checkout snippet with hidden recurring fee, looping fake timer, `18×18 px` close icon, form reset on error, and confirmshaming → full `lawofux` audit, diff patch, and acceptance criteria.
 - [AI Operations Assistant Audit](examples/ai-assistant-audit.md) — synthetic billing agent with auto-execution, unverifiable fluent output, no stop/undo, and sycophantic follow-ups → checkpoint state redesign and optimal/sub-optimal verification plan.
 - [HTML/CSS Accessible Form Recovery](examples/components/accessible-form-recovery.html) — standalone HTML/CSS/JS form preserving valid inputs on server errors (`0` measured probe failures at 1280px and 320px).
+- [Bootstrap 5 Billing Form Recovery](examples/components/bootstrap-billing-form.html) — standalone Bootstrap 5 billing form with explicit `.form-label`, unchecked optional add-on, `44×44 px` controls, and persistent `.alert-danger` HTTP 422 recovery.
 - [React / shadcn AI Checkpoint](examples/components/shadcn-ai-checkpoint.tsx) — copy-paste 4-state Agentic UI (`scoping → checkpoint → executing → done`) with provenance badges, cognitive forcing, Stop, and Undo.
+- [React / MUI Faceted Data Filter Bar](examples/components/mui-data-filter-bar.tsx) — bounded facets, active `Chip`s + Clear all, `44×44 px` `IconButton` targets, `tabular-nums` live status, and persistent `<Alert>` Retry preserving query/filters.
 - [Dear ImGui C++20 Inspector](examples/components/imgui-inspector-panel.cpp) — native tool/engine inspector applying DPI-scaled Fitts targets, Undo snapshot, non-blocking honest status, and isolated Danger Zone.
 - [SwiftUI Mobile Action Sheet](examples/components/swiftui-mobile-action-sheet.swift) — FFitts + Apple HIG `>= 44×44 pt` targets, bottom thumb-zone CTA, neutral cancel, and Dynamic Type / VoiceOver labels.
+- [Flutter Material 3 Checkout Confirm](examples/components/flutter-checkout-confirm.dart) — Material 3 `>= 48×48 dp` targets, `TextScaler`-safe `Wrap` reflow, `Semantics(liveRegion: true)` error recovery, transparent total, and neutral Cancel.
 
 ## Contributing & Language Policy
 
@@ -164,7 +190,7 @@ Browse all examples in [examples/README.md](examples/README.md) or try them live
 - **Before opening a PR:** Verify every change locally with:
 
 ```bash
-node --test scripts/dom_ux_probe.test.mjs && node scripts/validate_skill.mjs
+node --test scripts/dom_ux_probe.test.mjs && python3 -m unittest scripts/test_ui_vision_probe.py && node scripts/validate_skill.mjs
 ```
 
 ## Attribution & Source Scope

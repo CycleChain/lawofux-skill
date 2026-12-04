@@ -5,7 +5,7 @@ description: >-
   dark-pattern audits, AI/agentic UI guardrails, cognitive/mobile accessibility,
   UX research protocols, live DOM probing (scripts/dom_ux_probe.js), OpenCV
   screenshot decomposition (scripts/ui_vision_probe.py), and composable UI stack
-  extensions (/lawofux --extend shadcn|bootstrap|imgui|<skill>) to UI/UX design,
+  extensions (/lawofux --extend shadcn|tailwind|bootstrap|mui|antd|swiftui|flutter|imgui|<skill>) to UI/UX design,
   audits, redesigns, forms, navigation, dashboards, checkout, and assistant
   workflows. Responds in the user's language (e.g., English or Turkish) with
   evidence tags, trade-off resolution, prioritization, and observable acceptance
@@ -37,8 +37,8 @@ Load only the modules needed for the task—do not pull every reference on every
 | Source index, 8th article, primary studies, arXiv/HCI registry, disputed claims | [Sources and evidence](references/sources-and-evidence.md) |
 | Live webpage or browser DOM inspection (hit targets, contrast, labels, 320px overflow) | Run [dom_ux_probe.js](scripts/dom_ux_probe.js) to upgrade *Unverified* checks into *Measurement* |
 | Static screenshot / captured frame decomposition (chrome, borders, padding, content, crops) | Run [ui_vision_probe.py](scripts/ui_vision_probe.py) (`cv2` + `numpy`) for pixel-level layout geometry |
-| Composing with a UI framework or external skill (`/lawofux --extend shadcn\|bootstrap\|imgui\|<skill>`) | [Extensions & composition contract](extensions/README.md) ([shadcn](extensions/shadcn.md), [bootstrap](extensions/bootstrap.md), [imgui](extensions/imgui.md)) |
-| Worked audits & cross-language UI components (HTML/CSS, React/shadcn, Dear ImGui C++, SwiftUI) | [Examples catalog](examples/README.md) |
+| Composing with a UI framework or external skill (`/lawofux --extend shadcn\|tailwind\|bootstrap\|mui\|antd\|swiftui\|flutter\|imgui\|<skill>`) | [Extensions & composition contract](extensions/README.md) ([shadcn](extensions/shadcn.md), [tailwind](extensions/tailwind.md), [bootstrap](extensions/bootstrap.md), [mui](extensions/mui.md), [antd](extensions/antd.md), [swiftui](extensions/swiftui.md), [flutter](extensions/flutter.md), [imgui](extensions/imgui.md)) |
+| Worked audits & cross-language UI components (HTML/CSS, Bootstrap 5, React/shadcn, MUI, Dear ImGui C++, SwiftUI, Flutter) | [Examples catalog](examples/README.md) |
 
 Worked output references: [checkout audit example](examples/checkout-audit.md) and [AI assistant audit example](examples/ai-assistant-audit.md).
 
@@ -73,7 +73,7 @@ Ground every recommendation in this chain:
 Never emit bare verdicts like "violates Hick's Law." Explain which comparison or step breaks and how the proposed change alters user effort.
 
 ### 3.4 Design or implement (and `--extend` composition)
-When the user asks to build or fix UI, deliver concrete design or code matching their stack and design system—not just an audit memo. When the user invokes `/lawofux --extend <stack>` (e.g., `shadcn`, `bootstrap`, `imgui`, comma-separated stacks, or an external installed UI skill) or when repo signals detect a stack, follow the handshake in [extensions/README.md](extensions/README.md): `lawofux` owns task flow, UX evidence, dark-pattern rejection, prioritization, and acceptance criteria; the adapter or external skill owns idiomatic component primitives and tokens. Accessibility, data integrity, and user control (`lawofux` invariants) never yield to visual defaults, while framework idioms and existing tokens beat generic raw HTML/CSS rewrites. When asked for review only, report findings without modifying code. Specify copy, states, layout relationships, interactions, and acceptance criteria. Prefer the smallest coherent root-cause fix over an unsolicited visual overhaul.
+When the user asks to build or fix UI, deliver concrete design or code matching their stack and design system—not just an audit memo. When the user invokes `/lawofux --extend <stack>` (e.g., `shadcn`, `tailwind`, `bootstrap`, `mui`, `antd`, `swiftui`, `flutter`, `imgui`, comma-separated stacks, or an external installed UI skill) or when repo signals detect a stack, follow the handshake in [extensions/README.md](extensions/README.md): `lawofux` owns task flow, UX evidence, dark-pattern rejection, prioritization, and acceptance criteria; the adapter or external skill owns idiomatic component primitives and tokens. Accessibility, data integrity, and user control (`lawofux` invariants) never yield to visual defaults, while framework idioms and existing tokens beat generic raw HTML/CSS rewrites. When asked for review only, report findings without modifying code. Specify copy, states, layout relationships, interactions, and acceptance criteria. Prefer the smallest coherent root-cause fix over an unsolicited visual overhaul.
 
 ### 3.5 Verify
 Re-evaluate the change on the target task. Proportionate to risk, verify keyboard/touch input, error recovery, narrow viewports (e.g., 320px), long copy, and slow connections. Never trade away task success, user control, or accessibility for aesthetics or raw click-through gains. Report executed checks separately from recommended tests.

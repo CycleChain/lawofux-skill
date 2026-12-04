@@ -1,9 +1,10 @@
 interface:
   display_name: Laws of UX Design & Audit
-  short_description: Design, audit, and validate UI/UX with 30 principles + HCI research
-  default_prompt: Use $lawofux to evaluate this interface for task flow, usability,
-    accessibility, dark patterns, and evidence-backed fixes with concrete acceptance
-    criteria. Match my prompt language.
+  short_description: 30 Laws of UX + HCI/arXiv, DOM & OpenCV probes, and 8 UI stack adapters
+  default_prompt: Use $lawofux (or /lawofux --extend across 8 UI stacks such as shadcn,
+    tailwind, bootstrap, mui, antd, swiftui, flutter, or imgui) to evaluate this interface
+    for task flow, usability, accessibility, dark patterns, DOM/OpenCV measurements,
+    and evidence-backed fixes with concrete acceptance criteria. Match my prompt language.
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:

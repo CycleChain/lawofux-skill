@@ -18,7 +18,7 @@ Adapts [`lawofux`](../SKILL.md) audits and implementations to Bootstrap 5 (CSS/J
 | Theme consistency | `data-bs-theme="dark"` + `--bs-body-color`, `--bs-secondary-color`, `--bs-border-color` | Honors Bootstrap CSS variables instead of hardcoded hex overrides. |
 | Narrow-viewport reflow | Stacked `.row`/`.col-*` + `.table-responsive` for wide tables | Preserves label/field proximity (Law of Proximity) and prevents `320px` page overflow. |
 
-Minimal accessible field + close-target pattern:
+Minimal accessible field + close-target pattern (full reference in [`bootstrap-billing-form.html`](../examples/components/bootstrap-billing-form.html)):
 
 ```html
 <div class="alert alert-danger" role="alert">Fix Work email below. Your other inputs were kept.</div>

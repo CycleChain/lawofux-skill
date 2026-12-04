@@ -119,7 +119,7 @@ inline void RenderAssetInspectorPanel(InspectorState& state) {
         }
         ImGui::SameLine();
         ImGui::BeginDisabled(state.cancel_requested);
-        if (ImGui::Button(state.cancel_requested ? "Stopping..." : "Cancel", ImVec2(font_px * 6.5f, btn_h))) {
+        if (ImGui::Button(state.cancel_requested ? "Stopping...##job_cancel" : "Cancel##job_cancel", ImVec2(font_px * 6.5f, btn_h))) {
             state.cancel_requested = true;
             state.status_message = "Cancellation requested; waiting for safe checkpoint.";
         }
@@ -133,8 +133,7 @@ inline void RenderAssetInspectorPanel(InspectorState& state) {
 
     // Spatially separated destructive zone with explicit inline two-step confirmation bar.
     ImGui::Dummy(ImVec2(0.0f, gap_y * 1.5f));
-    ImGui::Separator();
-    ImGui::TextDisabled("Danger Zone");
+    ImGui::SeparatorText("Danger Zone");
 
     if (!state.confirm_delete_open) {
         ImGui::BeginDisabled(state.job_running);
@@ -152,7 +151,7 @@ inline void RenderAssetInspectorPanel(InspectorState& state) {
         }
         ImGui::PopStyleColor(3);
         ImGui::SameLine();
-        if (ImGui::Button("Cancel", ImVec2(font_px * 6.0f, btn_h))) state.confirm_delete_open = false;
+        if (ImGui::Button("Cancel##delete_cancel", ImVec2(font_px * 6.0f, btn_h))) state.confirm_delete_open = false;
     }
 
     ImGui::End();

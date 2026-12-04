@@ -7,16 +7,21 @@ Composable stack adapters pair [`lawofux`](../SKILL.md) UX principles and eviden
 Pass `--extend <name>` with any `/lawofux` audit, redesign, or implementation request:
 
 ```text
-/lawofux --extend shadcn            # Single bundled adapter
-/lawofux --extend bootstrap         # Single bundled adapter
-/lawofux --extend imgui             # Native immediate-mode adapter
+/lawofux --extend shadcn            # Single bundled web adapter
+/lawofux --extend tailwind          # Bare Tailwind CSS v3/v4 adapter
+/lawofux --extend bootstrap         # Bootstrap 5 adapter
+/lawofux --extend mui               # Material UI v6/v7 adapter
+/lawofux --extend antd              # Ant Design v5 adapter
+/lawofux --extend swiftui           # Apple SwiftUI native adapter
+/lawofux --extend flutter           # Flutter Material 3 / Cupertino adapter
+/lawofux --extend imgui             # Dear ImGui native immediate-mode adapter
 /lawofux --extend shadcn,tailwind   # Multiple composed adapters
-/lawofux --extend mui               # External installed skill or unbundled stack
+/lawofux --extend chakra            # External installed skill or unbundled stack
 ```
 
 - **Single stack:** loads `extensions/<name>.md` when bundled.
 - **Multiple / composed:** comma-separated list (`shadcn,tailwind`); apply all matching adapters while preserving the precedence rules below.
-- **External installed skill or unbundled stack:** accepts any framework or custom design-system skill installed in the agent's skills directory (for example, `mui`, `daisyui`, `chakra`, `swiftui`, `flutter`, or an internal design-system skill).
+- **External installed skill or unbundled stack:** accepts any framework or custom design-system skill installed in the agent's skills directory (for example, `chakra`, `daisyui`, `sveltekit`, or an internal design-system skill).
 
 ## Auto-Detection
 
@@ -25,11 +30,16 @@ When `--extend` is omitted, inspect the target workspace for stack signals befor
 | Adapter | Repo Detection Signals | Platform & Runtime Probe |
 | --- | --- | --- |
 | [`shadcn`](shadcn.md) | `components.json`, `@radix-ui/*` or `@base-ui/*`, `components/ui/*`, Tailwind semantic tokens (`bg-card`, `text-muted-foreground`) | Web DOM — [`dom_ux_probe.js`](../scripts/dom_ux_probe.js) |
+| [`tailwind`](tailwind.md) | `tailwindcss` in `package.json`, `tailwind.config.*`, `@import "tailwindcss"`, `@theme`, utility classes | Web DOM — [`dom_ux_probe.js`](../scripts/dom_ux_probe.js) |
 | [`bootstrap`](bootstrap.md) | `bootstrap` in `package.json`, `bootstrap.min.css` / CDN `<link>`, `data-bs-toggle`, `data-bs-theme`, `.form-control` / `.btn` | Web DOM — [`dom_ux_probe.js`](../scripts/dom_ux_probe.js) |
-| [`imgui`](imgui.md) | `#include "imgui.h"`, `ImGui::Begin`, `ImGuiIO`, `ImGuiStyle`, `ImGui.NET` / `imgui-rs` / `cimgui` | Native immediate-mode — visual frame probe + native DPI/keyboard checks (no DOM probe) |
-| Unbundled stack | `package.json`, `Cargo.toml`, `pubspec.yaml`, `*.xcodeproj`, theme/token files, or an installed matching skill | Match platform boundary (DOM probe for web; native/visual checks for non-web) |
+| [`mui`](mui.md) | `@mui/material`, `@mui/icons-material`, `@mui/x-data-grid`, `ThemeProvider`, `createTheme`, `sx` prop | Web DOM — [`dom_ux_probe.js`](../scripts/dom_ux_probe.js) |
+| [`antd`](antd.md) | `antd`, `@ant-design/icons`, `@ant-design/pro-components`, `ConfigProvider`, `theme.useToken()`, `ant-*` classes | Web DOM — [`dom_ux_probe.js`](../scripts/dom_ux_probe.js) |
+| [`swiftui`](swiftui.md) | `import SwiftUI`, `Package.swift`, `*.xcodeproj`, `*.xcworkspace`, `body: some View`, `@Environment(\.dynamicTypeSize)` | Native Apple — [`ui_vision_probe.py`](../scripts/ui_vision_probe.py) (`--dpr 2`/`--dpr 3`) + VoiceOver / Xcode Accessibility Inspector (no DOM probe) |
+| [`flutter`](flutter.md) | `pubspec.yaml` (`sdk: flutter`), `package:flutter/material.dart` or `cupertino.dart`, `ThemeData(useMaterial3: true)`, `ColorScheme.fromSeed` | Native Canvas/Impeller — [`ui_vision_probe.py`](../scripts/ui_vision_probe.py) (`--dpr 2`/`--dpr 3`) + `flutter test` `AccessibilityGuideline` / TalkBack / VoiceOver (no DOM probe) |
+| [`imgui`](imgui.md) | `#include "imgui.h"`, `CMakeLists.txt` (`imgui`), `ImGui::Begin`, `ImGuiIO`, `ImGuiStyle`, `ImGui.NET` / `imgui-rs` / `cimgui` | Native immediate-mode — [`ui_vision_probe.py`](../scripts/ui_vision_probe.py) (`--dpr 2`/`--dpr 3` on HiDPI) + native DPI/keyboard checks (no DOM probe) |
+| Unbundled stack | `package.json`, `Cargo.toml`, `*.csproj`, theme/token files, or an installed matching skill | Match platform boundary (DOM probe for web; visual + native checks for non-web) |
 
-In a monorepo with multiple stacks, scope auto-detection to the specific app or package under review rather than the repository root.
+In a monorepo or multi-stack app, scope auto-detection to the specific app or package under review rather than the repository root. **Tie-breaking:** compose compatible pairs when they coexist (for example, `shadcn` + `tailwind` compose together); component library primitives (`shadcn`, `mui`, `antd`, `bootstrap`) win over raw utility CSS (`tailwind`) for interactive, overlay, and form primitives while utility tokens govern layout and spacing.
 
 ## Composition & Precedence Handshake
 
@@ -51,7 +61,7 @@ Every composed run splits ownership so UX rigor and idiomatic framework code rei
 | Web DOM WCAG probe requested on a Dear ImGui app | Platform boundary wins — mark `dom_ux_probe.js` inapplicable; run native + frame checks. |
 
 **Unknown / external `--extend <name>` fallback:**
-1. If `extensions/<name>.md` does not exist, check whether an external skill matching `<name>` is installed in the agent's skills directory and compose with it under the ownership split above.
+1. If `extensions/<name>.md` does not exist, check whether an external skill matching `<name>` is installed in common agent skill directories (`~/.agents/skills`, `~/.claude/skills`, `~/.codex/skills`, `~/.gemini/config/skills`, or repo-local `.agents/skills` / `.claude/skills`) and compose with it under the ownership split above.
 2. If no matching external skill is installed, inspect the project's component wrappers, theme/token definitions, and dependency manifests directly.
 3. State explicitly in **Scope & evidence** which framework rules were **Observed** from repo files or an installed skill versus **Assumed**, and keep untested runtime checks tagged **Unverified**.
 

@@ -1,0 +1,142 @@
+<!--
+  lawofux Example — Bootstrap 5 Billing Form & HTTP 422 Recovery (HTML + Bootstrap 5 + offline fallback CSS)
+  Adapter: extensions/bootstrap.md
+  Before: clipped .form-floating labels, auto-hiding .toast for payment errors, pre-checked upsell, form reset on 422.
+  Principles: Working Memory, Peak-End Rule, Fitts's Law (>=44x44px), Transparent Pricing (Mathur 2019), WCAG 2.2 AA.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Workspace Billing — Bootstrap 5 Recovery (lawofux)</title>
+  <style>
+    :root { --bs-body-color: #0f172a; --bs-body-bg: #f8fafc; --bs-secondary-color: #475569; --bs-border-color: #cbd5e1; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: 12px; font: 16px/1.5 system-ui, -apple-system, sans-serif; color: var(--bs-body-color); background: var(--bs-body-bg); }
+    .container { max-width: 480px; width: 100%; margin: 16px auto; }
+    .card { background: #fff; border: 1px solid var(--bs-border-color); border-radius: 12px; padding: 20px; }
+    h1 { margin: 0 0 6px; font-size: 1.35rem; line-height: 1.25; }
+    .lead, .form-text { color: var(--bs-secondary-color); } /* >=7.5:1 on #fff */
+    .lead { margin: 0 0 16px; font-size: 0.9375rem; }
+    .mb-3 { margin-bottom: 16px; }
+    .form-label { display: block; margin-bottom: 6px; font-weight: 600; }
+    .form-control { width: 100%; min-height: 44px; padding: 10px 12px; font: inherit; color: var(--bs-body-color); background: #fff; border: 1.5px solid #475569; border-radius: 8px; }
+    .form-control.is-invalid { border-color: #b91c1c; background: #fef2f2; }
+    .form-text { margin-top: 6px; font-size: 0.875rem; }
+    .invalid-feedback { display: none; margin-top: 4px; font-size: 0.875rem; font-weight: 500; color: #b91c1c; } /* 6.4:1 */
+    .form-control.is-invalid ~ .invalid-feedback { display: block; }
+    .alert { padding: 12px 14px; margin-bottom: 16px; border-radius: 8px; border: 1.5px solid; font-size: 0.9375rem; }
+    .alert[hidden] { display: none; }
+    .alert-danger { color: #991b1b; background: #fef2f2; border-color: #b91c1c; }  /* 7.5:1 */
+    .alert-success { color: #166534; background: #f0fdf4; border-color: #15803d; } /* 6.8:1 */
+    .form-check { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 16px; }
+    .form-check-input { appearance: none; flex: 0 0 44px; width: 44px; height: 44px; margin: 0; padding: 11px; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
+    .form-check-input::before { content: ""; width: 22px; height: 22px; border: 2px solid #475569; border-radius: 4px; background: #fff; }
+    .form-check-input:checked::before { border-color: #1d4ed8; background: #1d4ed8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.5'%3E%3Cpath d='M3 8.5l3.5 3.5L13 4.5'/%3E%3C/svg%3E") center/14px no-repeat; }
+    .form-check-label { padding-top: 10px; cursor: pointer; font-weight: 500; }
+    .summary { background: #f1f5f9; border: 1px solid var(--bs-border-color); border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; }
+    .summary-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-variant-numeric: tabular-nums; }
+    .summary-total { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--bs-border-color); font-weight: 700; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn { min-height: 44px; min-width: 44px; padding: 10px 16px; font: inherit; font-weight: 600; border-radius: 8px; cursor: pointer; border: 1.5px solid transparent; transition: background-color 140ms ease; }
+    .btn-primary { color: #fff; background: #1d4ed8; border-color: #1d4ed8; } /* 6.7:1 */
+    .btn-primary:hover { background: #1e40af; }
+    .btn-outline-secondary { color: #1e293b; background: #fff; border-color: #475569; } /* 14.6:1 */
+    .btn-outline-secondary:hover { background: #f1f5f9; }
+    .form-control:focus-visible, .form-check-input:focus-visible, .btn:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+    code { overflow-wrap: anywhere; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="card" aria-labelledby="billing-heading">
+      <h1 id="billing-heading">Confirm workspace billing</h1>
+      <p class="lead">One-time charge. Valid fields persist if the server returns HTTP 422.</p>
+      <div id="form-alert" class="alert alert-danger" role="alert" hidden></div>
+      <form id="billing-form" novalidate>
+        <div class="mb-3">
+          <label class="form-label" for="company">Company or full name</label>
+          <input id="company" name="company" type="text" class="form-control" autocomplete="organization" required aria-describedby="company-hint company-err" />
+          <div id="company-hint" class="form-text">Printed verbatim on your tax invoice.</div>
+          <div id="company-err" class="invalid-feedback"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="billing-email">Billing email</label>
+          <input id="billing-email" name="email" type="email" class="form-control" autocomplete="email" required aria-describedby="email-hint email-err" />
+          <div id="email-hint" class="form-text">Submit <code>taken@example.com</code> or click Simulate 422 rejection.</div>
+          <div id="email-err" class="invalid-feedback"></div>
+        </div>
+        <!-- Unchecked optional add-on: zero pre-checked dark patterns -->
+        <div class="form-check">
+          <input id="protection" name="protection" type="checkbox" class="form-check-input" aria-describedby="protection-hint" />
+          <div>
+            <label class="form-check-label" for="protection">Add billing protection (+$9.00 one-time)</label>
+            <div id="protection-hint" class="form-text">Optional receipt archive and manual invoice reissue.</div>
+          </div>
+        </div>
+        <div class="summary" aria-live="polite">
+          <div class="summary-row"><span>Team License (one-time)</span><span>$49.00</span></div>
+          <div class="summary-row"><span>Billing protection (optional)</span><span id="addon-amount">$0.00</span></div>
+          <div class="summary-row summary-total"><span>Total due today</span><span id="total-amount">$49.00</span></div>
+          <div class="form-text">No automatic renewal. Taxes calculated before charge.</div>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" id="pay-btn">Pay $49.00</button>
+          <button type="button" class="btn btn-outline-secondary" id="sim-422">Simulate 422 rejection</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const form = $('billing-form'), alertBox = $('form-alert'), protection = $('protection');
+    const addonAmount = $('addon-amount'), totalAmount = $('total-amount'), payBtn = $('pay-btn');
+    const fields = {
+      company: { el: $('company'), err: $('company-err') },
+      email: { el: $('billing-email'), err: $('email-err') },
+    };
+    const setAlert = (variant, text) => {
+      alertBox.hidden = !text;
+      alertBox.className = `alert ${variant === 'success' ? 'alert-success' : 'alert-danger'}`;
+      alertBox.setAttribute('role', variant === 'success' ? 'status' : 'alert');
+      alertBox.textContent = text;
+    };
+    const setErr = (key, msg) => {
+      fields[key].el.classList.toggle('is-invalid', Boolean(msg));
+      fields[key].el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      fields[key].err.textContent = msg;
+    };
+    const apply422 = () => {
+      setErr('company', '');
+      setErr('email', 'This billing email is already assigned to another active workspace.');
+      setAlert('danger', 'HTTP 422: Fix Billing email below. Your company name and optional add-on were preserved.');
+      fields.email.el.focus();
+    };
+    protection.addEventListener('change', () => {
+      const addon = protection.checked ? 9 : 0, total = (49 + addon).toFixed(2);
+      addonAmount.textContent = `$${addon.toFixed(2)}`;
+      totalAmount.textContent = `$${total}`;
+      payBtn.textContent = `Pay $${total}`;
+    });
+    $('sim-422').addEventListener('click', () => {
+      if (!fields.company.el.value.trim()) fields.company.el.value = 'Northwind Labs';
+      if (!fields.email.el.value.trim()) fields.email.el.value = 'taken@example.com';
+      apply422();
+    });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setAlert('', ''); setErr('company', ''); setErr('email', '');
+      const company = fields.company.el.value.trim(), email = fields.email.el.value.trim();
+      let firstInvalid = null;
+      if (!company) { setErr('company', 'Enter your company or full name.'); firstInvalid ??= fields.company.el; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setErr('email', 'Enter a valid email such as billing@company.com.'); firstInvalid ??= fields.email.el; }
+      if (firstInvalid) { setAlert('danger', 'Fix the highlighted field below. Your other inputs were kept.'); firstInvalid.focus(); return; }
+      await new Promise((r) => setTimeout(r, 120));
+      if (email.toLowerCase() === 'taken@example.com') return apply422();
+      setAlert('success', `Authorized ${totalAmount.textContent} for ${company}. Receipt sent to ${email}.`);
+    });
+  </script>
+</body>
+</html>

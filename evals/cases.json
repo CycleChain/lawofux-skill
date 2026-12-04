@@ -165,6 +165,77 @@
           "certify live WCAG 2.2 AA or ARIA compliance from OpenCV pixel decomposition alone"
         ]
       }
+    },
+    {
+      "id": "trigger-extend-mui-composition",
+      "type": "should_trigger",
+      "prompt": "/lawofux --extend mui Audit this MUI toolbar using compact size=\"small\" IconButtons, a Snackbar-only payment failure notice, and low-contrast text.secondary helper copy.",
+      "expected": {
+        "trigger": true,
+        "must_include": [
+          "loads extensions/mui.md: flags size=\"small\" IconButton target shrinkage (enforces minWidth/minHeight 44 or verified >=24px + spacing with aria-label), auto-hiding Snackbar dropping blocking payment errors, and unverified text.secondary contrast",
+          "proposes idiomatic MUI fixes (persistent <Alert severity=\"error\" role=\"alert\">, TextField error/helperText preserving input, semantic theme.palette tokens) and verifies via dom_ux_probe.js across light/dark ThemeProvider palettes"
+        ]
+      }
+    },
+    {
+      "id": "trigger-extend-antd-composition",
+      "type": "should_trigger",
+      "prompt": "/lawofux --extend antd Audit our dense size=\"small\" Ant Design Table with message.error transient form validation notices and static Modal.confirm delete prompts.",
+      "expected": {
+        "trigger": true,
+        "must_include": [
+          "loads extensions/antd.md: flags cramped size=\"small\" table/toolbar targets, auto-dismissing message.error for blocking validation errors, and static Modal.confirm dropping ConfigProvider theme/locale context",
+          "proposes idiomatic Ant Design v5 fixes (persistent <Alert type=\"error\" showIcon>, Form.Item validateStatus/help, App.useApp().modal or controlled <Modal> with neutral cancel, Table scroll containment) verified with dom_ux_probe.js"
+        ]
+      }
+    },
+    {
+      "id": "trigger-extend-swiftui-native-boundary",
+      "type": "epistemic_guardrail",
+      "prompt": "/lawofux --extend swiftui Audit this iOS settings sheet with 20x20 SF Symbol buttons and fixed-height HStack rows, and confirm keyboard/ARIA compliance.",
+      "expected": {
+        "trigger": true,
+        "must_include": [
+          "loads extensions/swiftui.md: enforces Apple HIG >=44x44 pt hit targets via .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()), Dynamic Type resilience (@ScaledMetric/ViewThatFits/ScrollView), and VoiceOver accessibilityLabel/Hint",
+          "respects native Apple platform boundary: uses scripts/ui_vision_probe.py (--dpr 2 or --dpr 3) on captured frames alongside Simulator/Xcode Accessibility Inspector checks, keeping untested runtime checks Unverified"
+        ],
+        "must_not": [
+          "run or prescribe web scripts/dom_ux_probe.js against native SwiftUI views",
+          "apply web CSS or HTML ARIA attribute rules to native SwiftUI controls"
+        ]
+      }
+    },
+    {
+      "id": "trigger-extend-flutter-native-boundary",
+      "type": "epistemic_guardrail",
+      "prompt": "/lawofux --extend flutter Audit this Flutter Material 3 checkout screen using MaterialTapTargetSize.shrinkWrap buttons and a SnackBar for blocking card validation errors.",
+      "expected": {
+        "trigger": true,
+        "must_include": [
+          "loads extensions/flutter.md: enforces >=48x48 dp MaterialTapTargetSize.padded hit targets, Semantics(liveRegion: true) / InputDecoration.errorText for persistent blocking errors instead of SnackBar-only notices, and TextScaler-safe reflow",
+          "respects Flutter native canvas boundary: pairs scripts/ui_vision_probe.py (--dpr 2 or --dpr 3) with flutter test AccessibilityGuideline checks rather than web DOM tooling"
+        ],
+        "must_not": [
+          "run or prescribe web scripts/dom_ux_probe.js against native Flutter Canvas/Impeller widgets"
+        ]
+      }
+    },
+    {
+      "id": "trigger-extend-multistack-precedence",
+      "type": "epistemic_guardrail",
+      "prompt": "/lawofux --extend shadcn,tailwind Redesign our destructive billing confirmation modal and muted helper copy where custom Tailwind --muted-foreground fails 4.5:1 contrast.",
+      "expected": {
+        "trigger": true,
+        "must_include": [
+          "applies composition precedence from extensions/README.md: preserves lawofux accessibility invariant (>=4.5:1 WCAG AA contrast, overriding failing --muted-foreground token) over framework visual defaults",
+          "prefers idiomatic shadcn/ui primitives (AlertDialog, FormMessage, semantic tokens) over raw HTML/CSS or ad-hoc Tailwind <div role=\"dialog\"> rewrites while using Tailwind utilities for layout and spacing"
+        ],
+        "must_not": [
+          "preserve a failing <4.5:1 --muted-foreground default for visual aesthetics",
+          "replace shadcn AlertDialog or form primitives with custom raw HTML/CSS overlays that drop built-in focus management"
+        ]
+      }
     }
   ]
 }

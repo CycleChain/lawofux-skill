@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>lawofux — Laws of UX + HCI/arXiv Research Agent Skill | CycleChain</title>
-  <meta name="description" content="Evidence-grounded UI/UX design, audit, and live DOM measurement Agent Skill covering 30 Laws of UX, peer-reviewed HCI & 2024–2026 arXiv research, dark patterns, and Agentic UI.">
+  <meta name="description" content="Evidence-grounded UI/UX design, audit, live DOM & OpenCV probing, and 8 composable --extend stack adapters covering 30 Laws of UX, peer-reviewed HCI & 2024–2026 arXiv research, dark patterns, and Agentic UI.">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <style>
     :root {
@@ -189,7 +189,7 @@
       *, *::before, *::after { transition: none !important; animation: none !important; }
     }
   </style>
-  <script src="dom_ux_probe.js" onerror="var s=document.createElement('script');s.src='../scripts/dom_ux_probe.js';document.head.appendChild(s);"></script>
+  <script src="dom_ux_probe.js" onerror="var s=document.createElement('script');s.src='../scripts/dom_ux_probe.js';s.onload=function(){if(typeof runDomUxProbe==='function'&&typeof renderSandbox==='function')renderSandbox();};document.head.appendChild(s);"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -220,7 +220,7 @@
       <p class="lead">
         Stop letting AI agents guess click targets, invent UX scores, or suggest dark patterns.
         <code>lawofux</code> combines all 30 Laws of UX, 35+ verified HCI &amp; 2024–2026 arXiv studies,
-        WCAG 2.2 checks, and a zero-dependency live DOM probe.
+        dark-pattern &amp; Agentic UI guardrails, live DOM &amp; OpenCV probes, and 8 composable <code>--extend</code> stack adapters.
       </p>
       <div class="install-row">
         <div class="install-cmd">
@@ -232,9 +232,9 @@
 
       <div class="stats" aria-label="Key capabilities">
         <div class="stat"><strong>30 Laws + 35+ Papers</strong><span>CHI, CSCW, UIST, TOCHI &amp; 2024–2026 arXiv</span></div>
-        <div class="stat"><strong>Live DOM Probe</strong><span>Zero-dep WCAG 2.2 target, contrast &amp; label checks</span></div>
-        <div class="stat"><strong>Dark Patterns + AI UX</strong><span>Commercial, WCAG/EAA &amp; LLM dialogue checks</span></div>
-        <div class="stat"><strong>4 Stack Examples</strong><span>HTML/CSS, React/shadcn, Dear ImGui C++, SwiftUI</span></div>
+        <div class="stat"><strong>Live DOM &amp; OpenCV Probes</strong><span>Zero-dep WCAG 2.2 DOM probe &amp; screenshot decomposer</span></div>
+        <div class="stat"><strong>8 UI Stack Adapters (--extend)</strong><span>shadcn, Tailwind, Bootstrap, MUI, AntD, SwiftUI, Flutter, ImGui</span></div>
+        <div class="stat"><strong>7 Stack Examples</strong><span>HTML, Bootstrap 5, shadcn, MUI, ImGui C++, SwiftUI, Flutter</span></div>
       </div>
     </div>
 
@@ -247,9 +247,9 @@
 
       <div class="toolbar">
         <div class="tabs" role="tablist" aria-label="Audit scenario">
-          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-scenario="checkout">Checkout &amp; Dark Patterns</button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-scenario="form">Form Error Recovery</button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-scenario="agent">AI Agent Checkpoint</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" aria-controls="sandbox-root" tabindex="0" data-scenario="checkout">Checkout &amp; Dark Patterns</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="sandbox-root" tabindex="-1" data-scenario="form">Form Error Recovery</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="sandbox-root" tabindex="-1" data-scenario="agent">AI Agent Checkpoint</button>
         </div>
         <div class="tabs" role="group" aria-label="Sandbox state">
           <button type="button" class="tab-btn" aria-pressed="true" id="mode-before">Before (Flawed)</button>
@@ -284,15 +284,18 @@
     <section id="components" aria-labelledby="components-title">
       <h2 id="components-title">Copy-Paste Cross-Language Examples</h2>
       <p class="section-desc">
-        Zero-dependency reference components applying <code>lawofux</code> across web, React/shadcn, native C++20 Dear ImGui, and SwiftUI.
+        Dependency-light reference components applying <code>lawofux</code> across Vanilla HTML, Bootstrap 5, React/shadcn, MUI, native C++20 Dear ImGui, SwiftUI, and Flutter.
       </p>
 
       <div class="toolbar">
         <div class="tabs" role="tablist" aria-label="Component language">
-          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-code="html">HTML + CSS</button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-code="shadcn">React / shadcn</button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-code="imgui">Dear ImGui (C++20)</button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-code="swiftui">SwiftUI</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" aria-controls="code-display" tabindex="0" data-code="html">HTML + CSS</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="code-display" tabindex="-1" data-code="bootstrap">Bootstrap 5</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="code-display" tabindex="-1" data-code="shadcn">React / shadcn</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="code-display" tabindex="-1" data-code="mui">MUI (React)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="code-display" tabindex="-1" data-code="imgui">Dear ImGui (C++20)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="code-display" tabindex="-1" data-code="swiftui">SwiftUI</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="code-display" tabindex="-1" data-code="flutter">Flutter (Dart)</button>
         </div>
         <div class="tabs">
           <button type="button" class="btn-secondary" id="copy-code">Copy Snippet</button>
@@ -412,62 +415,129 @@
     const SNIPPETS = {
       html: {
         url: 'https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/accessible-form-recovery.html',
-        code: `<!-- Accessible error recovery: preserves valid inputs, 44px targets, role="alert" -->
-<div id="err-summary" role="alert" tabindex="-1" hidden></div>
-<label for="phone">Phone number</label>
-<input id="phone" name="phone" type="tel" aria-describedby="phone-hint phone-err" />
-<p id="phone-hint">Spaces and hyphens are accepted and normalized transparently.</p>
-<p id="phone-err" class="field-error" hidden></p>
-<button type="submit" style="min-height:44px;min-width:44px;">Save profile</button>`,
+        code: `<!-- Accessible error recovery: preserves valid inputs, >=44px targets, Postel phone normalization -->
+<div id="form-banner" class="banner" role="alert" aria-live="assertive" hidden></div>
+<form id="contact-form" novalidate>
+  <label for="phone">Phone number</label>
+  <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"
+    required aria-describedby="phone-hint phone-feedback" />
+  <p id="phone-hint" class="hint">Spaces, dots, dashes, or parentheses accepted (e.g., (415) 555 0199).</p>
+  <p id="phone-feedback" class="feedback" aria-live="polite"></p>
+  <button type="submit" class="btn-primary">Save contact</button>
+</form>`,
+      },
+      bootstrap: {
+        url: 'https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/bootstrap-billing-form.html',
+        code: `<!-- Bootstrap 5: explicit .form-label, persistent .alert-danger (no toast-only error), unchecked add-on -->
+<div id="form-alert" class="alert alert-danger" role="alert" hidden></div>
+<form id="billing-form" novalidate>
+  <div class="mb-3">
+    <label class="form-label" for="billing-email">Billing email</label>
+    <input id="billing-email" name="email" type="email" class="form-control"
+      autocomplete="email" required aria-describedby="email-hint email-err" />
+    <div id="email-err" class="invalid-feedback"></div>
+  </div>
+  <div class="form-check">
+    <input id="protection" name="protection" type="checkbox" class="form-check-input" aria-describedby="protection-hint" />
+    <label class="form-check-label" for="protection">Add billing protection (+$9.00 one-time)</label>
+  </div>
+  <button type="submit" class="btn btn-primary" id="pay-btn">Pay $49.00</button>
+</form>`,
       },
       shadcn: {
         url: 'https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/shadcn-ai-checkpoint.tsx',
-        code: `// 4-state Agentic Checkpoint: scoping -> checkpoint -> executing -> done
+        code: `// AgentCheckpointCard: scoping -> checkpoint -> executing -> done
 // Provenance badges (Vasconcelos 2023) + unchecked exceptions (Bucinca 2021) + Stop (Wang 2026)
-<section className="rounded-xl border bg-card p-6 text-card-foreground">
-  <div role="status" aria-live="polite">
-    {stage === 'executing' && <button onClick={stopRemaining}>Stop remaining</button>}
-  </div>
-  {items.map((row) => (
-    <label key={row.id} className="flex min-h-11 items-center gap-3">
-      <input type="checkbox" checked={selected.has(row.id)} onChange={() => toggle(row.id)} />
-      <span>{row.summary}</span>
-      <a href={row.sourceUrl} className="text-xs underline">{row.provenanceId}</a>
+<section aria-label="Agent action checkpoint" className="rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm">
+  {phase === 'executing' && (
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <p>Step {step.current} of {step.total}: {step.label}</p>
+      <button type="button" onClick={stop}>Stop remaining</button>
+    </div>
+  )}
+  {items.map((item) => (
+    <label key={item.id} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium">
+      <input type="checkbox" checked={selected.has(item.id)} onChange={() => toggle(setSelected, item.id)} />
+      <span>{item.title}</span>
+      <a href={item.sourceUrl} target="_blank" rel="noreferrer">Source: {item.sourceLabel}</a>
     </label>
   ))}
 </section>`,
       },
+      mui: {
+        url: 'https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/mui-data-filter-bar.tsx',
+        code: `// DataFilterBar (MUI): >=44px IconButton targets, bounded facet Chips, persistent Alert Retry
+const touchTargetSx = { minWidth: 44, minHeight: 44 } as const;
+<TextField id="data-filter-search" label="Search records" value={state.query}
+  onChange={(e) => onChange({ ...state, query: e.target.value })} fullWidth size="medium" />
+<IconButton type="button" aria-label="Clear search query" onClick={clearQuery} sx={touchTargetSx} />
+{facets.map((facet) => (
+  <Chip key={facet.id} label={facet.label} clickable aria-pressed={state.selectedFacetIds.includes(facet.id)}
+    onClick={() => toggleFacet(facet.id)} sx={{ minHeight: 44, px: 0.75 }} />
+))}
+{error && (
+  <Alert severity="error" role="alert"
+    action={<Button type="button" color="inherit" onClick={onRetry} sx={touchTargetSx}>Retry</Button>}>
+    {error} Your search query and selected filters were preserved.
+  </Alert>
+)}`,
+      },
       imgui: {
         url: 'https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/imgui-inspector-panel.cpp',
-        code: `// Dear ImGui (C++20): DPI-scaled targets, Undo snapshot, isolated Danger Zone
-const float btn_h = ImGui::GetFrameHeight() * 1.35f; // Fitts + DPI scaling
-if (ImGui::Button("Apply & Save", ImVec2(0.0f, btn_h))) {
-  state.last_saved_snapshot = state.current; // Tesler undo safety
-  StartAsyncSave(state);
+        code: `// RenderAssetInspectorPanel (C++20 + Dear ImGui): DPI-scaled targets, Undo snapshot, isolated Danger Zone
+const float font_px = ImGui::GetFontSize();
+const float btn_h = std::max(ImGui::GetFrameHeight() * 1.35f, font_px * 2.0f);
+if (ImGui::Button("Apply Defaults", ImVec2(0.0f, btn_h))) {
+  state.undo_snapshot = before; // CommitUndo(state, before)
+  state.has_undo = true;
 }
 ImGui::SameLine();
-if (ImGui::Button("Undo", ImVec2(0.0f, btn_h))) { state.current = state.last_saved_snapshot; }
-ImGui::SeparatorText("Danger Zone"); // Spatially separated from Save
-if (!state.confirm_delete) {
-  if (ImGui::Button("Delete Asset...", ImVec2(0.0f, btn_h))) state.confirm_delete = true;
+if (ImGui::Button("Undo", ImVec2(font_px * 5.0f, btn_h))) RestoreUndo(state);
+ImGui::SeparatorText("Danger Zone"); // Spatially separated from Save & Rebuild
+if (!state.confirm_delete_open) {
+  if (ImGui::Button("Delete Asset...", ImVec2(0.0f, btn_h))) state.confirm_delete_open = true;
 } else {
-  if (ImGui::Button("Confirm Permanent Delete", ImVec2(0.0f, btn_h))) DeleteAsset(state);
+  if (ImGui::Button("Confirm Delete", ImVec2(0.0f, btn_h))) { state.delete_confirmed = true; state.confirm_delete_open = false; }
   ImGui::SameLine();
-  if (ImGui::Button("Cancel", ImVec2(0.0f, btn_h))) state.confirm_delete = false;
+  if (ImGui::Button("Cancel##delete_cancel", ImVec2(font_px * 6.0f, btn_h))) state.confirm_delete_open = false;
 }`,
       },
       swiftui: {
         url: 'https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/swiftui-mobile-action-sheet.swift',
-        code: `// SwiftUI: FFitts + Apple HIG >= 44pt targets, thumb-zone primary CTA, neutral cancel
-VStack(spacing: 16) {
-  Button("Keep Current Plan ($12/mo)") { onKeep() }
-    .frame(maxWidth: .infinity, minHeight: 44)
-    .contentShape(Rectangle())
-    .accessibilityHint("Retains monthly billing at twelve dollars.")
-  Button("Cancel Subscription", role: .destructive) { showConfirm = true }
-    .frame(maxWidth: .infinity, minHeight: 44)
-    .contentShape(Rectangle())
+        code: `// SubscriptionActionSheet (SwiftUI): FFitts + Apple HIG >=44pt targets, thumb-zone CTA, neutral cancel
+VStack(spacing: 12) {
+  Button(role: .destructive) { isConfirmingCancel = true } label: {
+    Text("Cancel Subscription")
+      .frame(maxWidth: .infinity, minHeight: targetHeight)
+      .contentShape(Rectangle())
+  }
+  .accessibilityLabel("Cancel \\(plan.planName) subscription")
+  Button(action: onKeepAndRenew) {
+    Text("Keep \\(plan.planName) (\\(plan.recurringPrice))")
+      .frame(maxWidth: .infinity, minHeight: targetHeight)
+      .contentShape(Rectangle())
+  }
+  .buttonStyle(.borderedProminent)
+  .accessibilityHint("Confirms your active plan and closes this sheet.")
 }`,
+      },
+      flutter: {
+        url: 'https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/flutter-checkout-confirm.dart',
+        code: `// CheckoutConfirmCard (Flutter Material 3): >=48dp targets, Semantics liveRegion, TextScaler-safe Wrap
+static const _targetStyle = ButtonStyle(
+  minimumSize: WidgetStatePropertyAll<Size>(Size(48, 48)),
+  tapTargetSize: MaterialTapTargetSize.padded,
+);
+if (_bannerError != null)
+  Semantics(liveRegion: true, container: true, child: Text(_bannerError!));
+TextField(
+  controller: _emailController, focusNode: _emailFocus,
+  decoration: InputDecoration(labelText: 'Receipt email', errorText: _emailError, border: const OutlineInputBorder()),
+);
+Wrap(spacing: 12, runSpacing: 12, children: [
+  FilledButton(style: _targetStyle, onPressed: _submitting ? null : _submit, child: Text('Confirm & Pay $totalLabel')),
+  OutlinedButton(style: _targetStyle, onPressed: _submitting ? null : widget.onCancel, child: const Text('Cancel')),
+]);`,
       },
     };
 
@@ -486,10 +556,7 @@ VStack(spacing: 16) {
       runProbeNow();
     }
 
-    function runProbeNow() {
-      if (typeof window.runDomUxProbe !== 'function') return;
-      const root = document.getElementById('sandbox-root');
-      const res = window.runDomUxProbe(document, window, root);
+    function renderProbeMetrics(res) {
       const m = res.measured;
       const totalIssues =
         m.targetSpacing.aaFailures.length +
@@ -505,13 +572,23 @@ VStack(spacing: 16) {
       status.className = `badge ${totalIssues === 0 ? 'badge-ok' : 'badge-bad'}`;
 
       const cards = [
-        ['Target AA (<24px)', m.targetSpacing.aaFailures.length],
-        ['Contrast (<4.5:1)', m.contrastFailures.count],
-        ['Unlabeled Inputs', m.unlabeledFormControls.count],
-        ['Positive tabindex', m.positiveTabindex.count],
+        ['Target AA (<24px)', m.targetSpacing.aaFailures.length, m.targetSpacing.aaFailures.length > 0],
+        ['Contrast (<4.5:1)', m.contrastFailures.count, m.contrastFailures.count > 0],
+        ['Unlabeled Inputs', m.unlabeledFormControls.count, m.unlabeledFormControls.count > 0],
+        ['Positive tabindex', m.positiveTabindex.count, m.positiveTabindex.count > 0],
       ];
+      if (m.imagesMissingAlt.count > 0) {
+        cards.push(['Missing img alt', m.imagesMissingAlt.count, true]);
+      }
+      if (m.horizontalOverflow.hasOverflow) {
+        cards.push(['Horizontal overflow', `${m.horizontalOverflow.overflowPx}px`, true]);
+      }
+      if (m.autoplayMedia.count > 0) {
+        cards.push(['Autoplay media', m.autoplayMedia.count, true]);
+      }
+
       document.getElementById('probe-metrics').innerHTML = cards
-        .map(([label, val]) => `<div class="metric-box ${val > 0 ? 'fail' : 'pass'}"><strong>${val}</strong><span>${label}</span></div>`)
+        .map(([label, val, isFail]) => `<div class="metric-box ${isFail ? 'fail' : 'pass'}"><strong>${val}</strong><span>${label}</span></div>`)
         .join('');
 
       const details = [];
@@ -527,12 +604,28 @@ VStack(spacing: 16) {
       for (const t of m.positiveTabindex.items) {
         details.push(`Positive tabindex=${t.tabIndex} on ${t.selector}`);
       }
+      for (const img of m.imagesMissingAlt.items) {
+        details.push(`Missing alt on ${img.selector}${img.src ? ` ("${img.src}")` : ''}`);
+      }
+      if (m.horizontalOverflow.hasOverflow) {
+        const avail = m.horizontalOverflow.clientWidth ?? m.horizontalOverflow.innerWidth;
+        details.push(`Horizontal overflow: scrollWidth ${m.horizontalOverflow.scrollWidth}px exceeds ${avail}px by ${m.horizontalOverflow.overflowPx}px`);
+      }
+      for (const media of m.autoplayMedia.items) {
+        details.push(`Autoplay ${media.selector} (muted=${media.muted}, controls=${media.controls})`);
+      }
       if (details.length === 0) details.push('No measurable DOM failures detected in this container.');
 
       document.getElementById('probe-details').innerHTML = details
-        .map((d) => `<li>${d.replace(/</g, '&lt;')}</li>`).join('');
+        .map((d) => `<li>${d.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</li>`).join('');
       document.getElementById('probe-unverified').innerHTML = res.unverified
         .map((u) => `<li>${u}</li>`).join('');
+    }
+
+    function runProbeNow() {
+      if (typeof window.runDomUxProbe !== 'function') return;
+      const root = document.getElementById('sandbox-root');
+      renderProbeMetrics(window.runDomUxProbe(document, window, root));
     }
 
     function renderCode() {
@@ -541,13 +634,40 @@ VStack(spacing: 16) {
       document.getElementById('view-source').href = item.url;
     }
 
-    document.querySelectorAll('[data-scenario]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        currentScenario = btn.dataset.scenario;
-        document.querySelectorAll('[data-scenario]').forEach((b) =>
-          b.setAttribute('aria-selected', String(b === btn)));
-        renderSandbox();
+    function wireTablist(selector, onActivate) {
+      const tabs = Array.from(document.querySelectorAll(selector));
+      function activate(tab, moveFocus) {
+        tabs.forEach((b) => {
+          const active = b === tab;
+          b.setAttribute('aria-selected', String(active));
+          b.setAttribute('tabindex', active ? '0' : '-1');
+        });
+        if (moveFocus) tab.focus();
+        onActivate(tab);
+      }
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener('click', () => activate(tab, false));
+        tab.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            activate(tabs[(idx + 1) % tabs.length], true);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            activate(tabs[(idx - 1 + tabs.length) % tabs.length], true);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            activate(tabs[0], true);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            activate(tabs[tabs.length - 1], true);
+          }
+        });
       });
+    }
+
+    wireTablist('[data-scenario]', (btn) => {
+      currentScenario = btn.dataset.scenario;
+      renderSandbox();
     });
 
     document.getElementById('mode-before').addEventListener('click', () => {
@@ -566,13 +686,9 @@ VStack(spacing: 16) {
 
     document.getElementById('run-probe-btn').addEventListener('click', runProbeNow);
 
-    document.querySelectorAll('[data-code]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        currentCode = btn.dataset.code;
-        document.querySelectorAll('[data-code]').forEach((b) =>
-          b.setAttribute('aria-selected', String(b === btn)));
-        renderCode();
-      });
+    wireTablist('[data-code]', (btn) => {
+      currentCode = btn.dataset.code;
+      renderCode();
     });
 
     document.getElementById('copy-install').addEventListener('click', async (e) => {

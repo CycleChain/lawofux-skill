@@ -8,6 +8,9 @@
  * - Low-cost verification via source provenance + retrieved/proposed diff (Vasconcelos et al., CSCW 2023)
  * - Honest step counter & accessible Stop control in aria-live="polite" (Amershi et al., CHI 2019)
  * - Explicit outcomes, undo recovery & neutral follow-ups (Shi et al., CHI 2026)
+ *
+ * Portability: standalone React-only import using shadcn semantic Tailwind classes (`bg-card`, `text-card-foreground`,
+ * `ring-ring`, `min-h-11`); in a shadcn/ui app map controls 1:1 to `@/components/ui/{card,button,checkbox,badge,alert-dialog}` (`extensions/shadcn.md`).
  */
 import * as React from 'react';
 

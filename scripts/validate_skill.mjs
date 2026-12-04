@@ -268,6 +268,8 @@ function validateMarkdownLinks(allFiles) {
 }
 
 // 5. Validate evals/cases.json
+const VALID_EVAL_TYPES = new Set(['should_trigger', 'should_not_trigger', 'epistemic_guardrail']);
+
 function validateEvalCases() {
   const casesPath = path.join(ROOT, 'evals', 'cases.json');
   if (!fs.existsSync(casesPath)) {
@@ -300,8 +302,15 @@ function validateEvalCases() {
         fail(`evals/cases.json cases[${i}] is missing non-empty string field "${field}"`);
       }
     }
-    if (c.expected === undefined || c.expected === null || (typeof c.expected === 'string' && !c.expected.trim())) {
-      fail(`evals/cases.json cases[${i}] is missing required field "expected"`);
+    if (typeof c.type === 'string' && c.type.trim() && !VALID_EVAL_TYPES.has(c.type)) {
+      fail(
+        `evals/cases.json cases[${i}] has invalid type "${c.type}" (expected one of: ${[...VALID_EVAL_TYPES].join(', ')})`,
+      );
+    }
+    if (!c.expected || typeof c.expected !== 'object' || Array.isArray(c.expected)) {
+      fail(`evals/cases.json cases[${i}] field "expected" must be an object`);
+    } else if (typeof c.expected.trigger !== 'boolean') {
+      fail(`evals/cases.json cases[${i}] field "expected.trigger" must be a boolean`);
     }
     if (typeof c.id === 'string' && c.id.trim()) {
       if (seenIds.has(c.id)) {
@@ -314,7 +323,7 @@ function validateEvalCases() {
   return data.cases.length;
 }
 
-// 6. Validate extensions/*.md adapters have required sections
+// 6. Validate extensions/*.md adapters have required non-empty sections and index links
 const REQUIRED_EXTENSION_SECTIONS = [
   'detection',
   'component--token-rules',
@@ -322,9 +331,53 @@ const REQUIRED_EXTENSION_SECTIONS = [
   'verification',
 ];
 
+function getH2SectionContentMap(mdPath) {
+  const lines = fs.readFileSync(mdPath, 'utf8').split(/\r?\n/);
+  const hasContent = new Map();
+  let currentSlug = null;
+  let fence = null;
+
+  for (const line of lines) {
+    const openMatch = line.match(/^\s*(`{3,}|~{3,})/);
+    if (!fence && openMatch) {
+      fence = openMatch[1][0].repeat(openMatch[1].length);
+      if (currentSlug !== null) hasContent.set(currentSlug, true);
+      continue;
+    }
+    if (fence && new RegExp(`^\\s*${fence[0]}{${fence.length},}\\s*$`).test(line)) {
+      fence = null;
+      continue;
+    }
+    if (!fence) {
+      const h2 = line.match(/^##\s+(.+?)\s*#*\s*$/);
+      if (h2) {
+        currentSlug = slugifyHeading(h2[1]);
+        if (currentSlug && !hasContent.has(currentSlug)) {
+          hasContent.set(currentSlug, false);
+        }
+        continue;
+      }
+    }
+    if (currentSlug !== null && line.trim().length > 0) {
+      hasContent.set(currentSlug, true);
+    }
+  }
+
+  return hasContent;
+}
+
 function validateExtensions() {
   const extDir = path.join(ROOT, 'extensions');
   if (!fs.existsSync(extDir)) return 0;
+
+  const extReadmePath = path.join(extDir, 'README.md');
+  const extReadmeText = fs.existsSync(extReadmePath)
+    ? stripFencedCode(fs.readFileSync(extReadmePath, 'utf8'))
+    : '';
+  const skillPath = path.join(ROOT, 'SKILL.md');
+  const skillText = fs.existsSync(skillPath)
+    ? stripFencedCode(fs.readFileSync(skillPath, 'utf8'))
+    : '';
 
   let adapterCount = 0;
   for (const entry of fs.readdirSync(extDir, { withFileTypes: true })) {
@@ -332,12 +385,28 @@ function validateExtensions() {
     if (entry.name === 'README.md') continue;
     const extPath = path.join(extDir, entry.name);
     const anchors = getHeadingAnchors(extPath);
+    const isTemplate = entry.name === '_template.md';
+    const h2Content = isTemplate ? null : getH2SectionContentMap(extPath);
+
     for (const req of REQUIRED_EXTENSION_SECTIONS) {
       if (!anchors.has(req)) {
         fail(`Extension ${rel(extPath)} is missing required heading anchor "#${req}"`);
+      } else if (!isTemplate && !h2Content.get(req)) {
+        fail(`Extension ${rel(extPath)} has empty required H2 section "#${req}"`);
       }
     }
-    if (entry.name !== '_template.md') adapterCount += 1;
+
+    if (!isTemplate) {
+      adapterCount += 1;
+      const extLinkRe = new RegExp(`\\]\\(${escapeRegExp(entry.name)}(?:[#\\s][^)]*)?\\)`);
+      if (!extLinkRe.test(extReadmeText)) {
+        fail(`Extension ${rel(extPath)} is not linked in extensions/README.md as (${entry.name})`);
+      }
+      const skillLinkRe = new RegExp(`\\]\\(extensions/${escapeRegExp(entry.name)}(?:[#\\s][^)]*)?\\)`);
+      if (!skillLinkRe.test(skillText)) {
+        fail(`Extension ${rel(extPath)} is not linked in SKILL.md as (extensions/${entry.name})`);
+      }
+    }
   }
   return adapterCount;
 }

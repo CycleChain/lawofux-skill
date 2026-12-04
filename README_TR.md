@@ -27,7 +27,7 @@
 - **UX araştırma ve deney protokolleri:** Yönlendirmesiz kullanılabilirlik görev senaryoları, ölçüm ölçekleri (SEQ, UMUX-Lite, SUS, NASA-TLX) ve A/B deney koruma kuralları ([`references/research-and-experiments.md`](references/research-and-experiments.md)).
 - **Bağımlılıksız canlı DOM UX sondası:** Hedef boyutu, metin kontrastı, eksik erişilebilir etiket ve `320px` yatay taşma kontrollerini *Doğrulanamadı* yerine *Ölçüm* düzeyine taşır ([`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js)).
 - **OpenCV görsel ekran ayrıştırıcısı:** Statik ekran görüntülerini ve yerel uygulama karelerini (ör. Dear ImGui, mobil yakalamalar) dış çerçeve (chrome), kenarlıklı kutular, iç içe derinlik, iç dolgu (padding), içerik blokları, odak/salience noktaları ve kırpılmış parçalara ayırır ([`scripts/ui_vision_probe.py`](scripts/ui_vision_probe.py)).
-- **Birleştirilebilir UI yığını uzantıları (`/lawofux --extend <stack>`):** Denetim ve kod üretimini `shadcn`, `bootstrap`, `imgui` veya kurulu harici herhangi bir UI skill'ine uyarlar; `lawofux` erişilebilirlik ve veri bütünlüğü sınırlarını korur ([`extensions/README.md`](extensions/README.md)).
+- **Birleştirilebilir UI yığını uzantıları (`/lawofux --extend <stack>`):** Denetim ve kod üretimini 8 yerleşik adaptöre (`shadcn`, `tailwind`, `bootstrap`, `mui`, `antd`, `swiftui`, `flutter`, `imgui`), virgülle ayrılmış çoklu yığınlara veya kurulu harici herhangi bir UI skill'ine uyarlar; `lawofux` erişilebilirlik ve veri bütünlüğü sınırlarını korur ([`extensions/README.md`](extensions/README.md)).
 - **Kanıt etiketleme, uçtan uca örnekler ve otomatik doğrulama:** *Gözlem*, *Ölçüm*, *Hipotez* ve *Doğrulanamadı* türlerini ayırır; uçtan uca örnek denetimler ([`examples/`](examples/checkout-audit.md)), değerlendirme senaryoları ([`evals/cases.json`](evals/cases.json)) ve CI doğrulaması ([`scripts/validate_skill.mjs`](scripts/validate_skill.mjs)) içerir.
 
 ## Depo Yapısı
@@ -48,16 +48,24 @@
 │   ├── ai-assistant-audit.md                 # Uçtan uca sentetik AI ajan arayüzü denetimi ve kontrol noktası tasarımı
 │   └── components/
 │       ├── accessible-form-recovery.html     # Tek dosya HTML/CSS/JS hata koruyan erişilebilir form
+│       ├── bootstrap-billing-form.html       # Tek dosya Bootstrap 5 fatura formu ve HTTP 422 toparlanması
 │       ├── shadcn-ai-checkpoint.tsx          # React/Tailwind shadcn tarzı 4 durumlu AI ajan onay kapısı
+│       ├── mui-data-filter-bar.tsx           # React/MUI kalıcı Alert ve 44px hedefli yüzlü filtre çubuğu
 │       ├── imgui-inspector-panel.cpp         # C++20 Dear ImGui DPI ölçekli araç paneli, Undo ve Danger Zone
-│       └── swiftui-mobile-action-sheet.swift # SwiftUI 44pt FFitts/HIG başparmak bölgesi eylem ekranı
+│       ├── swiftui-mobile-action-sheet.swift # SwiftUI 44pt FFitts/HIG başparmak bölgesi eylem ekranı
+│       └── flutter-checkout-confirm.dart     # Flutter Material 3 48dp ödeme onayı ve liveRegion hata kurtarma
 ├── evals/
-│   └── cases.json                            # Tetikleme, tetiklememe, uzantı ve epistemik kırmızı çizgi senaryoları (13)
+│   └── cases.json                            # Tetikleme, tetiklememe, uzantı ve epistemik kırmızı çizgi senaryoları (18)
 ├── extensions/
 │   ├── README.md                             # /lawofux --extend <stack> sözleşmesi, otomatik algılama ve öncelik kuralları
 │   ├── _template.md                          # Yeni UI çerçeveleri için 4 bölümlü asgari adaptör şablonu
 │   ├── shadcn.md                             # shadcn/ui (Radix/Base UI + Tailwind) bileşenleri, tokenları ve tuzakları
+│   ├── tailwind.md                           # Yalın Tailwind CSS v3/v4 token, focus-visible, oklch() ve taşma tuzakları
 │   ├── bootstrap.md                          # Bootstrap 5.3+ form, modal, koyu tema ve kontrast tuzakları
+│   ├── mui.md                                # Material UI v6/v7 TextField, Alert, IconButton ve palet tuzakları
+│   ├── antd.md                               # Ant Design v5 Form, Modal, Table, ConfigProvider ve message tuzakları
+│   ├── swiftui.md                            # Apple SwiftUI 44pt HIG hedefleri, Dynamic Type, VoiceOver ve görsel sonda
+│   ├── flutter.md                            # Flutter Material 3 / Cupertino 48dp hedefler, Semantics ve TextScaler
 │   └── imgui.md                              # Dear ImGui C++ DPI ölçekleme, klavye navigasyonu, Danger Zone ve görsel sonda
 ├── scripts/
 │   ├── dom_ux_probe.js                       # Bağımlılıksız çift-modlu UMD/Node DOM UX ölçüm sondası
@@ -112,10 +120,26 @@ Skill'i doğrudan `/lawofux` veya `$lawofux` komutuyla çağırabilir ya da kull
 Örnek istemler:
 
 - `/lawofux Bu ödeme akışını görev tamamlama, hata toparlanması, karanlık örüntüler ve erişilebilirlik açısından denetle.`
-- `/lawofux --extend shadcn Bu yıkıcı abonelik silme modalını ve satır içi hata bildirimlerini mevcut shadcn/ui bileşenleriyle yeniden tasarla.`
-- `/lawofux --extend bootstrap Bu Bootstrap 5 kayıt formunu floating-label kesilmesi, kontrast ve toast hataları açısından denetle.`
+- `/lawofux --extend shadcn,tailwind Bu yıkıcı abonelik silme modalını ve satır içi hata bildirimlerini mevcut shadcn/ui bileşenleriyle yeniden tasarla.`
+- `/lawofux --extend mui Bu MUI filtre araç çubuğunu size="small" ikon tuzakları, yalnızca Snackbar hataları ve text.secondary kontrastı açısından denetle.`
+- `/lawofux --extend swiftui Bu iOS ayar ekranını 44pt HIG hedefleri, Dynamic Type akışı ve VoiceOver etiketleri açısından incele.`
 - `/lawofux Bu AI ajan iş akışını aşırı güven, kaynak gösterimi, durdurma/geri alma ve onay noktaları açısından incele.`
 - `/lawofux Audit this signup form for cognitive load, error recovery, and mobile ergonomics with acceptance criteria.`
+
+### UI Yığını Uzantıları (`--extend`)
+
+`--extend <stack>` (veya `shadcn,tailwind` gibi virgülle ayrılmış çoklu yığınlar ya da kurulu harici bir UI skill'i) belirterek `lawofux` UX kurallarını ilgili çerçevenin doğal bileşenleriyle eşleştirebilirsiniz. Tam sözleşme, otomatik algılama tablosu ve öncelik kuralları için [`extensions/README.md`](extensions/README.md) dosyasına bakın.
+
+| Adaptör | Hedef Yığın | Platform Doğrulaması |
+| --- | --- | --- |
+| [`shadcn`](extensions/shadcn.md) | shadcn/ui (Radix/Base UI + Tailwind) | Web DOM (`dom_ux_probe.js`) |
+| [`tailwind`](extensions/tailwind.md) | Yalın Tailwind CSS v3/v4 | Web DOM (`dom_ux_probe.js`) |
+| [`bootstrap`](extensions/bootstrap.md) | Bootstrap 5.3+ | Web DOM (`dom_ux_probe.js`) |
+| [`mui`](extensions/mui.md) | Material UI v6/v7 (React) | Web DOM (`dom_ux_probe.js`) |
+| [`antd`](extensions/antd.md) | Ant Design v5 (React) | Web DOM (`dom_ux_probe.js`) |
+| [`swiftui`](extensions/swiftui.md) | Apple SwiftUI (iOS/iPadOS/macOS) | Yerel (`ui_vision_probe.py --dpr 2/3` + VoiceOver / Xcode Inspector) |
+| [`flutter`](extensions/flutter.md) | Flutter Material 3 / Cupertino | Yerel (`ui_vision_probe.py --dpr 2/3` + `AccessibilityGuideline`) |
+| [`imgui`](extensions/imgui.md) | Dear ImGui (C++/bağlayıcılar) | Yerel (`ui_vision_probe.py` + yerel DPI/klavye kontrolleri) |
 
 ### OpenCV Ekran Görüntüsü Ayrıştırıcısı (`scripts/ui_vision_probe.py`)
 
@@ -138,11 +162,10 @@ const measurements = await page.evaluate(() => window.runDomUxProbe());
 // İsteğe bağlı kapsam: window.runDomUxProbe(document, window, document.querySelector('#checkout'))
 ```
 
-Bağımlılıksız birim testlerini ve depo doğrulamasını yerelde çalıştırın (Node 20 ve 22):
+Bağımlılıksız birim testlerini, OpenCV sonda testlerini ve depo doğrulamasını yerelde çalıştırın:
 
 ```bash
-node --test scripts/dom_ux_probe.test.mjs
-node scripts/validate_skill.mjs
+node --test scripts/dom_ux_probe.test.mjs && python3 -m unittest scripts/test_ui_vision_probe.py && node scripts/validate_skill.mjs
 ```
 
 ## Uçtan Uca Örnekler ve Çok-Dilli Bileşenler
@@ -152,9 +175,12 @@ Tüm örnekler [examples/README.md](examples/README.md) dizininde, canlı etkile
 - [E-Ticaret Ödeme Akışı Denetimi](examples/checkout-audit.md) — gizli abonelik ücreti, sahte geri sayım, `18×18 px` kapatma ikonu, hatada form sıfırlama ve confirmshaming → tam `lawofux` denetimi ve kod yaması.
 - [AI Operasyon Asistanı Denetimi](examples/ai-assistant-audit.md) — onaysız dış eylem, kaynaksız özet, durdurma/geri alma eksikliği ve dalkavuk yönlendirme → kontrol noktalı durum tasarımı.
 - [HTML/CSS Erişilebilir Form Kurtarma](examples/components/accessible-form-recovery.html) — sunucu hatasında geçerli girdileri koruyan tek dosya HTML/CSS/JS form (`1280px` ve `320px` canlı sonda `0` hata).
+- [Bootstrap 5 Fatura Formu Kurtarma](examples/components/bootstrap-billing-form.html) — açık `.form-label`, işaretsiz isteğe bağlı eklenti, `44×44 px` hedefler ve kalıcı `.alert-danger` ile HTTP 422 toparlanması.
 - [React / shadcn AI Onay Kapısı](examples/components/shadcn-ai-checkpoint.tsx) — kaynak rozetli, bilişsel zorlamalı, Durdur ve Geri Al destekli 4 durumlu kopyala-yapıştır bileşen.
+- [React / MUI Yüzlü Veri Filtre Çubuğu](examples/components/mui-data-filter-bar.tsx) — sınırlı filtreler, aktif `Chip`ler ve Tümünü Temizle, `44×44 px` `IconButton` hedefleri, `tabular-nums` durum satırı ve girdi koruyan kalıcı `<Alert>` Yeniden Dene.
 - [Dear ImGui C++20 Araç Paneli](examples/components/imgui-inspector-panel.cpp) — DPI ölçekli Fitts hedefleri, Undo anlık görüntüsü, engellemesiz durum çubuğu ve ayrılmış Danger Zone.
 - [SwiftUI Mobil Eylem Ekranı](examples/components/swiftui-mobile-action-sheet.swift) — FFitts + Apple HIG `>= 44×44 pt` hedefler, başparmak bölgesi birincil eylem ve Dynamic Type / VoiceOver etiketleri.
+- [Flutter Material 3 Ödeme Onayı](examples/components/flutter-checkout-confirm.dart) — Material 3 `>= 48×48 dp` hedefler, `TextScaler` güvenli `Wrap` akışı, `Semantics(liveRegion: true)` hata kurtarma, şeffaf toplam ve tarafsız İptal.
 
 ## Katkı ve Dil Politikası
 
@@ -164,7 +190,7 @@ Tüm örnekler [examples/README.md](examples/README.md) dizininde, canlı etkile
 - **PR açmadan önce:** Tüm kontrolleri yerelde doğrulayın:
 
 ```bash
-node --test scripts/dom_ux_probe.test.mjs && node scripts/validate_skill.mjs
+node --test scripts/dom_ux_probe.test.mjs && python3 -m unittest scripts/test_ui_vision_probe.py && node scripts/validate_skill.mjs
 ```
 
 ## Kaynak Gösterimi ve Kapsam
