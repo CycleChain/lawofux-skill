@@ -169,7 +169,9 @@ node evals/run_evals.mjs --mode live --provider agy --model gemini-4-hydrogen-lo
 OPENAI_API_KEY=... node evals/run_evals.mjs --mode live --provider openai
 ```
 
-Güncel canlı A/B sonucu ([`evals/benchmark-agy.md`](evals/benchmark-agy.md), `agy / gemini-4-hydrogen-low`, 2026-12-04): **Taban `3/18` (%17) vs. `lawofux` `18/18` (%100)** — temel fark 15/15 tetiklenen senaryoda zorunlu 4 katmanlı kanıt etiketlemesi ve Flutter yerel platform sınırı korumasından gelir.
+Güncel canlı A/B sonuçları (`agy / gemini-4-hydrogen-low`, 2026-12-04):
+- **Sözleşme ve kural uyumu A/B** ([`evals/benchmark-agy.md`](evals/benchmark-agy.md)): **Taban `3/18` (%17) vs. `lawofux` `18/18` (%100)** — temel fark 15/15 zorunlu kanıt etiketlemesi ve Flutter yerel platform sınırı korumasından gelir.
+- **Jargonsuz kör-hakem hata yakalama kıyaslaması** ([`evals/blind-benchmark-report.md`](evals/blind-benchmark-report.md), 4 yığında 24 gömülü gerçek hata; marka gizlenmiş, rastgele X/Y, hakem `claude-sonnet-5-5-low`): **Hata yakalama `24/24` (%100) vs. Taban `22/24` (%92)**, **kör galibiyet `3/4` vs. `1/4`** (`lawofux` AI Stop/Abort, ImGui Undo ve `AlertDialog` onayını yakaladı; kalite puanı `21/24` vs. `22/24`). Tekrar koşu: `node evals/blind_benchmark.mjs --out evals/blind-benchmark-report.md`.
 
 ## Uçtan Uca Örnekler ve 28 Çok-Çerçeveli Bileşen
 

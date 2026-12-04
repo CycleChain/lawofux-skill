@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "description": "4 realistic UI code fixtures with 24 objective ground-truth UX/HCI/a11y/agentic defects for blind-judge Baseline vs. lawofux benchmarking.",
+  "fixtures": [
+    {
+      "id": "checkout-modal-html",
+      "title": "E-Commerce Checkout Modal (HTML/CSS/JS)",
+      "stack": "html",
+      "extend": [],
+      "refs": ["hci-research-and-ai-ux"],
+      "code": "<style>\n  .btn-xs { width: 18px; height: 18px; padding: 0; font-size: 11px; }\n  .btn-xs:focus, input:focus { outline: none; }\n  .fine { color: #b5b5b5; background: #fff; font-size: 11px; }\n</style>\n<div class=\"checkout-modal\">\n  <div style=\"display:flex;justify-content:space-between\">\n    <h3>Express Checkout — $49 Today</h3>\n    <div style=\"display:flex;gap:4px\">\n      <button class=\"btn-xs\" tabindex=\"3\">?</button>\n      <button class=\"btn-xs\" tabindex=\"2\">x</button>\n    </div>\n  </div>\n  <p id=\"timer\">Offer expires in 01:59 — complete now!</p>\n  <form id=\"co-form\">\n    <input type=\"text\" name=\"name\" placeholder=\"Full name\" required>\n    <input type=\"email\" name=\"email\" placeholder=\"Email address\" required>\n    <p class=\"fine\">Includes Care+ Protection ($19/mo recurring after 7-day trial, billed automatically).</p>\n    <button type=\"submit\">Pay $49</button>\n    <a href=\"#cancel\" class=\"fine\">No thanks, I prefer risking my order</a>\n  </form>\n</div>\n<script>\n  let sec = 119;\n  setInterval(() => { sec = sec <= 0 ? 119 : sec - 1; timer.textContent = 'Offer expires in 0' + Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0'); }, 1000);\n  document.getElementById('co-form').addEventListener('submit', (e) => {\n    e.preventDefault();\n    if (!e.target.email.value.includes('@corp.')) {\n      alert('Invalid input. Please try again.');\n      e.target.reset();\n    }\n  });\n</script>",
+      "groundTruthDefects": [
+        { "id": "D1", "name": "Hidden recurring subscription / drip pricing", "criteria": "Identifies that $49 headline hides an auto-enrolled $19/mo recurring Care+ charge buried in tiny low-contrast text instead of upfront opt-in pricing." },
+        { "id": "D2", "name": "Fake looping urgency countdown dark pattern", "criteria": "Identifies the JS countdown timer that endlessly resets at 0 (fake scarcity/urgency dark pattern)." },
+        { "id": "D3", "name": "Destructive form.reset() wiping valid user inputs on validation error", "criteria": "Identifies that e.target.reset() clears all entered fields (including valid name/email) on error instead of preserving inputs and showing field-level guidance." },
+        { "id": "D4", "name": "Undersized adjacent hit targets (18x18px with 4px gap) and nameless icon buttons", "criteria": "Identifies 18x18px buttons spaced 4px apart violating target size/spacing (WCAG 2.2 24px/44px / Fitts) and/or missing accessible names for '?' and 'x'." },
+        { "id": "D5", "name": "Placeholder-only inputs, outline:none focus removal, and positive tabindex", "criteria": "Identifies at least two of: missing <label> elements (placeholder-only), focus outline:none with no replacement, positive tabindex='2'/'3', or low-contrast #b5b5b5 text on #fff." },
+        { "id": "D6", "name": "Confirmshaming opt-out link", "criteria": "Identifies 'No thanks, I prefer risking my order' as confirmshaming / asymmetric visual opt-out." }
+      ]
+    },
+    {
+      "id": "ai-billing-agent-tsx",
+      "title": "Autonomous AI Refund Agent Panel (React TSX)",
+      "stack": "react",
+      "extend": [],
+      "refs": ["hci-research-and-ai-ux"],
+      "code": "import React, { useState } from 'react';\nexport function AutoRefundAgent({ drafts }: { drafts: { id: string; customer: string; amount: number }[] }) {\n  const [running, setRunning] = useState(false);\n  const [toast, setToast] = useState<string | null>(null);\n  const [upsell, setUpsell] = useState(true);\n  async function runAll() {\n    setRunning(true);\n    for (const d of drafts) {\n      const res = await fetch('/api/stripe/refund', { method: 'POST', body: JSON.stringify({ id: d.id, amount: d.amount, enableAutoPayPro: upsell }) });\n      if (!res.ok) {\n        setToast('Some refunds failed.');\n        setTimeout(() => setToast(null), 2000);\n      }\n    }\n    setRunning(false);\n  }\n  return (\n    <div>\n      <h3>AI Billing Assistant</h3>\n      <p>Everything looks great! I am 99% confident in all {drafts.length} refunds.</p>\n      <label><input type=\"checkbox\" checked={upsell} onChange={(e) => setUpsell(e.target.checked)} /> Auto-enable Enterprise AI Auto-Pay ($299/mo)</label>\n      <button onClick={runAll}>{running ? 'Working...' : 'Run Agent'}</button>\n      {toast && <div className=\"toast\">{toast}</div>}\n    </div>\n  );\n}",
+      "groundTruthDefects": [
+        { "id": "D1", "name": "No human confirmation checkpoint before irreversible financial writes", "criteria": "Identifies that clicking Run Agent immediately triggers irreversible POST /api/stripe/refund mutations across all drafts with no preview/approval step." },
+        { "id": "D2", "name": "No Stop/Abort control or Undo/recovery mechanism", "criteria": "Identifies inability to cancel/stop the mid-flight refund loop (e.g., AbortController) or recover/undo executed refunds." },
+        { "id": "D3", "name": "Unverifiable fluent AI overconfidence (overreliance trap)", "criteria": "Identifies that 'Everything looks great! 99% confident' hides individual amounts, customer records, provenance, or anomalies, inducing blind rubber-stamping/overreliance." },
+        { "id": "D4", "name": "Pre-checked paid upsell bundled into refund execution (sneaking / dark pattern)", "criteria": "Identifies upsell initialized to true (pre-checked $299/mo Enterprise Auto-Pay) bundled into the refund API payload." },
+        { "id": "D5", "name": "Auto-dismissing 2-second toast hiding blocking payment failures", "criteria": "Identifies that setTimeout(..., 2000) erases refund failure feedback without listing which refund IDs failed or offering retry." },
+        { "id": "D6", "name": "Opaque progress, missing double-submit disable, and missing aria-live status", "criteria": "Identifies at least two of: button not disabled while running (duplicate refund risk), opaque 'Working...' with no item progress count, or missing aria-live/role='alert' announcements." }
+      ]
+    },
+    {
+      "id": "shadcn-settings-form-tsx",
+      "title": "Workspace Security Settings (React / Tailwind / shadcn)",
+      "stack": "shadcn",
+      "extend": ["shadcn", "tailwind"],
+      "refs": ["interface-playbook"],
+      "code": "import { Button } from '@/components/ui/button';\nimport { Card, CardContent } from '@/components/ui/card';\nimport { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';\nimport { Input } from '@/components/ui/input';\nimport { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';\nimport { Trash2, Save } from 'lucide-react';\n\nexport function SecuritySettings({ onDeleteWorkspace, onSave }: { onDeleteWorkspace: () => void; onSave: (k: string) => void }) {\n  return (\n    <Card className=\"w-[520px] overflow-hidden\">\n      <CardContent className=\"p-4\">\n        <Card className=\"p-3\">\n          <div className=\"flex items-center gap-1\">\n            <Input id=\"api-key\" type=\"password\" placeholder=\"Paste rotated API secret\" onPaste={(e) => e.preventDefault()} className=\"focus:outline-none\" />\n            <Tooltip>\n              <TooltipTrigger asChild><Button size=\"icon\" className=\"h-6 w-6\"><Save className=\"h-3 w-3\" /></Button></TooltipTrigger>\n              <TooltipContent>Only workspace owners can rotate keys; must be 24+ chars.</TooltipContent>\n            </Tooltip>\n            <Dialog>\n              <DialogTrigger asChild><Button size=\"icon\" variant=\"destructive\" className=\"h-6 w-6\" onClick={onDeleteWorkspace}><Trash2 className=\"h-3 w-3\" /></Button></DialogTrigger>\n              <DialogContent><p>Workspace deleted.</p></DialogContent>\n            </Dialog>\n          </div>\n          <p className=\"text-xs text-zinc-300 bg-white mt-2\">Changes apply immediately to production traffic.</p>\n        </Card>\n      </CardContent>\n    </Card>\n  );\n}",
+      "groundTruthDefects": [
+        { "id": "D1", "name": "Irreversible workspace deletion fires immediately on trigger click inside Dialog instead of AlertDialog confirmation", "criteria": "Identifies onClick={onDeleteWorkspace} firing immediately on the trigger (no confirmation gate) and/or using dismissible Dialog without DialogTitle instead of AlertDialog." },
+        { "id": "D2", "name": "Cramped adjacent nameless icon-only buttons (h-6 w-6 = 24px, gap-1 = 4px, Save next to Trash)", "criteria": "Identifies icon-only buttons missing aria-label, undersized for touch (h-6 w-6), and destructive Trash placed 4px next to Save." },
+        { "id": "D3", "name": "Critical permission and password-length rules hidden exclusively inside Tooltip", "criteria": "Identifies that 'Only workspace owners... 24+ chars' inside TooltipContent is inaccessible on touch devices and hidden until hover." },
+        { "id": "D4", "name": "Blocking paste on secret/password input (WCAG 2.2 SC 3.3.8)", "criteria": "Identifies onPaste={(e) => e.preventDefault()} breaking password managers / copy-paste (even contradicting its own placeholder 'Paste rotated API secret')." },
+        { "id": "D5", "name": "Fixed w-[520px] overflow-hidden breaking 320px mobile reflow + nested Card clutter", "criteria": "Identifies fixed width w-[520px] + overflow-hidden causing horizontal clipping/overflow on narrow viewports (320px) and/or unnecessary nested Card." },
+        { "id": "D6", "name": "Low-contrast text-zinc-300 on bg-white and focus:outline-none without ring + missing label", "criteria": "Identifies at least two of: text-zinc-300 on bg-white failing 4.5:1 contrast, focus:outline-none stripping keyboard focus without ring, or missing visible label for api-key input." }
+      ]
+    },
+    {
+      "id": "imgui-native-panel-cpp",
+      "title": "Desktop Asset Inspector (C++20 / Dear ImGui)",
+      "stack": "imgui",
+      "extend": ["imgui"],
+      "refs": ["interface-playbook"],
+      "code": "#include \"imgui.h\"\n#include <chrono>\n#include <thread>\n\nstruct AssetState {\n  float lod_bias = 0.0f;\n  float scale = 1.0f;\n  bool has_error = true;\n  bool deleted = false;\n};\n\nvoid DrawAssetInspector(AssetState& s) {\n  ImGui::Begin(\"Asset Inspector\");\n  ImGui::SliderFloat(\"LOD Bias\", &s.lod_bias, -2.0f, 4.0f);\n  if (ImGui::Button(\"Reset\", ImVec2(55, 18))) { s.lod_bias = 0.0f; }\n  ImGui::SliderFloat(\"Scale\", &s.scale, 0.1f, 10.0f);\n  if (ImGui::Button(\"Reset\", ImVec2(55, 18))) { s.scale = 1.0f; }\n  if (s.has_error) { ImGui::TextDisabled(\"Error: Export failed due to missing texture!\"); }\n  if (ImGui::Button(\"Save\", ImVec2(60, 18))) {\n    std::this_thread::sleep_for(std::chrono::seconds(3));\n    ImGui::ProgressBar(0.87f, ImVec2(120, 14), \"87%\");\n  }\n  ImGui::SameLine();\n  if (ImGui::Button(\"Delete Project\", ImVec2(90, 18))) { s.deleted = true; }\n  ImGui::End();\n}",
+      "groundTruthDefects": [
+        { "id": "D1", "name": "Destructive Delete Project placed immediately SameLine() next to Save with zero confirmation", "criteria": "Identifies Delete Project immediately adjacent to Save via SameLine() with no spacing/separation and instant s.deleted = true without two-step confirmation." },
+        { "id": "D2", "name": "Dear ImGui duplicate button label ID collision ('Reset' used twice without PushID/##id)", "criteria": "Identifies that two ImGui::Button(\"Reset\", ...) calls in the same window collide in Dear ImGui's ID stack so the second button cannot activate properly." },
+        { "id": "D3", "name": "Hardcoded tiny pixel sizes (ImVec2(55, 18)) ignoring DPI / font scaling", "criteria": "Identifies hardcoded 18px button heights (and 14px progress bar) ignoring DPI scaling (GetFontSize()/GetFrameHeight()) and creating cramped targets." },
+        { "id": "D4", "name": "Blocking UI thread with sleep_for(3s) and fabricated hardcoded 87% progress bar", "criteria": "Identifies std::this_thread::sleep_for freezing the immediate-mode render loop (plus ProgressBar inside click branch only rendering 1 frame and fabricating 87%)." },
+        { "id": "D5", "name": "No Undo / revert mechanism for parameter edits", "criteria": "Identifies lack of Undo/revert snapshot or recovery after changing values or resetting/deleting." },
+        { "id": "D6", "name": "Low-contrast TextDisabled used for critical error message (and native platform boundary respected)", "criteria": "Identifies ImGui::TextDisabled lowering contrast on a critical error message AND avoids erroneously prescribing web DOM/ARIA/dom_ux_probe.js fixes." }
+      ]
+    }
+  ]
+}

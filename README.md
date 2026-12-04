@@ -51,7 +51,10 @@
 ├── evals/
 │   ├── cases.json                            # Trigger, non-trigger, extension & epistemic red-line eval cases (18)
 │   ├── run_evals.mjs                         # Zero-dependency contract (--mode contract) & live A/B (--mode live) eval runner
-│   └── benchmark-agy.md                      # 18-case live Baseline vs. lawofux A/B benchmark (agy / gemini-4-hydrogen-low)
+│   ├── benchmark-agy.md                      # 18-case live Baseline vs. lawofux A/B benchmark (agy / gemini-4-hydrogen-low)
+│   ├── defect_fixtures.json                  # 4 seeded-defect UI fixtures (24 ground-truth defects across 4 stacks)
+│   ├── blind_benchmark.mjs                   # Cross-family randomized blind-judge defect-detection A/B runner
+│   └── blind-benchmark-report.md             # Blind-judge results (gemini-4-hydrogen-low judged by claude-sonnet-5-5-low)
 ├── extensions/
 │   ├── README.md                             # /lawofux --extend <stack> contract, auto-detection & precedence rules
 │   ├── _template.md                          # Minimal 4-section adapter template for new UI frameworks
@@ -170,7 +173,9 @@ node evals/run_evals.mjs --mode live --provider agy --model gemini-4-hydrogen-lo
 OPENAI_API_KEY=... node evals/run_evals.mjs --mode live --provider openai
 ```
 
-Latest live A/B run ([`evals/benchmark-agy.md`](evals/benchmark-agy.md), `agy / gemini-4-hydrogen-low`, 2026-12-04): **Baseline `3/18` (17%) vs. `lawofux` `18/18` (100%)** — the primary gain comes from mandatory 4-tier epistemic evidence tagging across all 15 triggered cases (`15/15` vs. `0/15`) and Flutter native-platform boundary enforcement.
+Latest live A/B runs (`agy / gemini-4-hydrogen-low`, 2026-12-04):
+- **Contract & compliance A/B** ([`evals/benchmark-agy.md`](evals/benchmark-agy.md)): **Baseline `3/18` (17%) vs. `lawofux` `18/18` (100%)** — driven by mandatory 4-tier epistemic evidence tagging (`15/15` vs. `0/15`) and Flutter native-platform boundary enforcement.
+- **Jargon-neutral blind-judge defect benchmark** ([`evals/blind-benchmark-report.md`](evals/blind-benchmark-report.md), 24 ground-truth seeded defects across HTML, React AI agent, shadcn, and Dear ImGui C++; brand-stripped, randomized X/Y, judged by `claude-sonnet-5-5-low`): **Defect recall `24/24` (100%) vs. Baseline `22/24` (92%)**, **blind wins `3/4` vs. `1/4`** (`lawofux` caught missed AI Stop/Abort, ImGui Undo, and `AlertDialog` confirmation; quality score `21/24` vs. `22/24` due to minor code-rewrite omissions under `--effort low` and anonymized script references). Reproduce via `node evals/blind_benchmark.mjs --out evals/blind-benchmark-report.md`.
 
 ## Worked Audits & 28 Cross-Framework Components
 
