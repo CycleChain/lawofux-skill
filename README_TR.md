@@ -169,9 +169,9 @@ node evals/run_evals.mjs --mode live --provider agy --model gemini-4-hydrogen-lo
 OPENAI_API_KEY=... node evals/run_evals.mjs --mode live --provider openai
 ```
 
-Güncel canlı A/B sonuçları (`agy / gemini-4-hydrogen-low`, 2026-12-04):
-- **Sözleşme ve kural uyumu A/B** ([`evals/benchmark-agy.md`](evals/benchmark-agy.md)): **Taban `3/18` (%17) vs. `lawofux` `18/18` (%100)** — temel fark 15/15 zorunlu kanıt etiketlemesi ve Flutter yerel platform sınırı korumasından gelir.
-- **Jargonsuz kör-hakem hata yakalama kıyaslaması** ([`evals/blind-benchmark-report.md`](evals/blind-benchmark-report.md), 4 yığında 24 gömülü gerçek hata; marka gizlenmiş, rastgele X/Y, hakem `claude-sonnet-5-5-low`): **Hata yakalama `24/24` (%100) vs. Taban `22/24` (%92)**, **kör galibiyet `3/4` vs. `1/4`** (`lawofux` AI Stop/Abort, ImGui Undo ve `AlertDialog` onayını yakaladı; kalite puanı `21/24` vs. `22/24`). Tekrar koşu: `node evals/blind_benchmark.mjs --out evals/blind-benchmark-report.md`.
+Güncel canlı A/B sonuçları (2026-12-04, yerel `agy` CLI ile):
+- **Sözleşme ve kural uyumu A/B** ([`evals/benchmark-agy.md`](evals/benchmark-agy.md), `gemini-4-hydrogen-low`): **Taban `3/18` (%17) vs. `lawofux` `18/18` (%100)** — temel fark 15/15 zorunlu kanıt etiketlemesi ve Flutter yerel platform sınırı korumasından gelir.
+- **3-modelli çapraz-aile kör-hakem hata kıyaslaması** ([`evals/blind-benchmark-report.md`](evals/blind-benchmark-report.md), 3 model katmanı × 4 yığında **72 gömülü gerçek hata kontrolü**; marka/betik gizli, rastgele X/Y, Claude Gemini'yi ve Gemini Claude'u yargılar): **Hata yakalama `71/72` (%99) vs. Taban `69/72` (%96)**, **Kalite `69/72` (%96) vs. `67/72` (%93)**, **Kör galibiyet `8/12` vs. `1/12` (3 beraberlik)**. En büyük artış hızlı/düşük-eforlu modellerde (`gemini-4-hydrogen-low` `4/4` galibiyet, `gemini-4-neon-medium` `3/4` galibiyet ve `24/24` yakalama); güçlü `claude-sonnet-5-5-low` tek-dosya senaryolarda tavana vurur (`24/24` eşit, `1` galibiyet / `3` beraberlik / `0` kayıp). Tekrar koşu: `node evals/blind_benchmark.mjs --matrix --out evals/blind-benchmark-report.md`.
 
 ## Uçtan Uca Örnekler ve 28 Çok-Çerçeveli Bileşen
 

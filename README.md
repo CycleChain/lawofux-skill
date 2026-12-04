@@ -173,9 +173,9 @@ node evals/run_evals.mjs --mode live --provider agy --model gemini-4-hydrogen-lo
 OPENAI_API_KEY=... node evals/run_evals.mjs --mode live --provider openai
 ```
 
-Latest live A/B runs (`agy / gemini-4-hydrogen-low`, 2026-12-04):
-- **Contract & compliance A/B** ([`evals/benchmark-agy.md`](evals/benchmark-agy.md)): **Baseline `3/18` (17%) vs. `lawofux` `18/18` (100%)** — driven by mandatory 4-tier epistemic evidence tagging (`15/15` vs. `0/15`) and Flutter native-platform boundary enforcement.
-- **Jargon-neutral blind-judge defect benchmark** ([`evals/blind-benchmark-report.md`](evals/blind-benchmark-report.md), 24 ground-truth seeded defects across HTML, React AI agent, shadcn, and Dear ImGui C++; brand-stripped, randomized X/Y, judged by `claude-sonnet-5-5-low`): **Defect recall `24/24` (100%) vs. Baseline `22/24` (92%)**, **blind wins `3/4` vs. `1/4`** (`lawofux` caught missed AI Stop/Abort, ImGui Undo, and `AlertDialog` confirmation; quality score `21/24` vs. `22/24` due to minor code-rewrite omissions under `--effort low` and anonymized script references). Reproduce via `node evals/blind_benchmark.mjs --out evals/blind-benchmark-report.md`.
+Latest live A/B runs (2026-12-04, via local `agy` CLI):
+- **Contract & compliance A/B** ([`evals/benchmark-agy.md`](evals/benchmark-agy.md), `gemini-4-hydrogen-low`): **Baseline `3/18` (17%) vs. `lawofux` `18/18` (100%)** — driven by mandatory 4-tier epistemic evidence tagging (`15/15` vs. `0/15`) and Flutter native-platform boundary enforcement.
+- **3-model cross-family blind-judge defect benchmark** ([`evals/blind-benchmark-report.md`](evals/blind-benchmark-report.md), **72 ground-truth seeded defect checks** across 3 model tiers × 4 stacks; brand/script-anonymized, randomized X/Y, Claude judges Gemini and Gemini judges Claude): **Recall `71/72` (99%) vs. Baseline `69/72` (96%)**, **Quality `69/72` (96%) vs. `67/72` (93%)**, **Blind wins `8/12` vs. `1/12` (3 ties)**. Biggest lift on faster/lower-effort models (`gemini-4-hydrogen-low` `4/4` wins, `gemini-4-neon-medium` `3/4` wins + `24/24` recall); frontier `claude-sonnet-5-5-low` hits a ceiling (`24/24` both, `1` win / `3` ties / `0` losses). Reproduce via `node evals/blind_benchmark.mjs --matrix --out evals/blind-benchmark-report.md`.
 
 ## Worked Audits & 28 Cross-Framework Components
 
