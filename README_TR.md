@@ -57,7 +57,11 @@
 │   ├── blind_benchmark.mjs                   # Çapraz-aile rastgele kör-hakem A/B çalıştırıcısı (--matrix, --suite, --runs N)
 │   ├── blind-benchmark-report.md             # 3-modelli Core+Hard kör-hakem matrisi (126 kontrol)
 │   ├── blind-benchmark-hard-claude-n3.md     # Zorlu paket N=3 varyans raporu (claude-sonnet-5-5-low / Gemini hakem)
-│   └── blind-benchmark-hard-gemini-n3.md     # Zorlu paket N=3 varyans raporu (gemini-4-neon-medium / Claude hakem)
+│   ├── blind-benchmark-hard-gemini-n3.md     # Zorlu paket N=3 varyans raporu (gemini-4-neon-medium / Claude hakem)
+│   ├── dspy_agy_lm.py                        # Yerel agy CLI destekli özel DSPy BaseLM sarmalayıcısı (API anahtarsız)
+│   ├── optimize_skill_dspy.py                # 3'lü ayrım ve sözleşme kapılı DSPy GEPA yansımalı prompt optimize edicisi
+│   ├── dspy_holdout_fixtures.json            # 3 görülmemiş held-out senaryo (SwiftUI, Vue 3, AI DB göçü; 18 hata)
+│   └── dspy-optimization-report.md           # Görülmemiş held-out kör A/B raporu (GEPA adayı 4/9 vs. 1/9, terfi edildi)
 ├── extensions/
 │   ├── README.md                             # /lawofux --extend <stack> sözleşmesi, otomatik algılama ve öncelik kuralları
 │   ├── _template.md                          # Yeni UI çerçeveleri için 4 bölümlü asgari adaptör şablonu
@@ -190,6 +194,8 @@ Tüm koşular izole tek-tur Taban (skillsiz) ile `lawofux` çıktılarını yere
 | **Kör-Hakem Genel Toplam** | **39 rastgele çift · 234 hata kontrolü** | `222/234` (%95) | **`228/234` (%97)** | `208/234` (%89) | **`222/234` (%95)** | **`20/39`** vs. `5/39` (`14` berabere) | — |
 
 Yerelde tekrar koşu: `node evals/blind_benchmark.mjs --matrix --suite all --out evals/blind-benchmark-report.md` (varyans için `--suite hard --runs 3` ekleyin).
+
+**Kendi kendini geliştiren DSPy GEPA döngüsü (isteğe bağlı, yerel `agy` CLI):** [`evals/optimize_skill_dspy.py`](evals/optimize_skill_dspy.py), [`AgyLM`](evals/dspy_agy_lm.py) (`dspy.BaseLM`) ile `dspy.GEPA`'yı sıkı 3'lü ayrımla (`4` train / `3` val / [`evals/dspy_holdout_fixtures.json`](evals/dspy_holdout_fixtures.json) içinde `3` görülmemiş held-out) ve sert sözleşme/anti-overfitting kapılarıyla çalıştırır. Terfi edilen GEPA adayı görülmemiş SwiftUI, Vue 3 ve AI göç senaryolarında önceki `SKILL.md`'yi **`4/9` vs. `1/9` (`4` beraberlik, `54/54` yakalama, `47/54` vs. `46/54` kalite)** ile yendi ([`evals/dspy-optimization-report.md`](evals/dspy-optimization-report.md)).
 
 ## Önce / Sonra Görsel Galerisi (18 Canlı Sonda Doğrulamalı UI Senaryosu)
 

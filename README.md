@@ -58,7 +58,11 @@
 │   ├── blind_benchmark.mjs                   # Cross-family randomized blind-judge A/B runner (--matrix, --suite, --runs N)
 │   ├── blind-benchmark-report.md             # 3-model Core+Hard blind-judge matrix (126 checks)
 │   ├── blind-benchmark-hard-claude-n3.md     # Hard-suite N=3 variance report (claude-sonnet-5-5-low judged by Gemini)
-│   └── blind-benchmark-hard-gemini-n3.md     # Hard-suite N=3 variance report (gemini-4-neon-medium judged by Claude)
+│   ├── blind-benchmark-hard-gemini-n3.md     # Hard-suite N=3 variance report (gemini-4-neon-medium judged by Claude)
+│   ├── dspy_agy_lm.py                        # Custom DSPy BaseLM wrapper backed by local agy CLI (zero API keys)
+│   ├── optimize_skill_dspy.py                # DSPy GEPA reflective prompt optimizer with 3-way split & contract gates
+│   ├── dspy_holdout_fixtures.json            # 3 unseen held-out UI fixtures (SwiftUI, Vue 3, AI DB migration; 18 defects)
+│   └── dspy-optimization-report.md           # Unseen held-out blind A/B report (GEPA candidate 4/9 vs. 1/9, promoted)
 ├── extensions/
 │   ├── README.md                             # /lawofux --extend <stack> contract, auto-detection & precedence rules
 │   ├── _template.md                          # Minimal 4-section adapter template for new UI frameworks
@@ -191,6 +195,8 @@ All runs execute isolated single-turn Baseline (no skill) vs. `lawofux` via loca
 | **Blind-Judge Grand Total** | **39 randomized pairs · 234 defect checks** | `222/234` (95%) | **`228/234` (97%)** | `208/234` (89%) | **`222/234` (95%)** | **`20/39`** vs. `5/39` (`14` ties) | — |
 
 Reproduce locally: `node evals/blind_benchmark.mjs --matrix --suite all --out evals/blind-benchmark-report.md` (add `--suite hard --runs 3` for variance).
+
+**Self-improving DSPy GEPA prompt loop (optional, local `agy` CLI):** [`evals/optimize_skill_dspy.py`](evals/optimize_skill_dspy.py) pairs [`AgyLM`](evals/dspy_agy_lm.py) (`dspy.BaseLM`) with `dspy.GEPA` on a strict 3-way split (`4` train / `3` val / `3` unseen held-out fixtures in [`evals/dspy_holdout_fixtures.json`](evals/dspy_holdout_fixtures.json)) and hard contract/anti-overfitting gates. The promoted GEPA candidate beat the prior `SKILL.md` **`4/9` vs. `1/9` (`4` ties, `54/54` recall, `47/54` vs. `46/54` quality)** on unseen SwiftUI, Vue 3, and AI migration fixtures ([`evals/dspy-optimization-report.md`](evals/dspy-optimization-report.md)).
 
 ## Before / After Visual Gallery (18 Live-Probed UI Cases)
 

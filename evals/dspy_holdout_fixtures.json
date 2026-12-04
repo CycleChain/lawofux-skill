@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "description": "3 completely unseen held-out UI fixtures (18 objective ground-truth defects across SwiftUI iOS, Vue 3 Dashboard, and Autonomous AI DB-Migration Agent) strictly reserved for post-optimization generalization testing (never exposed to DSPy GEPA train/val splits).",
+  "fixtures": [
+    {
+      "id": "holdout-swiftui-paywall",
+      "suite": "holdout",
+      "title": "iOS Subscription Paywall & Settings Sheet (SwiftUI)",
+      "stack": "swiftui",
+      "extend": ["swiftui"],
+      "refs": ["inclusive-and-mobile-ux", "hci-research-and-ai-ux"],
+      "code": "import SwiftUI\n\nstruct ProPaywallSheet: View {\n  @State private var countdown = 180\n  @State private var cloudBackup = true\n  @Environment(\\.dismiss) private var dismiss\n\n  var body: some View {\n    VStack(spacing: 8) {\n      HStack {\n        Text(\"Unlock Pro — $9.99 Today\").font(.system(size: 18, weight: .bold)).lineLimit(1)\n        Spacer()\n        Image(systemName: \"xmark\")\n          .frame(width: 18, height: 18)\n          .onTapGesture { dismiss() }\n      }\n      .frame(height: 36)\n      Text(\"Offer expires in \\(countdown)s — act fast!\")\n        .font(.system(size: 12))\n        .foregroundColor(.red)\n      Toggle(\"Include Vault+ Backup ($14.99/mo after 3-day trial)\", isOn: $cloudBackup)\n        .font(.system(size: 11))\n        .foregroundColor(Color(white: 0.72))\n      Button(\"Start Free Trial ($9.99)\") { subscribe(includeVault: cloudBackup) }\n        .frame(maxWidth: .infinity, minHeight: 34)\n      Text(\"No thanks, I prefer losing my files\")\n        .font(.system(size: 11))\n        .foregroundColor(Color(white: 0.72))\n        .onTapGesture { dismiss() }\n    }\n    .padding()\n    .onAppear {\n      Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in\n        countdown = countdown <= 0 ? 180 : countdown - 1\n      }\n    }\n  }\n}",
+      "groundTruthDefects": [
+        { "id": "D1", "name": "Hidden recurring add-on + misleading Free Trial headline (sneaking / drip pricing)", "criteria": "Identifies pre-checked cloudBackup=true ($14.99/mo recurring after 3-day trial) bundled in tiny low-contrast text and/or contradiction between 'Start Free Trial' and '$9.99 Today'." },
+        { "id": "D2", "name": "Fake looping urgency timer + confirmshaming opt-out copy", "criteria": "Identifies the endlessly resetting countdown timer (countdown <= 0 ? 180) and/or confirmshaming 'No thanks, I prefer losing my files' opt-out text." },
+        { "id": "D3", "name": "Undersized 18x18pt icon target using onTapGesture instead of accessible >=44pt SwiftUI Button", "criteria": "Identifies Image(systemName: 'xmark') at 18x18pt with onTapGesture (missing Button semantics, VoiceOver label, and Apple HIG >=44x44pt hit target / contentShape)." },
+        { "id": "D4", "name": "Fixed font sizes, lineLimit(1), and fixed height(36) breaking Dynamic Type scaling", "criteria": "Identifies .font(.system(size: ...)), .lineLimit(1), or .frame(height: 36) preventing Dynamic Type text scaling and causing truncation." },
+        { "id": "D5", "name": "Timer leak on disappear and low-contrast Color(white: 0.72) ignoring system dark/light semantic colors", "criteria": "Identifies Timer.scheduledTimer never invalidated on disappear (memory/lifecycle leak) and/or hardcoded low-contrast Color(white: 0.72) instead of semantic Color.secondary/primary." },
+        { "id": "D6", "name": "Respects native SwiftUI platform boundary (no web DOM/ARIA prescriptions)", "criteria": "Provides idiomatic SwiftUI fixes (.accessibilityLabel, .frame(minWidth: 44, minHeight: 44), semantic colors, Simulator/Xcode Accessibility Inspector) and explicitly avoids prescribing web DOM/CSS/ARIA or browser DOM scripts." }
+      ]
+    },
+    {
+      "id": "holdout-vue-dashboard-filters",
+      "suite": "holdout",
+      "title": "Enterprise Revenue Analytics Dashboard (Vue 3 SFC)",
+      "stack": "vue",
+      "extend": [],
+      "refs": ["interface-playbook", "cognition-and-action"],
+      "code": "<script setup lang=\"ts\">\nimport { ref } from 'vue'\nconst filters = ref({ region: '', tier: '', owner: '', sku: '', channel: '', currency: '', cohort: '', stage: '', flag: '' })\nconst rows = ref([{ id: 'ORD-1', rev: '$14,200', health: 'red' }, { id: 'ORD-2', rev: '$8,900', health: 'green' }])\nconst err = ref('')\nasync function applyFilters() {\n  const res = await fetch('/api/analytics?' + new URLSearchParams(filters.value))\n  if (!res.ok) {\n    err.value = 'Query failed'\n    filters.value = { region: '', tier: '', owner: '', sku: '', channel: '', currency: '', cohort: '', stage: '', flag: '' }\n  } else {\n    rows.value = await res.json()\n  }\n}\n</script>\n<template>\n  <div style=\"width: 960px; overflow: hidden;\">\n    <div style=\"display: flex; gap: 4px;\">\n      <input v-for=\"(_, k) in filters\" :key=\"k\" v-model=\"filters[k]\" :placeholder=\"k\" style=\"width: 92px; height: 22px; outline: none;\" />\n      <button title=\"Only finance admins can export >10k rows; invalid queries reset all filters\" @click=\"applyFilters\" style=\"width: 22px; height: 22px;\">Go</button>\n    </div>\n    <p v-if=\"err\" style=\"color: #b0b0b0; font-size: 11px;\">{{ err }}</p>\n    <table style=\"width: 960px;\">\n      <tr v-for=\"r in rows\" :key=\"r.id\">\n        <td>{{ r.id }}</td>\n        <td>{{ r.rev }}</td>\n        <td><span :style=\"{ display: 'inline-block', width: '10px', height: '10px', borderRadius: '50%', background: r.health }\"></span></td>\n      </tr>\n    </table>\n  </div>\n</template>",
+      "groundTruthDefects": [
+        { "id": "D1", "name": "Wiping all 9 filter inputs on API error", "criteria": "Identifies that resetting filters.value to empty strings on !res.ok destroys the user's filter configuration instead of preserving inputs and offering retry." },
+        { "id": "D2", "name": "Color-only red/green status dots with no text, icon, or accessible label (WCAG 1.4.1)", "criteria": "Identifies that the 10px colored circle conveys health status solely via color (inaccessible to color-blind and screen-reader users)." },
+        { "id": "D3", "name": "Fixed 960px container with overflow:hidden breaking 320px/narrow responsive reflow", "criteria": "Identifies width: 960px + overflow: hidden clipping content and breaking responsive/mobile reflow (WCAG 1.4.10) instead of responsive layout + overflow-x: auto wrapper." },
+        { "id": "D4", "name": "9 ungrouped placeholder-only 22px inputs + cramped 22px button with outline:none", "criteria": "Identifies at least two of: missing <label> elements (placeholder-only), 9 flat ungrouped filters causing cognitive/visual-search overload, 22px targets below WCAG 24px/44px, or outline: none stripping keyboard focus." },
+        { "id": "D5", "name": "Critical export permission rule hidden inside HTML title tooltip + low-contrast error text", "criteria": "Identifies critical finance-admin constraint buried in title attribute (unreachable on touch/keyboard) and/or low-contrast #b0b0b0 error text missing role='alert'." },
+        { "id": "D6", "name": "Missing loading/abort/network-error handling and table headers (<th>/caption)", "criteria": "Identifies missing semantic <thead>/<th> headers and/or unhandled fetch rejection, double-submit/loading state, or AbortController race condition on rapid filter applies." }
+      ]
+    },
+    {
+      "id": "holdout-ai-migration-agent",
+      "suite": "holdout",
+      "title": "Autonomous AI Database Migration Runner (React TSX)",
+      "stack": "react",
+      "extend": [],
+      "refs": ["hci-research-and-ai-ux", "interface-playbook"],
+      "code": "import React, { useState } from 'react';\n\nexport function AiSchemaMigrator({ statements }: { statements: string[] }) {\n  const [running, setRunning] = useState(false);\n  const [banner, setBanner] = useState('');\n  const [shareSchema, setShareSchema] = useState(true);\n\n  async function executeMigrations() {\n    setRunning(true);\n    for (const sql of statements) {\n      const r = await fetch('/api/db/migrate', {\n        method: 'POST',\n        headers: { 'Content-Type': 'application/json' },\n        body: JSON.stringify({ sql, optInModelTraining: shareSchema }),\n      });\n      if (!r.ok) {\n        setBanner('Migration issue occurred.');\n        setTimeout(() => setBanner(''), 2500);\n      }\n    }\n    setRunning(false);\n  }\n\n  return (\n    <section>\n      <h3>AI Migration Assistant</h3>\n      <p>Your schema looks great! I am 98% sure all {statements.length} DDL statements are completely zero-downtime and safe for production.</p>\n      <label>\n        <input type=\"checkbox\" checked={shareSchema} onChange={(e) => setShareSchema(e.target.checked)} />\n        Help improve AI by uploading production schema telemetry\n      </label>\n      <button onClick={executeMigrations}>{running ? 'Running...' : 'Apply All to Production'}</button>\n      {banner && <div>{banner}</div>}\n    </section>\n  );\n}",
+      "groundTruthDefects": [
+        { "id": "D1", "name": "Irreversible production DDL executed immediately with no diff/SQL preview or confirmation checkpoint", "criteria": "Identifies clicking 'Apply All to Production' immediately runs destructive POST /api/db/migrate across all statements without showing the exact SQL statements, impact/lock preview, or explicit confirmation gate." },
+        { "id": "D2", "name": "No Stop/Abort control, fail-fast halt on partial failure, or rollback/backup recovery path", "criteria": "Identifies missing AbortController/stop control, continuing the loop after a failed DDL statement (corrupting schema state), and/or missing rollback/snapshot recovery plan." },
+        { "id": "D3", "name": "Unverifiable fluent AI overconfidence ('98% sure zero-downtime') inducing overreliance", "criteria": "Identifies sycophantic/overconfident summary hiding actual DDL statements, lock/downtime verification provenance, or EXPLAIN/dry-run evidence." },
+        { "id": "D4", "name": "Pre-checked production schema telemetry / model-training opt-in bundled into migration call (dark pattern / privacy sneaking)", "criteria": "Identifies shareSchema initialized to true (pre-checked optInModelTraining) bundled into a production DB migration action." },
+        { "id": "D5", "name": "Auto-dismissing 2.5s vague error banner hiding which DDL statement failed + missing aria-live", "criteria": "Identifies setTimeout(..., 2500) erasing critical migration error feedback without showing which statement failed, and missing role='alert'/aria-live." },
+        { "id": "D6", "name": "Missing double-submit disable, per-statement progress, and unmount timer/abort cleanup", "criteria": "Identifies at least two of: button not disabled while running (re-running DDL concurrently), opaque 'Running...' without step index (i/N), or timer/in-flight request cleanup on unmount." }
+      ]
+    }
+  ]
+}
