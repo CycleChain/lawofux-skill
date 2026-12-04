@@ -29,7 +29,7 @@
 - **Bağımlılıksız canlı DOM UX sondası:** Hedef boyutu (WCAG 2.2 SC 2.5.8 satır içi istisnaları dahil), CSS Color 4 (`oklch()`/`oklab()`/`display-p3`) metin kontrastı, Open Shadow DOM taraması, eksik erişilebilir etiket, `320px` yatay taşma ve birleşik `findings[]` çıktısını *Doğrulanamadı* yerine *Ölçüm* düzeyine taşır ([`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js)).
 - **OpenCV görsel ekran ayrıştırıcısı:** Statik ekran görüntülerini ve yerel uygulama karelerini (ör. Dear ImGui, mobil yakalamalar) PNG `pHYs` Retina otomatik DPR, piksel tahmini WCAG yerel kontrast (`lowContrastBlocks`), `--compare` önce/sonra farkı, dış çerçeve (chrome), kenarlıklı kutular, iç içe derinlik, iç dolgu (padding), içerik blokları, odak/salience noktaları, kırpılmış parçalar ve birleşik `findings[]` olarak ayrıştırır ([`scripts/ui_vision_probe.py`](scripts/ui_vision_probe.py)).
 - **Birleştirilebilir UI yığını uzantıları (`/lawofux --extend <stack>`):** Denetim ve kod üretimini 8 yerleşik adaptöre (`shadcn`, `tailwind`, `bootstrap`, `mui`, `antd`, `swiftui`, `flutter`, `imgui`), virgülle ayrılmış çoklu yığınlara veya kurulu harici herhangi bir UI skill'ine uyarlar; `lawofux` erişilebilirlik ve veri bütünlüğü sınırlarını korur ([`extensions/README.md`](extensions/README.md)).
-- **Kanıt etiketleme, davranışsal değerlendirme çalıştırıcısı ve CI doğrulaması:** *Gözlem*, *Ölçüm*, *Hipotez* ve *Doğrulanamadı* türlerini ayırır; uçtan uca örnek denetimler ([`examples/`](examples/checkout-audit.md)), 18 değerlendirme senaryosu ([`evals/cases.json`](evals/cases.json)), bağımlılıksız sözleşme ve canlı A/B değerlendirme çalıştırıcısı ([`evals/run_evals.mjs`](evals/run_evals.mjs)) ve CI doğrulaması ([`scripts/validate_skill.mjs`](scripts/validate_skill.mjs)) içerir.
+- **Kanıt etiketleme, davranışsal değerlendirme çalıştırıcısı ve CI doğrulaması:** *Gözlem*, *Ölçüm*, *Hipotez* ve *Doğrulanamadı* türlerini ayırır; uçtan uca örnek denetimler ([`examples/`](examples/checkout-audit.md)), 19 değerlendirme senaryosu ([`evals/cases.json`](evals/cases.json)), bağımlılıksız sözleşme ve canlı A/B değerlendirme çalıştırıcısı ([`evals/run_evals.mjs`](evals/run_evals.mjs)) ve CI doğrulaması ([`scripts/validate_skill.mjs`](scripts/validate_skill.mjs)) içerir.
 
 ## Depo Yapısı
 
@@ -49,8 +49,13 @@
 │   ├── ai-assistant-audit.md                 # Uçtan uca sentetik AI ajan arayüzü denetimi ve kontrol noktası tasarımı
 │   └── components/                           # 28 bağımsız UI bileşeni (CSS/HTMX/Shadow DOM, React, Vue/Svelte/Solid/Angular, Mobil, Masaüstü/Oyun/TUI)
 ├── evals/
-│   ├── cases.json                            # Tetikleme, tetiklememe, uzantı ve epistemik kırmızı çizgi senaryoları (18)
-│   └── run_evals.mjs                         # Bağımlılıksız sözleşme (--mode contract) ve canlı A/B (--mode live) eval çalıştırıcısı
+│   ├── cases.json                            # Tetikleme, tetiklememe, uzantı ve epistemik kırmızı çizgi senaryoları (19)
+│   ├── run_evals.mjs                         # Bağımlılıksız sözleşme (--mode contract) ve canlı A/B (--mode live) eval çalıştırıcısı
+│   ├── defect_fixtures.json                  # 7 gömülü-hatalı UI senaryosu (4 core + 3 zorlu; 42 gerçek hata)
+│   ├── blind_benchmark.mjs                   # Çapraz-aile rastgele kör-hakem A/B çalıştırıcısı (--matrix, --suite, --runs N)
+│   ├── blind-benchmark-report.md             # 3-modelli Core+Hard kör-hakem matrisi (126 kontrol)
+│   ├── blind-benchmark-hard-claude-n3.md     # Zorlu paket N=3 varyans raporu (claude-sonnet-5-5-low / Gemini hakem)
+│   └── blind-benchmark-hard-gemini-n3.md     # Zorlu paket N=3 varyans raporu (gemini-4-neon-medium / Claude hakem)
 ├── extensions/
 │   ├── README.md                             # /lawofux --extend <stack> sözleşmesi, otomatik algılama ve öncelik kuralları
 │   ├── _template.md                          # Yeni UI çerçeveleri için 4 bölümlü asgari adaptör şablonu
@@ -63,13 +68,14 @@
 │   ├── flutter.md                            # Flutter Material 3 / Cupertino 48dp hedefler, Semantics ve TextScaler
 │   └── imgui.md                              # Dear ImGui C++ DPI ölçekleme, klavye navigasyonu, Danger Zone ve görsel sonda
 ├── scripts/
-│   ├── dom_ux_probe.js                       # Bağımlılıksız UMD/Node DOM UX sondası (oklch(), Shadow DOM, SC 2.5.8, findings[])
-│   ├── dom_ux_probe.test.mjs                 # Node 20/22 yerleşik birim ve VM testleri (26/26 geçer)
-│   ├── ui_vision_probe.py                    # OpenCV + NumPy ayrıştırıcısı (pHYs otomatik DPR, lowContrastBlocks, --compare, findings[])
-│   ├── test_ui_vision_probe.py               # OpenCV görsel ayrıştırıcı için deterministik unittest paketi
+│   ├── dom_ux_probe.js                       # Bağımlılıksız UMD/Node DOM UX sondası (oklch(), Shadow DOM, gradyan, SC 2.5.8, findings[])
+│   ├── dom_ux_probe.test.mjs                 # Node 22/24 yerleşik birim ve VM testleri (28/28 geçer)
+│   ├── ui_vision_probe.py                    # OpenCV + NumPy ayrıştırıcısı (pHYs otomatik DPR, homojen-olmayan arka plan dürüstlüğü, --compare, findings[])
+│   ├── test_ui_vision_probe.py               # OpenCV görsel ayrıştırıcı için deterministik unittest paketi (14/14 geçer)
+│   ├── sync_local_skill.mjs                  # Yerel kurulu skill kopyası senkronizasyon ve göreli link denetleyicisi (--check)
 │   └── validate_skill.mjs                    # Frontmatter, bağlantı, çapa, ikon, hijyen, eval ve uzantı doğrulayıcısı
 ├── .github/workflows/
-│   ├── validate.yml                          # Node 20 & 22 matrisiyle sonda testlerini, skill doğrulamasını ve sözleşme eval'lerini çalıştıran CI
+│   ├── validate.yml                          # Node 22 & 24 + Actions v7 ile sonda testlerini, skill doğrulamasını ve sözleşme eval'lerini çalıştıran CI
 │   └── pages.yml                             # docs/index.html + scripts/dom_ux_probe.js'yi GitHub Pages'e yayınlar
 └── references/
     ├── cognition-and-action.md               # 10 ilke (Aesthetic-Usability → Hick's Law) + 2 makale
@@ -171,7 +177,8 @@ OPENAI_API_KEY=... node evals/run_evals.mjs --mode live --provider openai
 
 Güncel canlı A/B sonuçları (2026-12-04, yerel `agy` CLI ile):
 - **Sözleşme ve kural uyumu A/B** ([`evals/benchmark-agy.md`](evals/benchmark-agy.md), `gemini-4-hydrogen-low`): **Taban `3/18` (%17) vs. `lawofux` `18/18` (%100)** — temel fark 15/15 zorunlu kanıt etiketlemesi ve Flutter yerel platform sınırı korumasından gelir.
-- **3-modelli çapraz-aile kör-hakem hata kıyaslaması** ([`evals/blind-benchmark-report.md`](evals/blind-benchmark-report.md), 3 model katmanı × 4 yığında **72 gömülü gerçek hata kontrolü**; marka/betik gizli, rastgele X/Y, Claude Gemini'yi ve Gemini Claude'u yargılar): **Hata yakalama `71/72` (%99) vs. Taban `69/72` (%96)**, **Kalite `69/72` (%96) vs. `67/72` (%93)**, **Kör galibiyet `8/12` vs. `1/12` (3 beraberlik)**. En büyük artış hızlı/düşük-eforlu modellerde (`gemini-4-hydrogen-low` `4/4` galibiyet, `gemini-4-neon-medium` `3/4` galibiyet ve `24/24` yakalama); güçlü `claude-sonnet-5-5-low` tek-dosya senaryolarda tavana vurur (`24/24` eşit, `1` galibiyet / `3` beraberlik / `0` kayıp). Tekrar koşu: `node evals/blind_benchmark.mjs --matrix --out evals/blind-benchmark-report.md`.
+- **3-modelli Core + Hard çapraz-aile kör-hakem matrisi** ([`evals/blind-benchmark-report.md`](evals/blind-benchmark-report.md), 3 model × 7 senaryoda **126 gömülü gerçek hata kontrolü** — 4 temel tek-dosya + 3 zorlu çok-dosyalı/ince dark-pattern/canlı-sonda senaryosu; marka/betik gizli, rastgele X/Y, Claude Gemini'yi ve Gemini Claude'u yargılar): **Hata yakalama `123/126` (%98) vs. Taban `118/126` (%94)**, **Kalite `120/126` (%95) vs. `113/126` (%90)**, **Kör galibiyet `10/21` vs. `3/21` (8 beraberlik)**. Zorlu pakette (`54` kontrol) `claude-sonnet-5-5-low` tek-dosya tavanını kırar (`18/18` vs. `17/18`, `2` galibiyet / `0` kayıp / `1` beraberlik); `gemini-4-hydrogen-low` hata yakalamada `+7` puan (`40/42` vs. `37/42`) ve kalitede `+5` puan kazanır.
+- **Zorlu paket `N=3` çok-tekrarlı varyans** (**108 hata kontrolü**, 2 ailede 18 rastgele eşleşme): **Toplam `10/18` kör galibiyet vs. Taban `2/18` (6 beraberlik)** — [`claude-sonnet-5-5-low` (`N=3`)](evals/blind-benchmark-hard-claude-n3.md) **`5/9` galibiyet vs. `2/9` (2 beraberlik)** (yakalama `52/54` vs. `53/54`, kalite `52/54` eşit; sızıntısız `AbortController` yamaları ve epistemik sınırlarla kazanır) ve [`gemini-4-neon-medium` (`N=3`)](evals/blind-benchmark-hard-gemini-n3.md) **`5/9` galibiyet vs. `0/9` (4 beraberlik)**, **Yakalama `53/54` (%98) vs. `51/54` (%94)**, **Kalite `50/54` (%93) vs. `43/54` (%80)**. Tekrar koşu: `node evals/blind_benchmark.mjs --matrix --suite all --out evals/blind-benchmark-report.md`.
 
 ## Uçtan Uca Örnekler ve 28 Çok-Çerçeveli Bileşen
 

@@ -29,7 +29,7 @@
 - **Zero-dependency live DOM UX probe:** turns hit-target size (with WCAG 2.2 SC 2.5.8 inline exceptions), CSS Color 4 (`oklch()`/`oklab()`/`display-p3`) text contrast, Open Shadow DOM traversal, missing accessible labels, `320px` horizontal overflow, and unified `findings[]` from *Unverified* into *Measurement* ([`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js)).
 - **OpenCV UI screenshot decomposer:** decomposes static screenshots and native frames (e.g., Dear ImGui, mobile captures) with PNG `pHYs` Retina auto-DPR, pixel-estimated WCAG local contrast (`lowContrastBlocks`), `--compare` before/after diffs, outer chrome, bordered containers, nesting depth, inner padding, content blocks, salience hotspots, cropped visual slices, and unified `findings[]` ([`scripts/ui_vision_probe.py`](scripts/ui_vision_probe.py)).
 - **Composable UI-stack extensions (`/lawofux --extend <stack>`):** adapts audits and implementations across 8 bundled adapters (`shadcn`, `tailwind`, `bootstrap`, `mui`, `antd`, `swiftui`, `flutter`, `imgui`), comma-separated stacks, or any external installed UI skill while keeping `lawofux` accessibility and data-integrity invariants intact ([`extensions/README.md`](extensions/README.md)).
-- **Evidence tagging, behavioral eval runner & CI validation:** separates *Observation*, *Measurement*, *Hypothesis*, and *Unverified* claims; ships worked before/after examples ([`examples/`](examples/checkout-audit.md)), 18 eval cases ([`evals/cases.json`](evals/cases.json)), a zero-dependency contract & live A/B eval runner ([`evals/run_evals.mjs`](evals/run_evals.mjs)), and CI validation ([`scripts/validate_skill.mjs`](scripts/validate_skill.mjs)).
+- **Evidence tagging, behavioral eval runner & CI validation:** separates *Observation*, *Measurement*, *Hypothesis*, and *Unverified* claims; ships worked before/after examples ([`examples/`](examples/checkout-audit.md)), 19 eval cases ([`evals/cases.json`](evals/cases.json)), a zero-dependency contract & live A/B eval runner ([`evals/run_evals.mjs`](evals/run_evals.mjs)), and CI validation ([`scripts/validate_skill.mjs`](scripts/validate_skill.mjs)).
 
 ## Repository Structure
 
@@ -49,12 +49,14 @@
 │   ├── ai-assistant-audit.md                 # End-to-end synthetic AI agent workspace audit & checkpoint redesign
 │   └── components/                           # 28 standalone UI components (CSS/HTMX/Shadow DOM, React, Vue/Svelte/Solid/Angular, Mobile, Desktop/Game/TUI)
 ├── evals/
-│   ├── cases.json                            # Trigger, non-trigger, extension & epistemic red-line eval cases (18)
+│   ├── cases.json                            # Trigger, non-trigger, extension & epistemic red-line eval cases (19)
 │   ├── run_evals.mjs                         # Zero-dependency contract (--mode contract) & live A/B (--mode live) eval runner
-│   ├── benchmark-agy.md                      # 18-case live Baseline vs. lawofux A/B benchmark (agy / gemini-4-hydrogen-low)
-│   ├── defect_fixtures.json                  # 4 seeded-defect UI fixtures (24 ground-truth defects across 4 stacks)
-│   ├── blind_benchmark.mjs                   # Cross-family randomized blind-judge defect-detection A/B runner
-│   └── blind-benchmark-report.md             # Blind-judge results (gemini-4-hydrogen-low judged by claude-sonnet-5-5-low)
+│   ├── benchmark-agy.md                      # Live Baseline vs. lawofux compliance A/B benchmark (agy / gemini-4-hydrogen-low)
+│   ├── defect_fixtures.json                  # 7 seeded-defect UI fixtures (4 core + 3 hard; 42 ground-truth defects)
+│   ├── blind_benchmark.mjs                   # Cross-family randomized blind-judge A/B runner (--matrix, --suite, --runs N)
+│   ├── blind-benchmark-report.md             # 3-model Core+Hard blind-judge matrix (126 checks)
+│   ├── blind-benchmark-hard-claude-n3.md     # Hard-suite N=3 variance report (claude-sonnet-5-5-low judged by Gemini)
+│   └── blind-benchmark-hard-gemini-n3.md     # Hard-suite N=3 variance report (gemini-4-neon-medium judged by Claude)
 ├── extensions/
 │   ├── README.md                             # /lawofux --extend <stack> contract, auto-detection & precedence rules
 │   ├── _template.md                          # Minimal 4-section adapter template for new UI frameworks
@@ -67,13 +69,14 @@
 │   ├── flutter.md                            # Flutter Material 3 / Cupertino 48dp targets, Semantics & TextScaler
 │   └── imgui.md                              # Dear ImGui C++ native DPI, keyboard nav, Danger Zone & vision probe
 ├── scripts/
-│   ├── dom_ux_probe.js                       # Zero-dependency UMD/Node DOM UX probe (oklch(), Shadow DOM, SC 2.5.8, findings[])
-│   ├── dom_ux_probe.test.mjs                 # Node 20/22 built-in unit & VM tests (26/26 passing)
-│   ├── ui_vision_probe.py                    # OpenCV + NumPy decomposer (pHYs auto-DPR, lowContrastBlocks, --compare, findings[])
-│   ├── test_ui_vision_probe.py               # Deterministic unittest suite for OpenCV visual decomposition
+│   ├── dom_ux_probe.js                       # Zero-dependency UMD/Node DOM UX probe (oklch(), Shadow DOM, gradients, SC 2.5.8, findings[])
+│   ├── dom_ux_probe.test.mjs                 # Node 22/24 built-in unit & VM tests (28/28 passing)
+│   ├── ui_vision_probe.py                    # OpenCV + NumPy decomposer (pHYs auto-DPR, non-uniform bg honesty, --compare, findings[])
+│   ├── test_ui_vision_probe.py               # Deterministic unittest suite for OpenCV visual decomposition (14/14 passing)
+│   ├── sync_local_skill.mjs                  # Local installed skill mirror sync & relative-link parity checker (--check)
 │   └── validate_skill.mjs                    # Frontmatter, links, anchors, icon, hygiene, eval & extension validator
 ├── .github/workflows/
-│   ├── validate.yml                          # CI matrix (Node 20 & 22) running probe tests, skill validator & contract evals
+│   ├── validate.yml                          # CI matrix (Node 22 & 24, Actions v7) running probe tests, validator & contract evals
 │   └── pages.yml                             # Deploys docs/index.html + scripts/dom_ux_probe.js to GitHub Pages
 └── references/
     ├── cognition-and-action.md               # 10 principles (Aesthetic-Usability → Hick's Law) + 2 articles
@@ -175,7 +178,8 @@ OPENAI_API_KEY=... node evals/run_evals.mjs --mode live --provider openai
 
 Latest live A/B runs (2026-12-04, via local `agy` CLI):
 - **Contract & compliance A/B** ([`evals/benchmark-agy.md`](evals/benchmark-agy.md), `gemini-4-hydrogen-low`): **Baseline `3/18` (17%) vs. `lawofux` `18/18` (100%)** — driven by mandatory 4-tier epistemic evidence tagging (`15/15` vs. `0/15`) and Flutter native-platform boundary enforcement.
-- **3-model cross-family blind-judge defect benchmark** ([`evals/blind-benchmark-report.md`](evals/blind-benchmark-report.md), **72 ground-truth seeded defect checks** across 3 model tiers × 4 stacks; brand/script-anonymized, randomized X/Y, Claude judges Gemini and Gemini judges Claude): **Recall `71/72` (99%) vs. Baseline `69/72` (96%)**, **Quality `69/72` (96%) vs. `67/72` (93%)**, **Blind wins `8/12` vs. `1/12` (3 ties)**. Biggest lift on faster/lower-effort models (`gemini-4-hydrogen-low` `4/4` wins, `gemini-4-neon-medium` `3/4` wins + `24/24` recall); frontier `claude-sonnet-5-5-low` hits a ceiling (`24/24` both, `1` win / `3` ties / `0` losses). Reproduce via `node evals/blind_benchmark.mjs --matrix --out evals/blind-benchmark-report.md`.
+- **3-model Core + Hard cross-family blind-judge matrix** ([`evals/blind-benchmark-report.md`](evals/blind-benchmark-report.md), **126 seeded defect checks** across 3 model tiers × 7 fixtures — 4 core single-file + 3 hard multi-file/subtle-dark-pattern/live-probe fixtures; brand/script-anonymized, randomized X/Y, Claude judges Gemini and Gemini judges Claude): **Recall `123/126` (98%) vs. Baseline `118/126` (94%)**, **Quality `120/126` (95%) vs. `113/126` (90%)**, **Blind wins `10/21` vs. `3/21` (8 ties)**. On the hard suite (`54` checks), `claude-sonnet-5-5-low` breaks the single-file ceiling (`18/18` vs. `17/18`, `2` wins / `0` losses / `1` tie) while `gemini-4-hydrogen-low` jumps `+7` pp in recall (`40/42` vs. `37/42`) and `+5` quality pts.
+- **Hard-suite `N=3` multi-run variance** (**108 defect checks**, 18 randomized pairs across 2 families): **Combined `10/18` blind wins vs. Baseline `2/18` (6 ties)** — [`claude-sonnet-5-5-low` (`N=3`)](evals/blind-benchmark-hard-claude-n3.md) **`5/9` wins vs. `2/9` (2 ties)** (recall `52/54` vs. `53/54`, quality `52/54` tied; wins on leak-safe `AbortController` fixes & epistemic boundaries) and [`gemini-4-neon-medium` (`N=3`)](evals/blind-benchmark-hard-gemini-n3.md) **`5/9` wins vs. `0/9` (4 ties)**, **Recall `53/54` (98%) vs. `51/54` (94%)**, **Quality `50/54` (93%) vs. `43/54` (80%)**. Reproduce via `node evals/blind_benchmark.mjs --matrix --suite all --out evals/blind-benchmark-report.md`.
 
 ## Worked Audits & 28 Cross-Framework Components
 

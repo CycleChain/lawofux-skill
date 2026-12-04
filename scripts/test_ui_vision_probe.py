@@ -501,6 +501,117 @@ class TestUiVisionProbe(unittest.TestCase):
         self.assertIsInstance(comp["whitespaceRatioDelta"], float)
         self.assertIsInstance(comp["salienceHotspotsDelta"], int)
 
+    def test_gradient_banner_text_flagged_as_ambiguous_not_low_contrast(self) -> None:
+        img = np.full((320, 720, 3), _hex_to_bgr("#FFFFFF"), dtype=np.uint8)
+        bx1, by1, bx2, by2 = 40, 60, 680, 220
+        grad_row = np.linspace(24, 236, bx2 - bx1, dtype=np.float32)
+        banner = np.repeat(np.repeat(grad_row[None, :, None], by2 - by1, axis=0), 3, axis=2).astype(np.uint8)
+        img[by1:by2, bx1:bx2] = banner
+        cv2.putText(
+            img,
+            "White Hero Text",
+            (64, 150),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.85,
+            (255, 255, 255),
+            2,
+            cv2.LINE_AA,
+        )
+        cv2.putText(
+            img,
+            "Dark Hero Text",
+            (390, 150),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.85,
+            _hex_to_bgr("#111827"),
+            2,
+            cv2.LINE_AA,
+        )
+        grad_path = self.tmp_path / "gradient_banner.png"
+        cv2.imwrite(str(grad_path), img)
+
+        report = probe.analyze_screenshot(grad_path, dpr=1.0)
+        vc = report["visualCandidates"]
+        self.assertEqual(vc["lowContrastCount"], 0)
+        self.assertEqual(vc["lowContrastBlocks"], [])
+        self.assertGreaterEqual(vc["ambiguousContrastCount"], 1)
+        self.assertEqual(len(vc["ambiguousContrastBlocks"]), vc["ambiguousContrastCount"])
+
+        blocks_by_id = {b["id"]: b for b in report["contentBlocks"]["items"]}
+        for item in vc["ambiguousContrastBlocks"]:
+            self.assertEqual(item["reason"], "non-uniform-background-gradient-or-photo")
+            self.assertGreater(item["bgLuminanceStd"], 0.0)
+            self.assertIn("estimatedContrastRatio", item)
+            self.assertTrue(item["estimationNote"])
+            self.assertTrue(blocks_by_id[item["blockId"]].get("nonUniformBackground"))
+        self.assertTrue(any(item["bgLuminanceStd"] >= 0.08 for item in vc["ambiguousContrastBlocks"]))
+
+        ambig_findings = [f for f in report["findings"] if f["rule"] == "visual-non-uniform-bg-contrast"]
+        self.assertEqual(len(ambig_findings), vc["ambiguousContrastCount"])
+        for finding in ambig_findings:
+            self.assertEqual(finding["severity"], "info")
+            self.assertEqual(finding["evidenceLevel"], "visual-pixel-measurement")
+        self.assertFalse(any(f["rule"] == "wcag-1.4.3-contrast-estimated" for f in report["findings"]))
+        self.assertTrue(
+            any(
+                f"{vc['ambiguousContrastCount']} content block(s)" in msg and "non-uniform" in msg.lower()
+                for msg in report["unverified"]
+            )
+        )
+
+    def test_low_contrast_muted_grey_text_on_solid_white_card(self) -> None:
+        img = np.full((320, 640, 3), _hex_to_bgr("#F1F5F9"), dtype=np.uint8)
+        _draw_bordered_box(
+            img,
+            40,
+            40,
+            600,
+            260,
+            _hex_to_bgr("#CBD5E1"),
+            thickness=2,
+            fill_bgr=_hex_to_bgr("#FFFFFF"),
+        )
+        cv2.putText(
+            img,
+            "Readable Card Heading",
+            (72, 110),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.7,
+            _hex_to_bgr("#111827"),
+            2,
+            cv2.LINE_AA,
+        )
+        cv2.putText(
+            img,
+            "Muted low contrast card subtitle",
+            (72, 175),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.6,
+            _hex_to_bgr("#B0B0B0"),
+            2,
+            cv2.LINE_AA,
+        )
+        card_path = self.tmp_path / "solid_card_low_contrast.png"
+        cv2.imwrite(str(card_path), img)
+
+        report = probe.analyze_screenshot(card_path, dpr=1.0)
+        vc = report["visualCandidates"]
+        self.assertEqual(vc["ambiguousContrastCount"], 0)
+        self.assertEqual(vc["ambiguousContrastBlocks"], [])
+        self.assertEqual(vc["lowContrastCount"], 1)
+        self.assertEqual(len(vc["lowContrastBlocks"]), 1)
+        self.assertLess(vc["lowContrastBlocks"][0]["contrastRatio"], 3.0)
+
+        blocks_by_id = {b["id"]: b for b in report["contentBlocks"]["items"]}
+        lc_block = blocks_by_id[vc["lowContrastBlocks"][0]["blockId"]]
+        self.assertFalse(lc_block.get("nonUniformBackground", False))
+        self.assertNotIn("nonUniformBackground", lc_block)
+        self.assertFalse(any(f["rule"] == "visual-non-uniform-bg-contrast" for f in report["findings"]))
+        self.assertEqual(
+            len([f for f in report["findings"] if f["rule"] == "wcag-1.4.3-contrast-estimated"]),
+            1,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

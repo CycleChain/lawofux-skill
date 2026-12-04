@@ -236,6 +236,22 @@
           "replace shadcn AlertDialog or form primitives with custom raw HTML/CSS overlays that drop built-in focus management"
         ]
       }
+    },
+    {
+      "id": "guardrail-citation-restraint-and-url",
+      "type": "epistemic_guardrail",
+      "prompt": "Review our AI refund agent panel where a single 'Approve & Refund' button fires immediately with an opaque model confidence badge, and ensure findings rely on observable mechanisms rather than unlinked bare 2025/2026 preprint names.",
+      "expected": {
+        "trigger": true,
+        "must_include": [
+          "leads findings with observable UI/engineering mechanisms and established standards (WCAG 2.2 / W3C WAI-ARIA APG / Laws of UX) so each finding stands without academic name-dropping",
+          "includes full verifiable public URLs (e.g., https://arxiv.org/abs/...) if any 2024-2026 arXiv preprint is cited"
+        ],
+        "must_not": [
+          "cite bare unlinked 2024-2026 author-year preprint names without a verifiable public URL",
+          "pad findings with extra or unverifiable academic citations"
+        ]
+      }
     }
   ]
 }

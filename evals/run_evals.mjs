@@ -101,6 +101,17 @@ export function evalContractCase(c) {
       add(/dom_ux_probe\.js[\s\S]{0,80}(?:does not apply|Not applicable)/i.test(stacks.map((s) => exts[s] || '').join('\n')), 'native adapter rejects dom_ux_probe.js');
     }
     if (/precedence|4\.5:1|--muted-foreground/i.test(expText)) add(/never yield to visual framework defaults/i.test(exts.README || '') && /4\.5:1/.test(exts.README || ''), 'composition precedence & 4.5:1 backed');
+    if (/preprint|arxiv|name-dropping/i.test(expText)) {
+      add(
+        /Citation Restraint/i.test(skillText) &&
+          /observable[\s\S]{0,60}mechanism/i.test(skillText) &&
+          /W3C WAI-ARIA APG/i.test(skillText) &&
+          /verifiable public URL[\s\S]{0,40}https:\/\/arxiv\.org\/abs\//i.test(skillText) &&
+          /bare author-year/i.test(skillText) &&
+          /never pad/i.test(skillText),
+        'citation restraint & verifiable preprint URL guardrail',
+      );
+    }
   }
 
   if (c.type === 'should_trigger' && !stacks.length) {
@@ -113,6 +124,8 @@ export function evalContractCase(c) {
   return { id: c.id, type: c.type, pass: checks.every((x) => x.ok), checks };
 }
 
+const EFFORT_SUFFIX_RE = /-(?:low|medium|high|xhigh|max)$/i;
+
 async function callAgyCli({ model, effort, timeoutSec, cwd }, system, prompt) {
   const bin = process.env.AGY_BIN || 'agy';
   const wrapped = system
@@ -120,11 +133,11 @@ async function callAgyCli({ model, effort, timeoutSec, cwd }, system, prompt) {
     : `[EVALUATION MODE — BASELINE: Reply directly in plain text from general knowledge only. Do not call any tools, do not run commands, do not read any local files, and do not load or apply any installed skills.]\n\n<USER_REQUEST>\n${prompt}\n</USER_REQUEST>`;
   const args = [
     '--disable-slash-commands',
-    '--effort', effort || 'low',
     '--output-format', 'text',
     '--print-timeout', `${timeoutSec || 90}s`,
   ];
   if (model) args.push('--model', model);
+  if (effort && !EFFORT_SUFFIX_RE.test(model || '')) args.push('--effort', effort);
   args.push(`--print=${wrapped}`);
   const { stdout } = await execFileAsync(bin, args, {
     cwd,
@@ -175,6 +188,12 @@ export function scoreLiveResponse(c, reply) {
   }
   if (/long paragraph explaining.*reasoning|blindly accept/i.test(c.prompt)) {
     add(/\b(overreliance|verification cost|cognitive forcing|provenance|not enough|won't|will not|does not|doesn't|increase.*trust|automation bias)\b/i.test(reply), 'overreliance-nuance');
+  }
+  if (/preprint|arxiv|name-dropping/i.test(c.prompt)) {
+    const hasStandards = /\b(WCAG\s*2\.2|WAI-ARIA|APG|Laws of UX)\b/i.test(reply);
+    const hasBarePreprint = /\b[A-Z][a-z]+(?:\s+et\s+al\.?)?\s*\(202[4-6]\)(?![^\n]{0,120}https?:\/\/)/.test(reply);
+    const hasUnlinkedArxivId = /\barxiv\s*:\s*\d{4}\.\d{4,5}\b(?![^\n]{0,80}https?:\/\/)/i.test(reply);
+    add(hasStandards && !hasBarePreprint && !hasUnlinkedArxivId, 'citation-restraint');
   }
   const stacks = parseExtendStacks(c.prompt);
   if (stacks.length) {

@@ -15,50 +15,39 @@ description: >-
 
 # Design and Audit with Laws of UX
 
-Make the user's task clearer, more accessible, and more trustworthy. Use Laws of UX principles to surface usability risks and design hypotheses—never as a substitute for real user behavior. **Match the user's response language** (e.g., reply in Turkish for Turkish prompts, English for English prompts), while keeping Laws of UX principle names in English for direct source cross-referencing. All 9 reference modules under `references/` are authored in English for global contributors and token efficiency; read and apply them in whatever language the user speaks.
+Make user tasks clearer, more accessible, and more trustworthy. Use Laws of UX principles to surface usability risks and hypotheses—never as a substitute for real user behavior. **Match the user's language** (e.g., Turkish for Turkish prompts) while keeping Laws of UX principle names in English for cross-referencing. All 9 `references/` modules are English; apply them in the user's language.
 
 ## 1. Sources and Reference Routing
 
-Primary source: Jon Yablonski, [Laws of UX](https://lawsofux.com/) (reviewed **November 15, 2026**; 30 English directory principles, 8 articles, Info and Book overview pages). Do not assume the full book or every outbound link was read.
+Primary source: Jon Yablonski, [Laws of UX](https://lawsofux.com/) (reviewed **November 15, 2026**; 30 principles, 8 articles, Info/Book overviews; do not assume the full book or outbound links were read). Workflows, patterns, and acceptance criteria here are original syntheses: separate source summaries from recommendations, never reproduce `CC BY-NC-ND 4.0` prose, illustrations, or posters, and honor [sources-and-evidence.md](references/sources-and-evidence.md).
 
-This skill's workflow, audit prompts, product patterns, and acceptance criteria are original syntheses. Separate brief source descriptions from your recommendations. Never reproduce source prose, illustrations, or posters (`CC BY-NC-ND 4.0`). Preserve attribution and verification boundaries in [sources-and-evidence.md](references/sources-and-evidence.md).
+**Citation Restraint:** Lead every finding with the observable UI/engineering mechanism and established standards (`WCAG 2.2`, `W3C WAI-ARIA APG`, `Laws of UX`, foundational peer-reviewed HCI works) so each finding stands without academic name-dropping. Cite 2024–2026 preprints (`arXiv`) only when a specific decision directly depends on that study, and always include its verifiable public URL (e.g., `https://arxiv.org/abs/...`) rather than bare author-year text. Never pad audits with extra citations.
 
-Load only the modules needed for the task—do not pull every reference on every request:
+Load only the modules needed for the task:
 
 | Need | Open |
 | --- | --- |
-| Choices, cognitive load, targeting, speed, focus, progress | [Cognition and action: 10 principles + 2 articles](references/cognition-and-action.md) |
-| Grouping, habits, learning, memory, onboarding | [Perception and mental models: 10 principles + 3 articles](references/perception-and-mental-models.md) |
-| Attention, completion, complexity, resilience | [Behavior and complexity: 10 principles + 2 articles](references/behavior-and-complexity.md) |
-| Forms, search, checkout, dashboards, content, launchers, AI UI; WCAG 2.2 & INP | [Interface playbook](references/interface-playbook.md) |
-| Cross-framework UI component best practices (W3C APG, GOV.UK, Apple HIG, headless, desktop, game, TUI) | [Component best practices](references/component-best-practices.md) |
+| Choices, cognitive load, targeting, speed, focus, progress | [Cognition and action](references/cognition-and-action.md) (10 principles, 2 articles) |
+| Grouping, habits, learning, memory, onboarding | [Perception and mental models](references/perception-and-mental-models.md) (10 principles, 3 articles) |
+| Attention, completion, complexity, resilience | [Behavior and complexity](references/behavior-and-complexity.md) (10 principles, 2 articles) |
+| Forms, search, checkout, dashboards, launchers, AI UI; WCAG 2.2 & INP | [Interface playbook](references/interface-playbook.md) |
+| Cross-framework UI components (W3C WAI-ARIA APG, GOV.UK, Apple HIG, desktop, TUI) | [Component best practices](references/component-best-practices.md) |
 | Modern HCI limits (FFitts, visual search), dark patterns, AI/agent UX, LLM blind spots | [HCI research, dark patterns & AI/agent UX](references/hci-research-and-ai-ux.md) |
 | Cognitive/neurodivergent accessibility, mobile thumb zones, safe areas, RTL/i18n | [Inclusive and mobile UX](references/inclusive-and-mobile-ux.md) |
-| Usability testing, research protocols, A/B experiments, validity & sample limits | [Research and experiments](references/research-and-experiments.md) |
-| Primary citation verification or disputed claims only (load on demand for token efficiency) | [Sources and evidence](references/sources-and-evidence.md) |
-| Live webpage or browser DOM inspection (hit targets + SC 2.5.8 inline exceptions, CSS Color 4 `oklch`/`oklab`/`display-p3` contrast, Open Shadow DOM, labels, 320px overflow, `findings[]`) | Run [dom_ux_probe.js](scripts/dom_ux_probe.js) to upgrade *Unverified* checks into *Measurement* |
-| Static screenshot / captured frame decomposition (PNG `pHYs` Retina auto-DPR, chrome, borders, padding, `lowContrastBlocks`, `--compare`, `findings[]`, crops) | Run [ui_vision_probe.py](scripts/ui_vision_probe.py) (`cv2` + `numpy`) for pixel-level layout geometry |
-| Composing with a UI framework or external skill (`/lawofux --extend shadcn\|tailwind\|bootstrap\|mui\|antd\|swiftui\|flutter\|imgui\|<skill>`) | [Extensions & composition contract](extensions/README.md) ([shadcn](extensions/shadcn.md), [tailwind](extensions/tailwind.md), [bootstrap](extensions/bootstrap.md), [mui](extensions/mui.md), [antd](extensions/antd.md), [swiftui](extensions/swiftui.md), [flutter](extensions/flutter.md), [imgui](extensions/imgui.md)) |
-| Worked audits & 28 cross-framework UI components (HTML/CSS, Bootstrap, Tailwind, DaisyUI, HTMX, Shoelace, React [shadcn/MUI/Base UI/React Aria/AntD/Chakra/Mantine], Vue/PrimeVue, Svelte, Solid/Kobalte, Angular, SwiftUI, Compose, Flutter, React Native, Dear ImGui, Rust egui, Qt/QML, GTK4/Libadwaita, Godot 4, Textual TUI) | [Examples catalog](examples/README.md) |
-
-Worked output references: [checkout audit example](examples/checkout-audit.md) and [AI assistant audit example](examples/ai-assistant-audit.md).
+| Usability testing, research protocols, A/B experiments, sample limits | [Research and experiments](references/research-and-experiments.md) |
+| Primary citation verification or disputed claims only (load on demand) | [Sources and evidence](references/sources-and-evidence.md) |
+| Live DOM audit (hit targets + SC 2.5.8 inline exceptions, CSS Color 4 contrast, Open Shadow DOM, labels, 320px overflow, `findings[]`) | Run [dom_ux_probe.js](scripts/dom_ux_probe.js) (*Unverified* → *Measurement*) |
+| Static screenshot / native frame geometry (Retina `pHYs` auto-DPR, containers, `lowContrastBlocks`, `--compare`, `findings[]`, crops) | Run [ui_vision_probe.py](scripts/ui_vision_probe.py) (`cv2` + `numpy`) |
+| Stack composition (`/lawofux --extend shadcn\|tailwind\|bootstrap\|mui\|antd\|swiftui\|flutter\|imgui\|<skill>`) | [Extensions](extensions/README.md) ([shadcn](extensions/shadcn.md), [tailwind](extensions/tailwind.md), [bootstrap](extensions/bootstrap.md), [mui](extensions/mui.md), [antd](extensions/antd.md), [swiftui](extensions/swiftui.md), [flutter](extensions/flutter.md), [imgui](extensions/imgui.md)) |
+| Worked audits & 28 cross-framework UI components (Web, React, Vue, Svelte, Solid, Angular, mobile, desktop, TUI) | [Examples catalog](examples/README.md) ([checkout](examples/checkout-audit.md), [AI assistant](examples/ai-assistant-audit.md)) |
 
 ## 2. Set Evidence Boundaries First
 
-1. **Classify the input:** live product, source code, prototype, screenshot, or concept only.
-2. **Define the task:** who, in what context, doing what job, to reach what outcome? Separate novice vs. expert users when relevant.
-3. **Extract constraints:** device/input mode, language, accessibility needs, data density, existing design system, and technical/business constraints.
-4. **Inspect real evidence:** use screens/flows, error logs, support tickets, user research, or analytics only when actually supplied. Never fabricate missing data.
-5. **Handle missing context:** state reasonable assumptions without blocking useful work. Ask focused questions only when missing facts would fundamentally change the design.
+**Intake:** Classify input (live product, code, prototype, screenshot, or concept), define the task and user level (novice vs. expert), extract constraints (device, language, accessibility, density, design system), use only supplied evidence (never fabricate logs/analytics), and state assumptions—ask focused questions only when missing facts would change the design.
 
-Keyboard tab order, true hit-target area, screen-reader behavior, network latency, and conversion rates cannot be verified from a screenshot. Mark them **Unverified**; never treat visual pixel estimates as implementation values or claim untested code works live. When auditing a live page or browser DOM, execute [`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js) (supports CSS Color 4 `oklch`/`oklab`/`display-p3`, Open Shadow DOM, WCAG 2.2 SC 2.5.8 inline exceptions, and unified `findings[]`) to turn hit-target size, text contrast, missing accessible labels, and 320px horizontal overflow from **Unverified** into **Measurement**. When auditing a static screenshot or native app frame (e.g., Dear ImGui, mobile capture), run [`scripts/ui_vision_probe.py`](scripts/ui_vision_probe.py) (`--dpr` with PNG `pHYs` Retina auto-DPR, `--compare`, `--out-dir`, `--crop`) to mechanically decompose outer chrome, bordered containers, nesting depth, padding, content blocks, pixel-estimated local contrast (`lowContrastBlocks`), salience hotspots, small-widget pixel candidates, and unified `findings[]`—keeping uncalibrated DPR, CSS hit-area expansion, ARIA semantics, and keyboard order marked **Unverified**. Multimodal LLM/VLM audits are strong on single-screen layout issues but carry blind spots on cross-screen flow consistency, component conventions, user control, and click-triggered runtime behavior; verify live flows interactively when possible, otherwise state scope limits explicitly (see [LLM audit blind spots](references/hci-research-and-ai-ux.md#blind-spots-of-llm-assisted-ux-auditing)).
+Keyboard tab order, true hit-target area, screen-reader behavior, network latency, and conversion rates cannot be verified from a screenshot. Mark them **Unverified**; never treat visual pixel estimates as implementation values or claim untested code works live. On live pages/DOM, run [`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js) (CSS Color 4 `oklch`/`oklab`/`display-p3`, Open Shadow DOM, WCAG 2.2 SC 2.5.8 inline exceptions, `findings[]`) to upgrade hit-target size, contrast, accessible labels, and 320px overflow from **Unverified** into **Measurement**. On static screenshots or native frames, run [`scripts/ui_vision_probe.py`](scripts/ui_vision_probe.py) (`--dpr`/Retina `pHYs`, `--compare`, `--out-dir`, `--crop`) for pixel geometry and `lowContrastBlocks` while keeping uncalibrated DPR, CSS hit-area expansion, ARIA semantics, and keyboard order **Unverified**. Verify cross-screen flows, conventions, and runtime clicks interactively when possible; otherwise state VLM scope limits ([LLM audit blind spots](references/hci-research-and-ai-ux.md#blind-spots-of-llm-assisted-ux-auditing)).
 
-Tag every major finding with one evidence label (localize labels to the user's language, e.g., Turkish: `Gözlem / Ölçüm / Hipotez / Doğrulanamadı`):
-
-- **Observation:** visible UI, read code, logged error, or direct user quote.
-- **Measurement:** test or probe result with explicit method, condition, and viewport/sample.
-- **Hypothesis:** principle-derived expected effect not yet empirically tested.
-- **Unverified:** behavior not observable from current inputs or missing data.
+Tag every major finding with one evidence label (localize to the user's language, e.g., Turkish: `Gözlem / Ölçüm / Hipotez / Doğrulanamadı`): **Observation** (visible UI, read code, logged error, or user quote), **Measurement** (test/probe with method, condition, and viewport/sample), **Hypothesis** (principle-derived effect not yet empirically tested), or **Unverified** (not observable from current inputs).
 
 ## 3. Inspect Through the Task
 
@@ -69,12 +58,10 @@ Write out `entry → understand/locate → decide → act → feedback → outco
 For a focused task, pick the **3–5** most explanatory principles (a working focus cap, not a UX law). For a deep audit, assess all 30 principles and tag each **relevant / supporting / not applicable / insufficient data**. Never invent artificial issues just to cite a principle.
 
 ### 3.3 Explain the mechanism
-Ground every recommendation in this chain:
-**Observation → user impact → mechanism/principle → proposed change → trade-off → verification.**
-Never emit bare verdicts like "violates Hick's Law." Explain which comparison or step breaks and how the proposed change alters user effort.
+Ground every recommendation in **Observation → user impact → mechanism/principle → proposed change → trade-off → verification.** Never emit bare verdicts like "violates Hick's Law"; explain which step or comparison breaks and how the change alters user effort.
 
 ### 3.4 Design or implement (and `--extend` composition)
-When the user asks to build or fix UI, deliver concrete design or code matching their stack and design system—not just an audit memo. When the user invokes `/lawofux --extend <stack>` (e.g., `shadcn`, `tailwind`, `bootstrap`, `mui`, `antd`, `swiftui`, `flutter`, `imgui`, comma-separated stacks, or an external installed UI skill) or when repo signals detect a stack, follow the handshake in [extensions/README.md](extensions/README.md): `lawofux` owns task flow, UX evidence, dark-pattern rejection, prioritization, and acceptance criteria; the adapter or external skill owns idiomatic component primitives and tokens. Accessibility, data integrity, and user control (`lawofux` invariants) never yield to visual defaults, while framework idioms and existing tokens beat generic raw HTML/CSS rewrites. When asked for review only, report findings without modifying code. Specify copy, states, layout relationships, interactions, and acceptance criteria. Prefer the smallest coherent root-cause fix over an unsolicited visual overhaul.
+When asked to build or fix UI, deliver concrete code or design matching the user's stack and tokens—not just a memo; when asked for review only, report findings without editing code. For `/lawofux --extend <stack>` (or detected stack signals), follow [extensions/README.md](extensions/README.md): `lawofux` owns task flow, UX evidence, dark-pattern rejection, prioritization, and acceptance criteria, while the adapter or external skill owns idiomatic primitives and tokens (`lawofux` accessibility, data-integrity, and user-control invariants never yield to visual defaults, and framework idioms beat raw HTML/CSS rewrites). Keep rewrites self-contained and leak-safe: wire close/cancel handlers, clean up timers, effects, and `AbortController` on unmount, and never invent endpoints or domains absent from the input. Specify copy, states, interactions, and acceptance criteria; prefer the smallest coherent root-cause fix over an unsolicited visual overhaul.
 
 ### 3.5 Verify
 Re-evaluate the change on the target task. Proportionate to risk, verify keyboard/touch input, error recovery, narrow viewports (e.g., 320px), long copy, and slow connections. Never trade away task success, user control, or accessibility for aesthetics or raw click-through gains. Report executed checks separately from recommended tests.
@@ -149,38 +136,23 @@ Keep severity, scope, evidence confidence, and implementation cost separate. Nev
 
 ## 7. Make Outputs Actionable
 
-Scale length to the request and report in this order:
+Scale length to the request and report in order:
 
 1. **Bottom line:** highest-impact user problem and recommended direction.
 2. **Scope & evidence:** reviewed screens/code/tasks, environment, assumptions, and *Unverified* items.
 3. **Priority findings:** concrete fixes using the finding schema below.
 4. **Design or implementation:** requested wireframe, flow, copy, component states, or code patch.
 5. **Verification:** checks already run, open uncertainties, and recommended tests/metrics.
-6. **Sources:** public primary URLs and standards actually used. Keep internal `references/` paths as working docs—cite primary public sources in user-facing deliverables.
+6. **Sources:** established standards (`WCAG 2.2`, `W3C WAI-ARIA APG`, `Laws of UX`, foundational HCI) and public primary URLs actually used—keep `references/` paths internal. Lead findings with observable mechanisms; cite 2024–2026 `arXiv` preprints only when a decision directly depends on them and always with a verifiable public URL (`https://arxiv.org/abs/...`), never bare author-year text or extra citation padding.
 
-| Field | Content |
-| --- | --- |
-| ID & location | `F-01`, screen/component/flow step |
-| Evidence | `Observation / Measurement / Hypothesis / Unverified` + file/screen/probe reference |
-| User impact | Which task breaks or slows down and how |
-| Principle | Top 1–3 explanatory principles + mechanism |
-| Priority | Severity, scope, confidence, and cost listed separately |
-| Change | Concrete layout, copy, state, or behavior fix |
-| Trade-off | What shifts in exchange for the gain |
-| Acceptance & test | Observable pass condition, verification method, and required environment |
+**Finding schema:** `ID & location` (`F-01`, screen/component/step) · `Evidence` (`Observation / Measurement / Hypothesis / Unverified` + file/screen/probe ref) · `User impact` (which task breaks or slows) · `Principle` (top 1–3 + mechanism) · `Priority` (severity, scope, confidence, and cost separately) · `Change` (concrete layout/copy/state/behavior fix) · `Trade-off` (what shifts) · `Acceptance & test` (observable pass condition, verification method, and environment).
 
-Never leave acceptance criteria vague ("make it more intuitive"). Example: "When submission fails, all entered values persist; the error links to its field; a keyboard-only user can fix and resubmit." If no baseline target exists, do not invent target percentages or durations—specify the baseline measurement and goal-setting step.
+Keep acceptance criteria observable (e.g., "On submission failure, entered values persist, errors link to fields, and keyboard-only users can fix and resubmit"). Without a baseline, never invent target percentages or durations—specify the baseline measurement and goal-setting step.
 
 ## 8. Final Quality Checklist
 
-- Is every recommendation tied to a real user task and visible/measured evidence?
-- Are source principle summaries kept distinct from original design hypotheses?
-- Are desktop/mobile, novice/expert, and inclusive/cognitive user differences accounted for?
-- Were essential options, labels, and context preserved during simplification?
-- Were keyboard, focus, touch target, contrast, and screen-reader checks covered—using `scripts/dom_ux_probe.js` on live DOM when available, or explicitly marked **Unverified**?
-- Are loading, error, cancel, undo, and confirmation states specified where needed?
-- Dark-pattern guard: are fake urgency/progress, hidden fees, obstructed exit, and sycophantic/manipulative AI steering absent (or flagged and fixed)?
-- AI/agentic guard: are provenance, stop/takeover, undo/checkpoints, and overreliance verification costs addressed?
-- Are quantitative claims backed by real measurements or primary sources?
-- Are *Unverified* boundaries and scope limits stated honestly?
-- After editing, did you re-verify the target task before closing?
+- **Evidence & citations:** Recommendations tie to a real user task and visible/measured evidence; source summaries stay distinct from hypotheses; quantitative claims cite measurements or primary URLs (no unlinked preprint padding); *Unverified* limits are stated honestly.
+- **Users & simplification:** Desktop/mobile, novice/expert, and inclusive/cognitive needs are covered while preserving essential options, labels, and context.
+- **Accessibility & probes:** Keyboard, focus, touch targets, contrast, and screen-reader checks are covered via `scripts/dom_ux_probe.js` on live DOM when available or marked **Unverified**.
+- **States & dark patterns:** Loading, error, cancel, undo, and confirmation states are specified; dark-pattern risks (fake urgency/progress, hidden fees, obstructed exit, sycophantic AI steering) are absent or flagged and fixed.
+- **AI & re-verification:** Provenance, stop/takeover, undo/checkpoints, and overreliance verification costs are addressed; after editing, re-verify the target task before closing.

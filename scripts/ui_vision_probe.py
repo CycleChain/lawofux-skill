@@ -39,6 +39,8 @@ AAA_TARGET_PX = 44.0
 TIGHT_GAP_PX = 8.0
 CONTRAST_NORMAL_MIN = 4.5
 CONTRAST_LARGE_MIN = 3.0
+BG_LUMA_STD_NONUNIFORM = 0.08
+BG_SIDE_SHIFT_NONUNIFORM = 35.0
 
 
 def _to_logical(px: float, dpr: float) -> float:
@@ -851,8 +853,9 @@ def _estimate_block_contrast(
     img: np.ndarray,
     box: tuple[int, int, int, int],
     ref_bg: np.ndarray,
-) -> tuple[float, np.ndarray, np.ndarray] | None:
-    """Estimate foreground-vs-background WCAG 2.2 contrast using 15% extreme ink quantiles."""
+) -> tuple[float, np.ndarray, np.ndarray, bool, float] | None:
+    """Estimate foreground-vs-background WCAG 2.2 contrast and surrounding background uniformity."""
+    h, w = img.shape[:2]
     x, y, bw, bh = box
     roi = img[y : y + bh, x : x + bw].reshape(-1, 3)
     if roi.size == 0:
@@ -876,6 +879,50 @@ def _estimate_block_contrast(
     if fg_pool.shape[0] == 0:
         return None
 
+    # Sample 2px outer border ring around box (clamped to image) to detect gradients/photos.
+    x0, y0 = max(0, x - 2), max(0, y - 2)
+    x1, y1 = min(w, x + bw + 2), min(h, y + bh + 2)
+    top = img[y0:y, x0:x1].reshape(-1, 3)
+    bot = img[y + bh : y1, x0:x1].reshape(-1, 3)
+    left = img[y : y + bh, x0:x].reshape(-1, 3)
+    right = img[y : y + bh, x + bw : x1].reshape(-1, 3)
+    ring_parts = [p for p in (top, bot, left, right) if p.size > 0]
+    if ring_parts:
+        bg_sample = np.concatenate(ring_parts, axis=0)
+    else:
+        eff_i16 = eff_bg.round().astype(np.int16)
+        non_ink = roi[np.abs(roi_i16 - eff_i16).sum(axis=1) <= COLOR_DELTA_L1]
+        if med_match < 0.55 and bw >= 4 and bh >= 4:
+            # Full-canvas gradient/photo block has no outer ring or single dominant fill; sample 2px inner rim.
+            bg_sample = np.concatenate(
+                [
+                    img[y : y + 2, x : x + bw].reshape(-1, 3),
+                    img[y + bh - 2 : y + bh, x : x + bw].reshape(-1, 3),
+                    img[y : y + bh, x : x + 2].reshape(-1, 3),
+                    img[y : y + bh, x + bw - 2 : x + bw].reshape(-1, 3),
+                ],
+                axis=0,
+            )
+        else:
+            bg_sample = non_ink if non_ink.size > 0 else roi
+
+    bg_luma_std = float(np.std(_srgb_luminance(bg_sample))) if bg_sample.size > 0 else 0.0
+    max_side_shift = 0.0
+    if left.size > 0 and right.size > 0:
+        max_side_shift = max(max_side_shift, float(np.abs(np.median(left, axis=0) - np.median(right, axis=0)).sum()))
+    elif left.size == 0 and right.size == 0 and bw >= 4:
+        in_l = img[y : y + bh, x : x + 2].reshape(-1, 3)
+        in_r = img[y : y + bh, x + bw - 2 : x + bw].reshape(-1, 3)
+        max_side_shift = max(max_side_shift, float(np.abs(np.median(in_l, axis=0) - np.median(in_r, axis=0)).sum()))
+    if top.size > 0 and bot.size > 0:
+        max_side_shift = max(max_side_shift, float(np.abs(np.median(top, axis=0) - np.median(bot, axis=0)).sum()))
+    elif top.size == 0 and bot.size == 0 and bh >= 4:
+        in_t = img[y : y + 2, x : x + bw].reshape(-1, 3)
+        in_b = img[y + bh - 2 : y + bh, x : x + bw].reshape(-1, 3)
+        max_side_shift = max(max_side_shift, float(np.abs(np.median(in_t, axis=0) - np.median(in_b, axis=0)).sum()))
+
+    non_uniform = (bg_luma_std >= BG_LUMA_STD_NONUNIFORM) or (max_side_shift >= BG_SIDE_SHIFT_NONUNIFORM)
+
     lumas = _srgb_luminance(fg_pool)
     order = np.argsort(lumas)
     k = max(1, int(round(fg_pool.shape[0] * 0.15)))
@@ -884,8 +931,8 @@ def _estimate_block_contrast(
     cr_dark = _contrast_ratio(dark_fg, eff_bg)
     cr_light = _contrast_ratio(light_fg, eff_bg)
     if cr_dark >= cr_light:
-        return cr_dark, dark_fg, eff_bg
-    return cr_light, light_fg, eff_bg
+        return cr_dark, dark_fg, eff_bg, non_uniform, bg_luma_std
+    return cr_light, light_fg, eff_bg, non_uniform, bg_luma_std
 
 
 def _extract_content_blocks(
@@ -1039,6 +1086,7 @@ def _extract_content_blocks(
 
     # Compute local pixel-estimated WCAG 2.2 contrast for every content block.
     low_contrast_blocks: list[dict[str, Any]] = []
+    ambiguous_contrast_blocks: list[dict[str, Any]] = []
     large_text_px = int(round(24 * scale))
     for blk in prelim:
         box = blk["_rawBox"]
@@ -1046,8 +1094,25 @@ def _extract_content_blocks(
         contrast_res = _estimate_block_contrast(img, box, ref_bg)
         if contrast_res is None:
             continue
-        ratio, fg_bgr, eff_bg = contrast_res
+        ratio, fg_bgr, eff_bg, non_uniform, bg_luma_std = contrast_res
         blk["estimatedContrastRatio"] = ratio
+        if non_uniform:
+            blk["nonUniformBackground"] = True
+            ambiguous_contrast_blocks.append(
+                {
+                    "blockId": blk["id"],
+                    "containerId": blk["containerId"],
+                    "bbox": blk["bbox"],
+                    "estimatedContrastRatio": ratio,
+                    "bgLuminanceStd": round(bg_luma_std, 4),
+                    "reason": "non-uniform-background-gradient-or-photo",
+                    "estimationNote": (
+                        "Non-uniform surrounding background (gradient or photo); single-reference pixel contrast "
+                        "is ambiguous and requires per-glyph or visual inspection."
+                    ),
+                }
+            )
+            continue
         is_large = box[3] >= large_text_px
         threshold = CONTRAST_LARGE_MIN if is_large else CONTRAST_NORMAL_MIN
         if ratio < threshold:
@@ -1115,9 +1180,11 @@ def _extract_content_blocks(
         "smallTargetsAaaCount": len(small_items),
         "tightSpacingCount": len(tight_pairs),
         "lowContrastCount": len(low_contrast_blocks),
+        "ambiguousContrastCount": len(ambiguous_contrast_blocks),
         "smallTargets": small_items,
         "tightSpacingPairs": tight_pairs,
         "lowContrastBlocks": low_contrast_blocks,
+        "ambiguousContrastBlocks": ambiguous_contrast_blocks,
     }
     return prelim, visual_candidates
 
@@ -1274,6 +1341,23 @@ def _build_findings(
             item["blockId"],
             {"contrastRatio": item["contrastRatio"], "isLargeText": item["isLargeText"]},
             {"minContrastRatio": item["threshold"]},
+            item["bbox"],
+        )
+
+    for item in serialized_candidates["ambiguousContrastBlocks"]:
+        add(
+            "info",
+            "visual-non-uniform-bg-contrast",
+            item["blockId"],
+            {
+                "estimatedContrastRatio": item["estimatedContrastRatio"],
+                "bgLuminanceStd": item["bgLuminanceStd"],
+                "reason": item["reason"],
+            },
+            {
+                "maxBgLuminanceStd": BG_LUMA_STD_NONUNIFORM,
+                "maxBgSideShiftL1": BG_SIDE_SHIFT_NONUNIFORM,
+            },
             item["bbox"],
         )
 
@@ -1555,6 +1639,11 @@ def analyze_screenshot(
         unverified.insert(
             0,
             "Device Pixel Ratio (DPR) was not provided and defaulted to 1.0; logical px values may be scaled on HiDPI screenshots",
+        )
+    ambiguous_count = serialized_candidates["ambiguousContrastCount"]
+    if ambiguous_count > 0:
+        unverified.append(
+            f"{ambiguous_count} content block(s) over non-uniform gradient or photo backgrounds could not be verified for uniform WCAG contrast via pixel estimation alone"
         )
 
     report: dict[str, Any] = {

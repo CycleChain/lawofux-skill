@@ -917,4 +917,85 @@ describe('real-page DOM accuracy, Shadow DOM, stylesheets & unified findings', (
       assert.ok(f.threshold && typeof f.threshold === 'object');
     }
   });
+
+  it('classifies gradient background-image contrast warnings, emits heuristic finding, and notes count in unverified[]', () => {
+    const banner = makeEl('DIV', {
+      attrs: { id: 'hero-grad' },
+      rect: { left: 0, top: 0, width: 640, height: 180 },
+      style: { display: 'block', visibility: 'visible', backgroundImage: 'linear-gradient(90deg, #111, #eee)' },
+    });
+    const headline = makeEl('H1', {
+      attrs: { id: 'hero-title' },
+      parent: banner,
+      rect: { left: 24, top: 48, width: 320, height: 32 },
+      style: { display: 'block', visibility: 'visible', color: '#ffffff', backgroundColor: 'transparent', fontSize: '28px' },
+      text: 'Gradient Banner Headline',
+    });
+
+    const doc = {
+      documentElement: { scrollWidth: 640, clientWidth: 640, lang: 'en' },
+      querySelectorAll(sel) {
+        return sel === '*' ? [banner, headline] : [];
+      },
+    };
+    const win = { innerWidth: 640, innerHeight: 480, getComputedStyle: (el) => el._style };
+
+    const report = runDomUxProbe(doc, win);
+    assert.equal(report.measured.contrastFailures.count, 0);
+    assert.equal(report.heuristicWarnings.contrastOverBackgroundImage.count, 1);
+    const bgItem = report.heuristicWarnings.contrastOverBackgroundImage.items[0];
+    assert.equal(bgItem.backgroundKind, 'gradient');
+    assert.equal(bgItem.backgroundImage, 'linear-gradient(90deg, #111, #eee)');
+
+    const bgFindings = report.findings.filter((f) => f.rule === 'wcag-1.4.3-contrast-bg-image');
+    assert.equal(bgFindings.length, 1);
+    assert.equal(bgFindings[0].severity, 'medium');
+    assert.equal(bgFindings[0].evidenceLevel, 'dom-heuristic-warning');
+    assert.equal(bgFindings[0].target, 'h1#hero-title');
+    assert.deepEqual(bgFindings[0].measured, {
+      backgroundKind: 'gradient',
+      backgroundImage: 'linear-gradient(90deg, #111, #eee)',
+    });
+    assert.deepEqual(bgFindings[0].threshold, { visualPixelContrastVerificationRequired: true });
+    assert.deepEqual(bgFindings[0].bbox, { x: 24, y: 48, width: 320, height: 32 });
+    assert.ok(
+      report.unverified.some((u) =>
+        u.includes('1 text element(s) over CSS gradient or background-image'),
+      ),
+    );
+  });
+
+  it('counts visible custom elements without open shadowRoot and notes closed Shadow DOM boundary in unverified[]', () => {
+    const closedCard = makeEl('X-CLOSED-CARD', {
+      attrs: { id: 'card-closed' },
+      rect: { left: 0, top: 0, width: 300, height: 120 },
+      style: { display: 'block', visibility: 'visible' },
+      shadowRoot: null,
+    });
+    const hiddenClosedCard = makeEl('X-HIDDEN-CARD', {
+      attrs: { id: 'card-hidden' },
+      rect: { left: 0, top: 0, width: 0, height: 0 },
+      style: { display: 'none', visibility: 'visible' },
+      shadowRoot: null,
+    });
+
+    const doc = {
+      documentElement: { scrollWidth: 320, clientWidth: 320, lang: 'en' },
+      querySelectorAll(sel) {
+        return sel === '*' ? [closedCard, hiddenClosedCard] : [];
+      },
+    };
+    const win = { innerWidth: 320, innerHeight: 640, getComputedStyle: (el) => el._style };
+
+    const report = runDomUxProbe(doc, win);
+    assert.equal(report.measured.closedShadowHostCount, 1);
+    assert.ok(
+      report.unverified.some(
+        (u) =>
+          u.includes('1 custom element(s) without an open shadowRoot') &&
+          u.includes('closed Shadow DOM') &&
+          u.includes('::before/::after'),
+      ),
+    );
+  });
 });

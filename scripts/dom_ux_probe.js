@@ -997,6 +997,7 @@
     let assumedWhiteBgCount = 0;
     let unparseableColorCount = 0;
     let unreadableIframes = 0;
+    let closedShadowHostCount = 0;
     const seenAll = new Set();
 
     for (const treeRoot of roots) {
@@ -1012,6 +1013,11 @@
         seenAll.add(el);
 
         const tag = tagUpper(el);
+
+        // Custom elements without an open shadowRoot may host closed Shadow DOM trees
+        if (tag.includes('-') && !el.shadowRoot && isVisible(el, win)) {
+          closedShadowHostCount += 1;
+        }
 
         // Cross-origin or unreadable <iframe> honesty check
         if (tag === 'IFRAME' && isVisible(el, win)) {
@@ -1077,7 +1083,9 @@
           contrastOverBgImageItems.push({
             selector: describeElement(el),
             text: el.textContent.trim().slice(0, 40),
+            backgroundKind: /gradient\s*\(/i.test(resolved.backgroundImage) ? 'gradient' : 'image',
             backgroundImage: resolved.backgroundImage,
+            bbox: roundBbox(el.getBoundingClientRect()),
           });
           continue;
         }
@@ -1318,6 +1326,17 @@
         bbox: d.bbox,
       });
     }
+    for (const item of contrastOverBgImageItems) {
+      pushFinding({
+        severity: 'medium',
+        rule: 'wcag-1.4.3-contrast-bg-image',
+        evidenceLevel: EVIDENCE_HEURISTIC,
+        target: item.selector,
+        measured: { backgroundKind: item.backgroundKind, backgroundImage: item.backgroundImage },
+        threshold: { visualPixelContrastVerificationRequired: true },
+        bbox: item.bbox,
+      });
+    }
 
     const unverified = [
       'Screen-reader announcements, ARIA live regions, and assistive technology behavior',
@@ -1341,6 +1360,16 @@
         `${unparseableColorCount} element color(s) could not be parsed for WCAG contrast calculation`,
       );
     }
+    if (contrastOverBgImageItems.length > 0) {
+      unverified.push(
+        `${contrastOverBgImageItems.length} text element(s) over CSS gradient or background-image could not be verified for exact WCAG contrast via DOM colors alone`,
+      );
+    }
+    if (closedShadowHostCount > 0) {
+      unverified.push(
+        `${closedShadowHostCount} custom element(s) without an open shadowRoot may contain closed Shadow DOM trees (and CSS ::before/::after pseudo-element backgrounds) that cannot be inspected from JS`,
+      );
+    }
 
     return {
       schemaVersion: SCHEMA_VERSION,
@@ -1354,6 +1383,7 @@
           items: contrastItems,
         },
         unparseableColorCount,
+        closedShadowHostCount,
         unlabeledFormControls: {
           count: unlabeledItems.length,
           placeholderOnlyCount,
