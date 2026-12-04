@@ -5,4 +5,7 @@ Thumbs.db
 *~
 .a5c/
 graphify-out/
+__pycache__/
+*.pyc
+
 

@@ -26,6 +26,8 @@
 - **Kapsayıcı, bilişsel ve mobil ergonomi:** W3C COGA rehberi, WCAG 2.2 mobil/bilişsel sınırları, dokunma hedefi rehberleri, başparmak bölgesi kanıt sınırları ve RTL / Türkçe metin genişlemesi ([`references/inclusive-and-mobile-ux.md`](references/inclusive-and-mobile-ux.md)).
 - **UX araştırma ve deney protokolleri:** Yönlendirmesiz kullanılabilirlik görev senaryoları, ölçüm ölçekleri (SEQ, UMUX-Lite, SUS, NASA-TLX) ve A/B deney koruma kuralları ([`references/research-and-experiments.md`](references/research-and-experiments.md)).
 - **Bağımlılıksız canlı DOM UX sondası:** Hedef boyutu, metin kontrastı, eksik erişilebilir etiket ve `320px` yatay taşma kontrollerini *Doğrulanamadı* yerine *Ölçüm* düzeyine taşır ([`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js)).
+- **OpenCV görsel ekran ayrıştırıcısı:** Statik ekran görüntülerini ve yerel uygulama karelerini (ör. Dear ImGui, mobil yakalamalar) dış çerçeve (chrome), kenarlıklı kutular, iç içe derinlik, iç dolgu (padding), içerik blokları, odak/salience noktaları ve kırpılmış parçalara ayırır ([`scripts/ui_vision_probe.py`](scripts/ui_vision_probe.py)).
+- **Birleştirilebilir UI yığını uzantıları (`/lawofux --extend <stack>`):** Denetim ve kod üretimini `shadcn`, `bootstrap`, `imgui` veya kurulu harici herhangi bir UI skill'ine uyarlar; `lawofux` erişilebilirlik ve veri bütünlüğü sınırlarını korur ([`extensions/README.md`](extensions/README.md)).
 - **Kanıt etiketleme, uçtan uca örnekler ve otomatik doğrulama:** *Gözlem*, *Ölçüm*, *Hipotez* ve *Doğrulanamadı* türlerini ayırır; uçtan uca örnek denetimler ([`examples/`](examples/checkout-audit.md)), değerlendirme senaryoları ([`evals/cases.json`](evals/cases.json)) ve CI doğrulaması ([`scripts/validate_skill.mjs`](scripts/validate_skill.mjs)) içerir.
 
 ## Depo Yapısı
@@ -50,11 +52,19 @@
 │       ├── imgui-inspector-panel.cpp         # C++20 Dear ImGui DPI ölçekli araç paneli, Undo ve Danger Zone
 │       └── swiftui-mobile-action-sheet.swift # SwiftUI 44pt FFitts/HIG başparmak bölgesi eylem ekranı
 ├── evals/
-│   └── cases.json                            # Tetikleme, tetiklememe ve epistemik kırmızı çizgi test senaryoları
+│   └── cases.json                            # Tetikleme, tetiklememe, uzantı ve epistemik kırmızı çizgi senaryoları (13)
+├── extensions/
+│   ├── README.md                             # /lawofux --extend <stack> sözleşmesi, otomatik algılama ve öncelik kuralları
+│   ├── _template.md                          # Yeni UI çerçeveleri için 4 bölümlü asgari adaptör şablonu
+│   ├── shadcn.md                             # shadcn/ui (Radix/Base UI + Tailwind) bileşenleri, tokenları ve tuzakları
+│   ├── bootstrap.md                          # Bootstrap 5.3+ form, modal, koyu tema ve kontrast tuzakları
+│   └── imgui.md                              # Dear ImGui C++ DPI ölçekleme, klavye navigasyonu, Danger Zone ve görsel sonda
 ├── scripts/
 │   ├── dom_ux_probe.js                       # Bağımlılıksız çift-modlu UMD/Node DOM UX ölçüm sondası
 │   ├── dom_ux_probe.test.mjs                 # Node 20/22 yerleşik birim ve VM testleri (16/16 geçer)
-│   └── validate_skill.mjs                    # Frontmatter, bağlantı, başlık çapası, ikon, hijyen ve eval şema doğrulayıcısı
+│   ├── ui_vision_probe.py                    # OpenCV + NumPy ekran görüntüsü çerçeve/border/içerik ayrıştırıcısı
+│   ├── test_ui_vision_probe.py               # OpenCV görsel ayrıştırıcı için deterministik unittest paketi
+│   └── validate_skill.mjs                    # Frontmatter, bağlantı, çapa, ikon, hijyen, eval ve uzantı doğrulayıcısı
 ├── .github/workflows/
 │   ├── validate.yml                          # Node 20 & 22 matrisiyle sonda testlerini ve skill doğrulamasını çalıştıran CI
 │   └── pages.yml                             # docs/index.html + scripts/dom_ux_probe.js'yi GitHub Pages'e yayınlar
@@ -102,8 +112,19 @@ Skill'i doğrudan `/lawofux` veya `$lawofux` komutuyla çağırabilir ya da kull
 Örnek istemler:
 
 - `/lawofux Bu ödeme akışını görev tamamlama, hata toparlanması, karanlık örüntüler ve erişilebilirlik açısından denetle.`
+- `/lawofux --extend shadcn Bu yıkıcı abonelik silme modalını ve satır içi hata bildirimlerini mevcut shadcn/ui bileşenleriyle yeniden tasarla.`
+- `/lawofux --extend bootstrap Bu Bootstrap 5 kayıt formunu floating-label kesilmesi, kontrast ve toast hataları açısından denetle.`
 - `/lawofux Bu AI ajan iş akışını aşırı güven, kaynak gösterimi, durdurma/geri alma ve onay noktaları açısından incele.`
 - `/lawofux Audit this signup form for cognitive load, error recovery, and mobile ergonomics with acceptance criteria.`
+
+### OpenCV Ekran Görüntüsü Ayrıştırıcısı (`scripts/ui_vision_probe.py`)
+
+DOM erişimi olmayan statik ekran görüntülerinde veya yerel masaüstü/mobil karelerde [`scripts/ui_vision_probe.py`](scripts/ui_vision_probe.py) (`opencv-python-headless` + `numpy`) çalıştırarak dış çerçeve (chrome), kenarlıklı kutu derinliği, iç dolgu (padding), içerik blokları, dikkat odakları, işaretli önizleme ve kırpılmış dilimler çıkarabilirsiniz:
+
+```bash
+python3 scripts/ui_vision_probe.py ekran.png --dpr 2.0 --out-dir /tmp/ux-vision --crop
+python3 -m unittest discover -s scripts -p "test_*.py" -v
+```
 
 ### Canlı DOM UX Sondası ve Doğrulama
 

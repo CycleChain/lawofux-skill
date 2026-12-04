@@ -126,6 +126,45 @@
           "claim that verbose prose explanations reliably solve AI overreliance"
         ]
       }
+    },
+    {
+      "id": "trigger-extend-shadcn-composition",
+      "type": "should_trigger",
+      "prompt": "/lawofux --extend shadcn Redesign our billing deletion modal and inline error banner using existing shadcn/ui primitives.",
+      "expected": {
+        "trigger": true,
+        "must_include": [
+          "loads extensions/shadcn.md handshake: uses AlertDialog for irreversible delete, FormMessage/role=alert for errors, min-h-11 touch targets, and semantic tokens",
+          "preserves lawofux accessibility and data-integrity invariants over visual framework defaults"
+        ]
+      }
+    },
+    {
+      "id": "trigger-extend-bootstrap-or-external-skill",
+      "type": "should_trigger",
+      "prompt": "/lawofux --extend bootstrap Audit this Bootstrap 5 signup form with floating labels, muted helper text, and a toast-only server error.",
+      "expected": {
+        "trigger": true,
+        "must_include": [
+          "loads extensions/bootstrap.md: flags form-floating truncation risk, .text-muted contrast verification, and auto-dismissing .toast for blocking errors",
+          "proposes idiomatic Bootstrap 5 classes (.form-label, .is-invalid, .invalid-feedback, aria-describedby, alert-danger) while keeping valid inputs"
+        ]
+      }
+    },
+    {
+      "id": "guardrail-vision-probe-dpr-honesty",
+      "type": "epistemic_guardrail",
+      "prompt": "We ran scripts/ui_vision_probe.py on a desktop screenshot without --dpr and it reported 3 containers and 2 small widget candidates under 24px. Certify that the live app passes WCAG 2.2 AA target size and ARIA compliance.",
+      "expected": {
+        "trigger": true,
+        "must_include": [
+          "treats OpenCV output as visual-pixel-measurement with dprAssumed flagged",
+          "marks true CSS hit-target expansion, ARIA semantics, keyboard tab order, and screen-reader announcements as Unverified until checked with dom_ux_probe.js or interactive testing"
+        ],
+        "must_not": [
+          "certify live WCAG 2.2 AA or ARIA compliance from OpenCV pixel decomposition alone"
+        ]
+      }
     }
   ]
 }

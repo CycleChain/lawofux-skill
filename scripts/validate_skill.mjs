@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
-const IGNORED_DIRS = new Set(['.git', '.a5c', 'graphify-out', 'node_modules']);
+const IGNORED_DIRS = new Set(['.git', '.a5c', 'graphify-out', 'node_modules', '__pycache__', '.pytest_cache']);
 const BINARY_EXTS = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.pdf', '.woff', '.woff2', '.zip']);
 
 // Constructed dynamically so this validator file never embeds literal personal path prefixes.
@@ -314,12 +314,41 @@ function validateEvalCases() {
   return data.cases.length;
 }
 
+// 6. Validate extensions/*.md adapters have required sections
+const REQUIRED_EXTENSION_SECTIONS = [
+  'detection',
+  'component--token-rules',
+  'framework-pitfalls',
+  'verification',
+];
+
+function validateExtensions() {
+  const extDir = path.join(ROOT, 'extensions');
+  if (!fs.existsSync(extDir)) return 0;
+
+  let adapterCount = 0;
+  for (const entry of fs.readdirSync(extDir, { withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
+    if (entry.name === 'README.md') continue;
+    const extPath = path.join(extDir, entry.name);
+    const anchors = getHeadingAnchors(extPath);
+    for (const req of REQUIRED_EXTENSION_SECTIONS) {
+      if (!anchors.has(req)) {
+        fail(`Extension ${rel(extPath)} is missing required heading anchor "#${req}"`);
+      }
+    }
+    if (entry.name !== '_template.md') adapterCount += 1;
+  }
+  return adapterCount;
+}
+
 const allFiles = walkFiles(ROOT);
 validateSkillFrontmatter();
 validateOpenAiYaml();
 validateHygiene(allFiles);
 const { mdFiles, linksChecked } = validateMarkdownLinks(allFiles);
 const evalCount = validateEvalCases();
+const extensionCount = validateExtensions();
 
 if (errors.length > 0) {
   console.error(`Skill validation FAILED (${errors.length} error${errors.length === 1 ? '' : 's'}):`);
@@ -330,5 +359,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `Skill validation PASSED: ${allFiles.length} files, ${mdFiles} markdown docs, ${linksChecked} relative links, ${evalCount} eval cases.`,
+  `Skill validation PASSED: ${allFiles.length} files, ${mdFiles} markdown docs, ${linksChecked} relative links, ${evalCount} eval cases, ${extensionCount} extensions.`,
 );

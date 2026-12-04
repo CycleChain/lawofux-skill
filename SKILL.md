@@ -3,12 +3,14 @@ name: lawofux
 description: >-
   Apply all 30 Laws of UX principles, peer-reviewed HCI/arXiv research,
   dark-pattern audits, AI/agentic UI guardrails, cognitive/mobile accessibility,
-  UX research protocols, and live DOM UX probing (scripts/dom_ux_probe.js) to
-  UI/UX design, audits, redesigns, forms, navigation, dashboards, checkout, and
-  assistant workflows. Responds in the user's language (e.g., English or
-  Turkish) with evidence tags, trade-off resolution, prioritization, and
-  observable acceptance criteria. Do not use for purely backend work without a
-  user-facing interaction or for a standalone accessibility compliance claim.
+  UX research protocols, live DOM probing (scripts/dom_ux_probe.js), OpenCV
+  screenshot decomposition (scripts/ui_vision_probe.py), and composable UI stack
+  extensions (/lawofux --extend shadcn|bootstrap|imgui|<skill>) to UI/UX design,
+  audits, redesigns, forms, navigation, dashboards, checkout, and assistant
+  workflows. Responds in the user's language (e.g., English or Turkish) with
+  evidence tags, trade-off resolution, prioritization, and observable acceptance
+  criteria. Do not use for purely backend work without a user-facing interaction
+  or for a standalone accessibility compliance claim.
 ---
 
 # Design and Audit with Laws of UX
@@ -34,6 +36,8 @@ Load only the modules needed for the task—do not pull every reference on every
 | Usability testing, research protocols, A/B experiments, validity & sample limits | [Research and experiments](references/research-and-experiments.md) |
 | Source index, 8th article, primary studies, arXiv/HCI registry, disputed claims | [Sources and evidence](references/sources-and-evidence.md) |
 | Live webpage or browser DOM inspection (hit targets, contrast, labels, 320px overflow) | Run [dom_ux_probe.js](scripts/dom_ux_probe.js) to upgrade *Unverified* checks into *Measurement* |
+| Static screenshot / captured frame decomposition (chrome, borders, padding, content, crops) | Run [ui_vision_probe.py](scripts/ui_vision_probe.py) (`cv2` + `numpy`) for pixel-level layout geometry |
+| Composing with a UI framework or external skill (`/lawofux --extend shadcn\|bootstrap\|imgui\|<skill>`) | [Extensions & composition contract](extensions/README.md) ([shadcn](extensions/shadcn.md), [bootstrap](extensions/bootstrap.md), [imgui](extensions/imgui.md)) |
 | Worked audits & cross-language UI components (HTML/CSS, React/shadcn, Dear ImGui C++, SwiftUI) | [Examples catalog](examples/README.md) |
 
 Worked output references: [checkout audit example](examples/checkout-audit.md) and [AI assistant audit example](examples/ai-assistant-audit.md).
@@ -46,7 +50,7 @@ Worked output references: [checkout audit example](examples/checkout-audit.md) a
 4. **Inspect real evidence:** use screens/flows, error logs, support tickets, user research, or analytics only when actually supplied. Never fabricate missing data.
 5. **Handle missing context:** state reasonable assumptions without blocking useful work. Ask focused questions only when missing facts would fundamentally change the design.
 
-Keyboard tab order, true hit-target area, screen-reader behavior, network latency, and conversion rates cannot be verified from a screenshot. Mark them **Unverified**; never treat visual pixel estimates as implementation values or claim untested code works live. When auditing a live page or browser DOM, execute [`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js) to turn hit-target size, text contrast, missing accessible labels, and 320px horizontal overflow from **Unverified** into **Measurement**. Multimodal LLM/VLM audits are strong on single-screen layout issues but carry blind spots on cross-screen flow consistency, component conventions, user control, and click-triggered runtime behavior; verify live flows interactively when possible, otherwise state scope limits explicitly (see [LLM audit blind spots](references/hci-research-and-ai-ux.md#blind-spots-of-llm-assisted-ux-auditing)).
+Keyboard tab order, true hit-target area, screen-reader behavior, network latency, and conversion rates cannot be verified from a screenshot. Mark them **Unverified**; never treat visual pixel estimates as implementation values or claim untested code works live. When auditing a live page or browser DOM, execute [`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js) to turn hit-target size, text contrast, missing accessible labels, and 320px horizontal overflow from **Unverified** into **Measurement**. When auditing a static screenshot or native app frame (e.g., Dear ImGui, mobile capture), run [`scripts/ui_vision_probe.py`](scripts/ui_vision_probe.py) (`--dpr`, `--out-dir`, `--crop`) to mechanically decompose outer chrome, bordered containers, nesting depth, padding, content blocks, salience hotspots, and small-widget pixel candidates—keeping uncalibrated DPR, CSS hit-area expansion, ARIA semantics, and keyboard order marked **Unverified**. Multimodal LLM/VLM audits are strong on single-screen layout issues but carry blind spots on cross-screen flow consistency, component conventions, user control, and click-triggered runtime behavior; verify live flows interactively when possible, otherwise state scope limits explicitly (see [LLM audit blind spots](references/hci-research-and-ai-ux.md#blind-spots-of-llm-assisted-ux-auditing)).
 
 Tag every major finding with one evidence label (localize labels to the user's language, e.g., Turkish: `Gözlem / Ölçüm / Hipotez / Doğrulanamadı`):
 
@@ -68,8 +72,8 @@ Ground every recommendation in this chain:
 **Observation → user impact → mechanism/principle → proposed change → trade-off → verification.**
 Never emit bare verdicts like "violates Hick's Law." Explain which comparison or step breaks and how the proposed change alters user effort.
 
-### 3.4 Design or implement
-When the user asks to build or fix UI, deliver concrete design or code matching their stack and design system—not just an audit memo. When asked for review only, report findings without modifying code. Specify copy, states, layout relationships, interactions, and acceptance criteria. Prefer the smallest coherent root-cause fix over an unsolicited visual overhaul.
+### 3.4 Design or implement (and `--extend` composition)
+When the user asks to build or fix UI, deliver concrete design or code matching their stack and design system—not just an audit memo. When the user invokes `/lawofux --extend <stack>` (e.g., `shadcn`, `bootstrap`, `imgui`, comma-separated stacks, or an external installed UI skill) or when repo signals detect a stack, follow the handshake in [extensions/README.md](extensions/README.md): `lawofux` owns task flow, UX evidence, dark-pattern rejection, prioritization, and acceptance criteria; the adapter or external skill owns idiomatic component primitives and tokens. Accessibility, data integrity, and user control (`lawofux` invariants) never yield to visual defaults, while framework idioms and existing tokens beat generic raw HTML/CSS rewrites. When asked for review only, report findings without modifying code. Specify copy, states, layout relationships, interactions, and acceptance criteria. Prefer the smallest coherent root-cause fix over an unsolicited visual overhaul.
 
 ### 3.5 Verify
 Re-evaluate the change on the target task. Proportionate to risk, verify keyboard/touch input, error recovery, narrow viewports (e.g., 320px), long copy, and slow connections. Never trade away task success, user control, or accessibility for aesthetics or raw click-through gains. Report executed checks separately from recommended tests.

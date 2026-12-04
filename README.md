@@ -26,6 +26,8 @@
 - **Inclusive, cognitive & mobile ergonomics:** W3C COGA guidance, WCAG 2.2 mobile/cognitive boundaries, touch target guidelines, thumb-zone evidence limits, and RTL / text-expansion resilience ([`references/inclusive-and-mobile-ux.md`](references/inclusive-and-mobile-ux.md)).
 - **UX research & experimentation protocols:** unbiased usability task scripts, formative test methods, standardized UX metrics (SEQ, UMUX-Lite, SUS, NASA-TLX), and A/B test guardrails ([`references/research-and-experiments.md`](references/research-and-experiments.md)).
 - **Zero-dependency live DOM UX probe:** turns hit-target size, text contrast, missing accessible labels, and `320px` horizontal overflow from *Unverified* into *Measurement* ([`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js)).
+- **OpenCV UI screenshot decomposer:** decomposes static screenshots and native frames (e.g., Dear ImGui, mobile captures) into outer chrome, bordered containers, nesting depth, inner padding, content blocks, salience hotspots, and cropped visual slices ([`scripts/ui_vision_probe.py`](scripts/ui_vision_probe.py)).
+- **Composable UI-stack extensions (`/lawofux --extend <stack>`):** adapts audits and implementations to `shadcn`, `bootstrap`, `imgui`, or any external installed UI skill while keeping `lawofux` accessibility and data-integrity invariants intact ([`extensions/README.md`](extensions/README.md)).
 - **Evidence tagging, worked examples & automated validation:** separates *Observation*, *Measurement*, *Hypothesis*, and *Unverified* claims; ships worked before/after examples ([`examples/`](examples/checkout-audit.md)), eval cases ([`evals/cases.json`](evals/cases.json)), and CI validation ([`scripts/validate_skill.mjs`](scripts/validate_skill.mjs)).
 
 ## Repository Structure
@@ -50,11 +52,19 @@
 │       ├── imgui-inspector-panel.cpp         # C++20 Dear ImGui DPI-scaled inspector with Undo & Danger Zone
 │       └── swiftui-mobile-action-sheet.swift # SwiftUI 44pt FFitts/HIG thumb-zone action sheet
 ├── evals/
-│   └── cases.json                            # Trigger, non-trigger, and epistemic red-line evaluation cases
+│   └── cases.json                            # Trigger, non-trigger, extension & epistemic red-line eval cases (13)
+├── extensions/
+│   ├── README.md                             # /lawofux --extend <stack> contract, auto-detection & precedence rules
+│   ├── _template.md                          # Minimal 4-section adapter template for new UI frameworks
+│   ├── shadcn.md                             # shadcn/ui (Radix/Base UI + Tailwind) tokens, components & pitfalls
+│   ├── bootstrap.md                          # Bootstrap 5.3+ forms, modals, dark theme & contrast pitfalls
+│   └── imgui.md                              # Dear ImGui C++ native DPI, keyboard nav, Danger Zone & vision probe
 ├── scripts/
 │   ├── dom_ux_probe.js                       # Zero-dependency dual-mode UMD/Node DOM UX measurement probe
 │   ├── dom_ux_probe.test.mjs                 # Node 20/22 built-in unit & VM tests (16/16 passing)
-│   └── validate_skill.mjs                    # Frontmatter, links, anchors, icon, hygiene & eval schema validator
+│   ├── ui_vision_probe.py                    # OpenCV + NumPy screenshot chrome/border/content/salience decomposer
+│   ├── test_ui_vision_probe.py               # Deterministic unittest suite for OpenCV visual decomposition
+│   └── validate_skill.mjs                    # Frontmatter, links, anchors, icon, hygiene, eval & extension validator
 ├── .github/workflows/
 │   ├── validate.yml                          # CI matrix (Node 20 & 22) running probe tests & skill validator
 │   └── pages.yml                             # Deploys docs/index.html + scripts/dom_ux_probe.js to GitHub Pages
@@ -102,8 +112,19 @@ Invoke the skill explicitly with `/lawofux` or `$lawofux`, or ask a UI/UX evalua
 Example prompts:
 
 - `/lawofux Audit this checkout flow for task completion, error recovery, dark patterns, and accessibility.`
+- `/lawofux --extend shadcn Redesign this destructive billing modal and inline form errors using our shadcn/ui components.`
+- `/lawofux --extend bootstrap Audit this Bootstrap 5 signup form for floating-label truncation, contrast, and toast errors.`
 - `/lawofux Review this AI assistant workflow for overreliance, provenance, stop/undo controls, and checkpoint design.`
 - `/lawofux Bu kayıt formunu görev akışı, bilişsel yük ve erişilebilirlik açısından incele; öncelikli düzeltmeleri öner.`
+
+### OpenCV Screenshot Decomposer (`scripts/ui_vision_probe.py`)
+
+When auditing static screenshots or native desktop/mobile frames (where DOM probing is unavailable), run [`scripts/ui_vision_probe.py`](scripts/ui_vision_probe.py) (`opencv-python-headless` + `numpy`) to extract chrome bands, bordered container nesting, inner padding, content blocks, salience hotspots, an annotated overlay, and cropped regions:
+
+```bash
+python3 scripts/ui_vision_probe.py screenshot.png --dpr 2.0 --out-dir /tmp/ux-vision --crop
+python3 -m unittest discover -s scripts -p "test_*.py" -v
+```
 
 ### Live DOM UX Probe & Validation
 

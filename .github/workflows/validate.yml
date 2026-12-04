@@ -23,3 +23,15 @@ jobs:
         run: node --test scripts/dom_ux_probe.test.mjs
       - name: Validate skill integrity
         run: node scripts/validate_skill.mjs
+
+  validate-vision-probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install OpenCV headless and NumPy
+        run: python3 -m pip install --quiet opencv-python-headless numpy
+      - name: Run OpenCV UI vision probe tests
+        run: python3 -m unittest discover -s scripts -p "test_*.py" -v
