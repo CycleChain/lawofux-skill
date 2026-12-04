@@ -50,7 +50,8 @@
 │   └── components/                           # 28 standalone UI components (CSS/HTMX/Shadow DOM, React, Vue/Svelte/Solid/Angular, Mobile, Desktop/Game/TUI)
 ├── evals/
 │   ├── cases.json                            # Trigger, non-trigger, extension & epistemic red-line eval cases (18)
-│   └── run_evals.mjs                         # Zero-dependency contract (--mode contract) & live A/B (--mode live) eval runner
+│   ├── run_evals.mjs                         # Zero-dependency contract (--mode contract) & live A/B (--mode live) eval runner
+│   └── benchmark-agy.md                      # 18-case live Baseline vs. lawofux A/B benchmark (agy / gemini-4-hydrogen-low)
 ├── extensions/
 │   ├── README.md                             # /lawofux --extend <stack> contract, auto-detection & precedence rules
 │   ├── _template.md                          # Minimal 4-section adapter template for new UI frameworks
@@ -164,9 +165,12 @@ Run the zero-dependency unit tests, OpenCV probe tests, repository validator, an
 ```bash
 node --test scripts/dom_ux_probe.test.mjs && python3 -m unittest scripts/test_ui_vision_probe.py && node scripts/validate_skill.mjs && node evals/run_evals.mjs --mode contract
 
-# Optional real-LLM Baseline vs. lawofux A/B benchmark (OPENAI_API_KEY, ANTHROPIC_API_KEY, or GEMINI_API_KEY):
+# Optional real-LLM Baseline vs. lawofux A/B benchmark (local agy CLI without API key, or OPENAI/ANTHROPIC/GEMINI_API_KEY):
+node evals/run_evals.mjs --mode live --provider agy --model gemini-4-hydrogen-low --out evals/benchmark-agy.md
 OPENAI_API_KEY=... node evals/run_evals.mjs --mode live --provider openai
 ```
+
+Latest live A/B run ([`evals/benchmark-agy.md`](evals/benchmark-agy.md), `agy / gemini-4-hydrogen-low`, 2026-12-04): **Baseline `3/18` (17%) vs. `lawofux` `18/18` (100%)** — the primary gain comes from mandatory 4-tier epistemic evidence tagging across all 15 triggered cases (`15/15` vs. `0/15`) and Flutter native-platform boundary enforcement.
 
 ## Worked Audits & 28 Cross-Framework Components
 

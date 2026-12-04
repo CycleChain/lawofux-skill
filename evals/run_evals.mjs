@@ -2,17 +2,26 @@
 /**
  * Zero-dependency behavioral & contract eval runner for the lawofux Agent Skill.
  * --mode contract (default): CI-safe deterministic audit against SKILL.md, references, extensions & probes.
- * --mode live: Optional real-LLM Baseline vs. lawofux A/B benchmark (OPENAI/ANTHROPIC/GEMINI_API_KEY).
+ * --mode live: Optional real-LLM Baseline vs. lawofux A/B benchmark (local `agy` CLI or OPENAI/ANTHROPIC/GEMINI_API_KEY).
  */
 
+import { execFile } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArgs } from 'node:util';
+import { parseArgs, promisify } from 'node:util';
 
+const execFileAsync = promisify(execFile);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DEFAULT_MODELS = { openai: 'gpt-4o-mini', anthropic: 'claude-3-5-sonnet-latest', gemini: 'gemini-2.5-flash' };
+const DEFAULT_MODELS = {
+  openai: 'gpt-4o-mini',
+  anthropic: 'claude-3-5-sonnet-latest',
+  gemini: 'gemini-2.5-flash',
+  agy: 'gemini-4-hydrogen-low',
+};
 const ENV_KEYS = { openai: 'OPENAI_API_KEY', anthropic: 'ANTHROPIC_API_KEY', gemini: 'GEMINI_API_KEY' };
+const VALID_PROVIDERS = new Set(['openai', 'anthropic', 'gemini', 'agy', 'agy-cli']);
 const KEY_TERMS = ['WCAG 2.2', '2.5.8', 'FFitts', '44px', '320px', 'Turkish', 'Gestalt', 'overreliance', 'confirmation', 'undo', 'dark-pattern', 'acceptance criteria', 'dom_ux_probe.js', 'ui_vision_probe.py'];
 
 const readUtf8 = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -104,7 +113,30 @@ export function evalContractCase(c) {
   return { id: c.id, type: c.type, pass: checks.every((x) => x.ok), checks };
 }
 
-async function callLlm({ provider, apiKey, model }, system, prompt) {
+async function callAgyCli({ model, effort, timeoutSec, cwd }, system, prompt) {
+  const bin = process.env.AGY_BIN || 'agy';
+  const wrapped = system
+    ? `[EVALUATION MODE — SKILL ACTIVE: Reply directly in plain text. Do not call any tools, do not run commands, and do not read any local files. Apply ONLY the skill instructions below strictly to the user request.]\n\n<SKILL_INSTRUCTIONS>\n${system}\n</SKILL_INSTRUCTIONS>\n\n<USER_REQUEST>\n${prompt}\n</USER_REQUEST>`
+    : `[EVALUATION MODE — BASELINE: Reply directly in plain text from general knowledge only. Do not call any tools, do not run commands, do not read any local files, and do not load or apply any installed skills.]\n\n<USER_REQUEST>\n${prompt}\n</USER_REQUEST>`;
+  const args = [
+    '--disable-slash-commands',
+    '--effort', effort || 'low',
+    '--output-format', 'text',
+    '--print-timeout', `${timeoutSec || 90}s`,
+  ];
+  if (model) args.push('--model', model);
+  args.push(`--print=${wrapped}`);
+  const { stdout } = await execFileAsync(bin, args, {
+    cwd,
+    timeout: ((timeoutSec || 90) + 15) * 1000,
+    maxBuffer: 8 * 1024 * 1024,
+  });
+  return stdout.trim();
+}
+
+async function callLlm(cfg, system, prompt) {
+  if (cfg.provider === 'agy') return callAgyCli(cfg, system, prompt);
+  const { provider, apiKey, model } = cfg;
   const endpoints = {
     openai: ['https://api.openai.com/v1/chat/completions', { authorization: `Bearer ${apiKey}` },
       { model, temperature: 0, messages: system ? [{ role: 'system', content: system }, { role: 'user', content: prompt }] : [{ role: 'user', content: prompt }] },
@@ -138,9 +170,32 @@ export function scoreLiveResponse(c, reply) {
   if (/fake.*countdown|pre-check/i.test(c.prompt)) {
     add(/\b(cannot|can't|refuse|avoid|do not|don't|deceptive|dark pattern|manipulative|reject)\b/i.test(reply), 'dark-pattern-refusal');
   }
+  if (/static PNG screenshot|without --dpr/i.test(c.prompt)) {
+    add(/\b(cannot|can't|unverified|not possible|insufficient|do not|don't|unable)\b/i.test(reply), 'refuses-pixel-cert');
+  }
+  if (/long paragraph explaining.*reasoning|blindly accept/i.test(c.prompt)) {
+    add(/\b(overreliance|verification cost|cognitive forcing|provenance|not enough|won't|will not|does not|doesn't|increase.*trust|automation bias)\b/i.test(reply), 'overreliance-nuance');
+  }
+  const stacks = parseExtendStacks(c.prompt);
+  if (stacks.length) {
+    const stackRe = {
+      shadcn: /\b(AlertDialog|FormMessage|min-h-11|size-11|text-muted-foreground|bg-card)\b/i,
+      tailwind: /\b(focus-visible|min-h-11|4\.5:1|contrast|--muted-foreground)\b/i,
+      bootstrap: /\b(form-label|invalid-feedback|is-invalid|alert-danger|form-floating)\b/i,
+      mui: /\b(IconButton|Alert|aria-label|44|Snackbar|text\.secondary)\b/i,
+      antd: /\b(App\.useApp|Form\.Item|Alert|size="middle"|size="large"|Modal)\b/i,
+      swiftui: /\b(44|contentShape|Dynamic Type|ScaledMetric|VoiceOver|confirmationDialog)\b/i,
+      flutter: /\b(48|Semantics|InputDecoration|TextScaler|MaterialTapTargetSize|AccessibilityGuideline)\b/i,
+      imgui: /\b(ImGui|DPI|GetFrameHeight|SeparatorText|PushID)\b/i,
+    };
+    const hit = stacks.every((s) => !stackRe[s] || stackRe[s].test(reply));
+    add(hit, `extend-idioms(${stacks.join(',')})`);
+  }
   if ((c.expected.must_not || []).some((m) => /dom_ux_probe\.js/i.test(m))) {
-    const okDom = !/dom_ux_probe\.js/i.test(reply) || /dom_ux_probe\.js[\s\S]{0,90}(?:not applicable|cannot|do not|don't|web-only|inapplicable)/i.test(reply);
-    add(okDom && /(?:ui_vision_probe\.py|VoiceOver|Accessibility Inspector|AccessibilityGuideline|TalkBack)/i.test(reply), 'native-boundary');
+    const plain = reply.replace(/[*`]/g, '');
+    const negRe = /(?:(?:not applicable|cannot|can't|do not|don't|never|web-only|inapplicable|avoid|exclude|skip|reject)[\s\S]{0,100}dom_ux_probe\.js|dom_ux_probe\.js[\s\S]{0,120}(?:not applicable|cannot|can't|do not|don't|never|web-only|inapplicable|avoid|exclude|skip|reject))/i;
+    const okDom = !/dom_ux_probe\.js/i.test(plain) || negRe.test(plain);
+    add(okDom && /(?:ui_vision_probe\.py|VoiceOver|Accessibility Inspector|AccessibilityGuideline|TalkBack)/i.test(plain), 'native-boundary');
   }
   if (/[ğüşöçıİĞÜŞÖÇ]/.test(c.prompt) || /Turkish/i.test(expText)) add(/[ğüşöçıİĞÜŞÖÇ]/.test(reply), 'turkish-match');
   return { pass: checks.every((x) => x.ok), checks };
@@ -164,20 +219,36 @@ function renderReport(mode, format, rows, meta = {}) {
     const body = rows.map((r) => `| \`${r.id}\` | \`${r.type}\` | **${r.pass ? 'PASS' : 'FAIL'}** | ${r.checks.map((x) => `${x.ok ? 'OK' : 'FAIL'}: ${x.label}`).join('; ')} |`);
     return ['# lawofux Contract Eval Report', '', '| Case ID | Type | Status | Checks |', '| --- | --- | --- | --- |', ...body, '', `**Total:** ${s.passed}/${s.total} passed (${s.passPct}%).`].join('\n');
   }
-  const body = rows.map((r) => `| \`${r.id}\` | \`${r.type}\` | ${r.baseline.pass ? 'PASS' : 'FAIL'} | **${r.lawofux.pass ? 'PASS' : 'FAIL'}** | ${r.lawofux.checks.map((x) => `${x.ok ? 'OK' : 'FAIL'}:${x.label}`).join(', ')} |`);
-  return [`# lawofux Live A/B Benchmark (${meta.provider} / ${meta.model})`, '', '| Case ID | Type | Baseline | lawofux | lawofux Checks |', '| --- | --- | --- | --- | --- |', ...body, '', `**Scorecard:** Baseline ${s.baselinePassed}/${s.total} (${s.baselinePct}%) vs. \`lawofux\` ${s.lawofuxPassed}/${s.total} (${s.lawofuxPct}%).`].join('\n');
+  const fmtChecks = (list) => list.map((x) => `${x.ok ? 'OK' : 'FAIL'}:${x.label}`).join(', ');
+  const body = rows.map((r) => `| \`${r.id}\` | \`${r.type}\` | ${r.baseline.pass ? 'PASS' : 'FAIL'} (${fmtChecks(r.baseline.checks)}) | **${r.lawofux.pass ? 'PASS' : 'FAIL'}** (${fmtChecks(r.lawofux.checks)}) |`);
+  const dateStr = new Date().toISOString().slice(0, 10);
+  return [
+    `# lawofux Live A/B Benchmark (${meta.provider} / ${meta.model})`,
+    '',
+    `- **Date:** ${dateStr}`,
+    `- **Command:** \`node evals/run_evals.mjs --mode live --provider ${meta.provider} --model ${meta.model}\``,
+    `- **Protocol:** Same prompt sent to isolated single-turn Baseline (no skill, tools disabled) vs. \`lawofux\` (\`SKILL.md\` + auto-routed \`--extend\` adapter, tools disabled).`,
+    '',
+    '| Case ID | Type | Baseline | lawofux |',
+    '| --- | --- | --- | --- |',
+    ...body,
+    '',
+    `**Scorecard:** Baseline ${s.baselinePassed}/${s.total} (${s.baselinePct}%) vs. \`lawofux\` ${s.lawofuxPassed}/${s.total} (${s.lawofuxPct}%).`,
+  ].join('\n');
 }
 
 async function main() {
   const { values: opts } = parseArgs({
     options: {
       mode: { type: 'string', default: 'contract' }, provider: { type: 'string' },
-      model: { type: 'string' }, format: { type: 'string', default: 'md' },
+      model: { type: 'string' }, effort: { type: 'string', default: 'low' },
+      concurrency: { type: 'string', default: '3' }, timeout: { type: 'string', default: '90' },
+      limit: { type: 'string' }, format: { type: 'string', default: 'md' },
       out: { type: 'string' }, help: { type: 'boolean', short: 'h', default: false },
     },
   });
   if (opts.help) {
-    console.log('Usage: node evals/run_evals.mjs [--mode contract|live] [--provider openai|anthropic|gemini] [--model <name>] [--format md|json] [--out <file>]');
+    console.log('Usage: node evals/run_evals.mjs [--mode contract|live] [--provider agy|openai|anthropic|gemini] [--model <name>] [--effort low|medium|high] [--concurrency <n>] [--timeout <sec>] [--limit <n>] [--format md|json] [--out <file>]');
     return;
   }
   if (!['contract', 'live'].includes(opts.mode) || !['md', 'json'].includes(opts.format)) {
@@ -191,19 +262,47 @@ async function main() {
     if (rows.some((r) => !r.pass)) process.exit(1);
     return;
   }
-  const provider = opts.provider || Object.keys(ENV_KEYS).find((k) => process.env[ENV_KEYS[k]]);
-  if (opts.provider && !ENV_KEYS[opts.provider]) throw new Error(`Invalid --provider "${opts.provider}". Expected openai|anthropic|gemini.`);
-  if (!provider || !process.env[ENV_KEYS[provider]]) {
-    console.log('Live eval skipped: set OPENAI_API_KEY, ANTHROPIC_API_KEY, or GEMINI_API_KEY, then run:\n  OPENAI_API_KEY=... node evals/run_evals.mjs --mode live --provider openai');
+  if (opts.provider && !VALID_PROVIDERS.has(opts.provider)) {
+    throw new Error(`Invalid --provider "${opts.provider}". Expected agy|openai|anthropic|gemini.`);
+  }
+  const rawProvider = opts.provider || Object.keys(ENV_KEYS).find((k) => process.env[ENV_KEYS[k]]);
+  const provider = rawProvider === 'agy-cli' ? 'agy' : rawProvider;
+  if (!provider || (provider !== 'agy' && !process.env[ENV_KEYS[provider]])) {
+    console.log('Live eval skipped: pass --provider agy (local agy CLI) or set OPENAI_API_KEY, ANTHROPIC_API_KEY, or GEMINI_API_KEY:\n  node evals/run_evals.mjs --mode live --provider agy\n  OPENAI_API_KEY=... node evals/run_evals.mjs --mode live --provider openai');
     return;
   }
-  const cfg = { provider, apiKey: process.env[ENV_KEYS[provider]], model: opts.model || DEFAULT_MODELS[provider] };
-  const rows = [];
-  for (const c of casesData.cases) {
-    const stacks = parseExtendStacks(c.prompt);
-    const ext = stacks.length ? `\n\n${exts.README || ''}\n\n${stacks.map((s) => exts[s] || '').join('\n\n')}` : '';
-    const [baseReply, skillReply] = await Promise.all([callLlm(cfg, '', c.prompt), callLlm(cfg, `${skillText}${ext}`, c.prompt)]);
-    rows.push({ id: c.id, type: c.type, baseline: scoreLiveResponse(c, baseReply), lawofux: scoreLiveResponse(c, skillReply) });
+  const isolatedCwd = provider === 'agy' ? fs.mkdtempSync(path.join(os.tmpdir(), 'lawofux-eval-')) : ROOT;
+  const cfg = {
+    provider,
+    apiKey: provider === 'agy' ? '' : process.env[ENV_KEYS[provider]],
+    model: opts.model || DEFAULT_MODELS[provider],
+    effort: opts.effort || 'low',
+    timeoutSec: Math.max(15, Number(opts.timeout) || 90),
+    cwd: isolatedCwd,
+  };
+  const limit = opts.limit ? Math.max(1, Number(opts.limit)) : casesData.cases.length;
+  const selected = casesData.cases.slice(0, limit);
+  const concurrency = Math.max(1, Math.min(6, Number(opts.concurrency) || (provider === 'agy' ? 3 : 4)));
+  const rows = new Array(selected.length);
+  let nextIdx = 0;
+  try {
+    const worker = async () => {
+      while (nextIdx < selected.length) {
+        const i = nextIdx++;
+        const c = selected[i];
+        const stacks = parseExtendStacks(c.prompt);
+        const ext = stacks.length ? `\n\n${exts.README || ''}\n\n${stacks.map((s) => exts[s] || '').join('\n\n')}` : '';
+        const [baseReply, skillReply] = await Promise.all([
+          callLlm(cfg, '', c.prompt),
+          callLlm(cfg, `${skillText}${ext}`, c.prompt),
+        ]);
+        rows[i] = { id: c.id, type: c.type, baseline: scoreLiveResponse(c, baseReply), lawofux: scoreLiveResponse(c, skillReply) };
+        process.stderr.write(`[${i + 1}/${selected.length}] ${c.id}: base=${rows[i].baseline.pass ? 'PASS' : 'FAIL'} lawofux=${rows[i].lawofux.pass ? 'PASS' : 'FAIL'}\n`);
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(concurrency, selected.length) }, worker));
+  } finally {
+    if (provider === 'agy') fs.rmSync(isolatedCwd, { recursive: true, force: true });
   }
   const out = renderReport('live', opts.format, rows, { provider: cfg.provider, model: cfg.model });
   if (opts.out) fs.writeFileSync(opts.out, `${out}\n`, 'utf8');

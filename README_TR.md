@@ -164,9 +164,12 @@ Bağımlılıksız birim testlerini, OpenCV sonda testlerini, depo doğrulaması
 ```bash
 node --test scripts/dom_ux_probe.test.mjs && python3 -m unittest scripts/test_ui_vision_probe.py && node scripts/validate_skill.mjs && node evals/run_evals.mjs --mode contract
 
-# İsteğe bağlı gerçek LLM Taban vs. lawofux A/B kıyaslaması (OPENAI_API_KEY, ANTHROPIC_API_KEY veya GEMINI_API_KEY):
+# İsteğe bağlı gerçek LLM Taban vs. lawofux A/B kıyaslaması (yerel agy CLI ile API anahtarsız veya OPENAI/ANTHROPIC/GEMINI_API_KEY):
+node evals/run_evals.mjs --mode live --provider agy --model gemini-4-hydrogen-low --out evals/benchmark-agy.md
 OPENAI_API_KEY=... node evals/run_evals.mjs --mode live --provider openai
 ```
+
+Güncel canlı A/B sonucu ([`evals/benchmark-agy.md`](evals/benchmark-agy.md), `agy / gemini-4-hydrogen-low`, 2026-12-04): **Taban `3/18` (%17) vs. `lawofux` `18/18` (%100)** — temel fark 15/15 tetiklenen senaryoda zorunlu 4 katmanlı kanıt etiketlemesi ve Flutter yerel platform sınırı korumasından gelir.
 
 ## Uçtan Uca Örnekler ve 28 Çok-Çerçeveli Bileşen
 
