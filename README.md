@@ -42,7 +42,9 @@
 │   ├── icon.svg                              # Skill icon
 │   └── social-preview.png                    # 1280x640 social preview card
 ├── docs/
-│   └── index.html                            # Interactive GitHub Pages Before/After showcase & live DOM probe
+│   ├── index.html                            # Interactive GitHub Pages Before/After showcase & live DOM probe
+│   ├── before-after.html                     # Live interactive 18-case Before/After gallery (GitHub Pages)
+│   └── before-after-gallery.md               # 18-case Before/After visual screenshot gallery (assets/gallery/)
 ├── examples/
 │   ├── README.md                             # Index of worked audits & 28 cross-framework copy-paste components
 │   ├── checkout-audit.md                     # End-to-end synthetic checkout audit, patch & acceptance criteria
@@ -190,17 +192,16 @@ All runs execute isolated single-turn Baseline (no skill) vs. `lawofux` via loca
 
 Reproduce locally: `node evals/blind_benchmark.mjs --matrix --suite all --out evals/blind-benchmark-report.md` (add `--suite hard --runs 3` for variance).
 
-## Before / After UI Showcase (Live `runDomUxProbe()` Output)
+## Before / After Visual Gallery (18 Live-Probed UI Cases)
 
-Real screenshots captured directly from the live interactive sandbox at https://cyclechain.github.io/lawofux-skill/ running zero-dependency `scripts/dom_ux_probe.js` (no mocked metrics):
+See what `lawofux` catches and fixes across **18 real Before / After UI cases** spanning Dark Patterns, Forms & Recovery, AI & Agentic UI, Dashboards & Fitts, and Accessibility & Mobile (**`135` live `runDomUxProbe()` findings → `0`** across 11 WCAG 2.2 / W3C APG rules):
 
-### 1. Checkout & Dark Patterns (`7 measured failures → 0`)
+- **Browse all 18 visual screenshots in GitHub Markdown:** [`docs/before-after-gallery.md`](docs/before-after-gallery.md)
+- **Interact live & re-run `dom_ux_probe.js` on GitHub Pages:** https://cyclechain.github.io/lawofux-skill/before-after.html
 
-![Checkout and Dark Patterns Before vs After UI with live runDomUxProbe output showing 7 measured failures reduced to 0](assets/before-after-checkout.png)
+[![Checkout Drip Pricing & Fake Countdown Before vs After UI showing 7 measured DOM findings reduced to 0](assets/gallery/checkout-drip-pricing.png)](docs/before-after-gallery.md)
 
-### 2. AI Agent Billing Checkpoint (`5 measured failures → 0`)
-
-![AI Agent Billing Checkpoint Before vs After UI with live runDomUxProbe output showing 5 measured failures reduced to 0](assets/before-after-agent.png)
+*Preview (`01 / 18`) — click the image for all [18 Before / After visual cases](docs/before-after-gallery.md) or try them live on [GitHub Pages](https://cyclechain.github.io/lawofux-skill/before-after.html).*
 
 ## Worked Audits & 28 Cross-Framework Components
 

@@ -42,7 +42,9 @@
 │   ├── icon.svg                              # Skill ikonu
 │   └── social-preview.png                    # 1280x640 sosyal önizleme kapağı
 ├── docs/
-│   └── index.html                            # GitHub Pages etkileşimli Önce/Sonra vitrini ve canlı DOM sondası
+│   ├── index.html                            # GitHub Pages etkileşimli Önce/Sonra vitrini ve canlı DOM sondası
+│   ├── before-after.html                     # Canlı etkileşimli 18 senaryolu Önce/Sonra galerisi (GitHub Pages)
+│   └── before-after-gallery.md               # 18 senaryolu Önce/Sonra ekran görüntüsü galerisi (assets/gallery/)
 ├── examples/
 │   ├── README.md                             # Örnek denetim ve 28 çok-çerçeveli kopyala-yapıştır bileşen dizini
 │   ├── checkout-audit.md                     # Uçtan uca sentetik ödeme akışı denetimi, kod yaması ve kabul ölçütleri
@@ -189,17 +191,16 @@ Tüm koşular izole tek-tur Taban (skillsiz) ile `lawofux` çıktılarını yere
 
 Yerelde tekrar koşu: `node evals/blind_benchmark.mjs --matrix --suite all --out evals/blind-benchmark-report.md` (varyans için `--suite hard --runs 3` ekleyin).
 
-## Önce / Sonra UI Görselleri (Canlı `runDomUxProbe()` Çıktısı)
+## Önce / Sonra Görsel Galerisi (18 Canlı Sonda Doğrulamalı UI Senaryosu)
 
-https://cyclechain.github.io/lawofux-skill/ adresindeki etkileşimli kum havuzundan bağımlılıksız `scripts/dom_ux_probe.js` çalıştırılarak alınan gerçek ekran görüntüleri (sahte metrik içermez):
+`lawofux`'un Karanlık Örüntüler, Form Kurtarma, AI ve Ajan UI, Gösterge Panelleri/Fitts ve Erişilebilirlik/Mobil kategorilerindeki **18 gerçek Önce / Sonra arayüz vakasında** neyi yakalayıp nasıl düzelttiğini görün (11 WCAG 2.2 / W3C APG kuralında **`135` canlı `runDomUxProbe()` bulgusu → `0`**):
 
-### 1. Ödeme Akışı ve Karanlık Örüntüler (`7 ölçülen hata → 0`)
+- **GitHub Markdown üzerinden 18 görselin tamamını inceleyin:** [`docs/before-after-gallery.md`](docs/before-after-gallery.md)
+- **GitHub Pages üzerinde canlı etkileşimle deneyin:** https://cyclechain.github.io/lawofux-skill/before-after.html
 
-![Ödeme Akışı Önce ve Sonra UI görseli ile canlı runDomUxProbe çıktısı: 7 ölçülen hatadan 0 hataya](assets/before-after-checkout.png)
+[![Ödeme Gizli Ücret ve Sahte Geri Sayım Önce ve Sonra UI görseli: 7 ölçülen DOM bulgusundan 0 bulguya](assets/gallery/checkout-drip-pricing.png)](docs/before-after-gallery.md)
 
-### 2. AI Fatura Ajanı Onay Kapısı (`5 ölçülen hata → 0`)
-
-![AI Fatura Ajanı Önce ve Sonra UI görseli ile canlı runDomUxProbe çıktısı: 5 ölçülen hatadan 0 hataya](assets/before-after-agent.png)
+*Ön izleme (`01 / 18`) — [18 Önce / Sonra görselinin tamamı](docs/before-after-gallery.md) için görsele tıklayın veya [GitHub Pages](https://cyclechain.github.io/lawofux-skill/before-after.html) üzerinde canlı deneyin.*
 
 ## Uçtan Uca Örnekler ve 28 Çok-Çerçeveli Bileşen
 

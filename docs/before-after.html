@@ -1,0 +1,1570 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>18 Before vs. After UI Showcase — lawofux | CycleChain</title>
+  <meta name="description" content="18 live side-by-side Before vs. After UI examples audited in real time by scripts/dom_ux_probe.js across Dark Patterns, Forms, AI &amp; Agentic UI, Dashboards, and Mobile Accessibility.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 13.5C3 12.1193 4.11929 11 5.5 11H9V21H5.5C4.11929 21 3 19.8807 3 18.5V13.5Z' fill='%23FFD400'/%3E%3Cpath d='M15 7H18.5C19.8807 7 21 8.11929 21 9.5V18.5C21 19.8807 19.8807 21 18.5 21H15V7Z' fill='%23F75858'/%3E%3Cpath d='M9 5.5C9 4.11929 10.1193 3 11.5 3H12.5C13.8807 3 15 4.11929 15 5.5V21H9V5.5Z' fill='%23FFA43D'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --surface-alt: #f5f5f4;
+      --ink: #111827;
+      --muted: #4b5563;
+      --border: #d6d3d1;
+      --accent: #b91c1c;
+      --accent-soft: #fef2f2;
+      --ok: #166534;
+      --ok-bg: #f0fdf4;
+      --warn: #92400e;
+      --warn-bg: #fffbeb;
+      --focus: #1d4ed8;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    a { color: #1d4ed8; text-underline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px;
+      background: var(--ink); color: #fff; padding: 12px 16px; z-index: 100;
+    }
+    .skip-link:focus { left: 12px; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 0;
+    }
+    .nav-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 1.05rem; color: var(--ink); text-decoration: none;
+      min-height: 44px; padding: 4px 0;
+    }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav-links a {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px;
+      text-decoration: none; color: var(--ink); font-weight: 500; border-radius: 8px;
+    }
+    .nav-links a:hover { background: var(--surface-alt); }
+    .nav-links a[aria-current="page"] { background: var(--surface-alt); font-weight: 700; }
+
+    .hero { padding: 32px 0 20px; }
+    .eyebrow {
+      display: inline-block; font-size: 0.85rem; font-weight: 600;
+      background: #fef3c7; color: #78350f; padding: 4px 10px; border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: clamp(1.7rem, 3.6vw, 2.4rem); line-height: 1.15; margin: 0 0 10px; }
+    .lead { font-size: 1rem; color: var(--muted); max-width: 74ch; margin: 0 0 18px; }
+
+    button, .btn {
+      font: inherit; cursor: pointer; border-radius: 8px; min-height: 44px; min-width: 44px;
+      max-width: 100%; padding: 8px 14px; font-weight: 600; border: 1px solid transparent;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none; line-height: 1.25;
+    }
+    .btn-primary { background: var(--ink); color: #fff; }
+    .btn-primary:hover { background: #1f2937; }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border); }
+    .btn-secondary:hover { background: var(--surface-alt); }
+    .btn-danger { background: var(--accent); color: #fff; }
+    .btn-danger:hover { background: #991b1b; }
+    .btn-danger-outline { background: var(--accent-soft); color: #991b1b; border-color: #fca5a5; }
+    .btn-danger-outline:hover { background: #fee2e2; }
+    .btn-sm { font-size: 0.86rem; padding: 8px 12px; }
+
+    /* Summary banner */
+    .summary-banner {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px; margin: 0 0 20px;
+    }
+    @media (max-width: 720px) { .summary-banner { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .sum-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    }
+    .sum-card.sum-fail { background: var(--accent-soft); border-color: #fca5a5; color: var(--accent); }
+    .sum-card.sum-pass { background: var(--ok-bg); border-color: #86efac; color: var(--ok); }
+    .sum-card strong { display: block; font-size: 1.35rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .sum-card span { font-size: 0.82rem; color: var(--muted); }
+    .sum-card.sum-fail span { color: #991b1b; }
+    .sum-card.sum-pass span { color: var(--ok); }
+
+    /* Controls */
+    .controls-bar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; margin-bottom: 20px;
+    }
+    .cat-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .cat-btn {
+      background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border);
+      border-radius: 999px; font-size: 0.86rem; padding: 8px 13px;
+    }
+    .cat-btn:hover { background: #e7e5e4; }
+    .cat-btn[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .search-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    }
+    .search-row label { font-size: 0.88rem; font-weight: 600; }
+    .search-input {
+      flex: 1 1 240px; min-width: 0; min-height: 44px; padding: 8px 12px;
+      border: 1px solid #6b7280; border-radius: 8px; font: inherit; background: #fff; color: var(--ink);
+    }
+    .filter-status { font-size: 0.86rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    /* Gallery cards */
+    .gallery-list { display: flex; flex-direction: column; gap: 20px; padding-bottom: 40px; }
+    .case-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 18px; min-width: 0; max-width: 100%;
+    }
+    .case-card[hidden] { display: none; }
+    .case-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 6px;
+    }
+    .case-title-group {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0;
+    }
+    .case-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 0.78rem; font-weight: 700;
+      background: var(--ink); color: #fff; border-radius: 6px; padding: 2px 7px;
+    }
+    .case-title {
+      margin: 0; font-size: 1.08rem; line-height: 1.25;
+    }
+    .case-title a {
+      color: var(--ink); text-decoration: none;
+      display: inline-flex; align-items: center; min-height: 28px;
+    }
+    .case-title a:hover { text-decoration: underline; }
+    .case-cat-pill {
+      font-size: 0.76rem; font-weight: 600; background: var(--surface-alt);
+      color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px;
+    }
+    .delta-badge {
+      font-family: var(--mono); font-size: 0.78rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 999px;
+      background: var(--ok-bg); color: var(--ok); border: 1px solid #86efac;
+      white-space: nowrap;
+    }
+    .case-laws { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .law-chip {
+      font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 6px;
+      background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;
+    }
+    .case-summary { margin: 0 0 12px; font-size: 0.88rem; color: var(--muted); }
+
+    /* Side-by-side compare grid */
+    .compare-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+    }
+    @media (max-width: 820px) { .compare-grid { grid-template-columns: 1fr; } }
+    .pane {
+      display: flex; flex-direction: column; min-width: 0; max-width: 100%;
+      border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--bg);
+    }
+    .pane-before { border-color: #fca5a5; }
+    .pane-after { border-color: #86efac; }
+    .pane-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 6px; padding: 7px 12px; font-size: 0.82rem; font-weight: 700;
+    }
+    .pane-before .pane-bar { background: var(--accent-soft); color: var(--accent); border-bottom: 1px solid #fecaca; }
+    .pane-after .pane-bar { background: var(--ok-bg); color: var(--ok); border-bottom: 1px solid #bbf7d0; }
+    .pane-count { font-family: var(--mono); font-size: 0.76rem; }
+
+    .before-root, .after-root {
+      padding: 10px; flex: 1 1 auto; min-width: 0; max-width: 100%;
+    }
+    .before-root { overflow-x: auto; }
+
+    .probe-footer {
+      padding: 8px 12px; font-size: 0.78rem; border-top: 1px solid var(--border);
+    }
+    .probe-fail { background: #fff5f5; color: #991b1b; border-top-color: #fecaca; }
+    .probe-pass { background: #f4fdf7; color: var(--ok); border-top-color: #bbf7d0; }
+    .rule-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
+    .rule-chip {
+      font-family: var(--mono); font-size: 0.71rem; font-weight: 600;
+      background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;
+      border-radius: 4px; padding: 1px 6px;
+    }
+    .probe-bullets { margin: 0; padding-left: 16px; color: #7f1d1d; }
+    .probe-bullets li { margin-bottom: 2px; overflow-wrap: anywhere; }
+    .unverified-note { color: var(--muted); margin: 3px 0 0; font-size: 0.75rem; }
+
+    /* Isolated flawed sandbox styles strictly inside .flawed-box */
+    .flawed-box {
+      border: 1px dashed #dc2626; padding: 11px 12px; border-radius: 8px;
+      background: #ffffff; color: #111827; font-size: 0.88rem;
+    }
+    .flawed-box .tiny-btn {
+      min-height: 0; min-width: 0; width: 18px; height: 18px; padding: 0;
+      font-size: 11px; line-height: 18px; border: 1px solid #d1d5db; border-radius: 4px;
+      background: #ffffff; color: #374151;
+    }
+    .flawed-box .tiny-pill-btn {
+      min-height: 0; min-width: 0; height: 18px; padding: 0 6px;
+      font-size: 11px; line-height: 16px; border: 1px solid #e5e7eb; border-radius: 4px;
+      background: #ffffff; color: #9ca3af;
+    }
+    .flawed-box .low-contrast { color: #9ca3af; font-size: 12.5px; margin: 5px 0; }
+    .flawed-box .raw-input, .flawed-box .raw-select {
+      display: block; width: 100%; padding: 6px 8px; margin: 6px 0;
+      border: 1px solid #d1d5db; border-radius: 4px; font: inherit; background: #fff; color: #111827;
+    }
+    .flawed-box .countdown {
+      background: #fee2e2; color: #991b1b; padding: 5px 9px; border-radius: 6px;
+      font-size: 0.8rem; font-weight: 600; margin: 6px 0;
+    }
+    .flawed-box .flawed-bar-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px;
+    }
+    .flawed-box .cramped-row { display: flex; align-items: center; gap: 2px; }
+    .flawed-box .grad-banner {
+      background-image: linear-gradient(90deg, #f59e0b, #ec4899); color: #ffffff;
+      padding: 5px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; margin-bottom: 6px;
+    }
+    .flawed-box .wide-pricing {
+      display: grid; grid-template-columns: repeat(7, 78px); gap: 4px; width: 570px; margin: 6px 0;
+    }
+    .flawed-box .wide-tier {
+      border: 1px solid #d1d5db; border-radius: 5px; padding: 5px; text-align: center; font-size: 11px; background: #fff;
+    }
+    .flawed-box .rainbow-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 6px 0;
+    }
+    .flawed-box .rainbow-tile {
+      border-radius: 5px; padding: 5px 6px; font-size: 11px; border: 1px solid #e5e7eb; background: #fff;
+    }
+    .flawed-box .rainbow-grad {
+      background-image: linear-gradient(135deg, #38bdf8, #818cf8); color: #ffffff; border: none;
+    }
+    .flawed-box .dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px;
+    }
+    .flawed-box .mock-modal {
+      border: 2px solid #9ca3af; border-radius: 8px; padding: 10px; background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    .flawed-box .cramped-nav {
+      display: flex; justify-content: center; gap: 2px; padding: 6px;
+      background: #f3f4f6; border-radius: 6px; margin-top: 6px;
+    }
+
+    /* Clean fixed sandbox styles strictly inside .fixed-box */
+    .fixed-box {
+      border: 1px solid #86efac; padding: 11px 12px; border-radius: 8px;
+      background: #ffffff; color: var(--ink); font-size: 0.88rem;
+    }
+    .fixed-box label {
+      display: block; font-weight: 600; margin-bottom: 3px; font-size: 0.84rem; color: var(--ink);
+    }
+    .fixed-box .field-input, .fixed-box .field-select {
+      display: block; width: 100%; min-height: 44px; padding: 8px 10px;
+      border: 1px solid #6b7280; border-radius: 8px; font: inherit; background: #fff; color: var(--ink);
+    }
+    .fixed-box .check-label {
+      display: flex; align-items: center; gap: 8px; min-height: 44px;
+      font-weight: 500; margin: 4px 0; cursor: pointer;
+    }
+    .fixed-box .check-label input[type="checkbox"] { width: 20px; height: 20px; flex: 0 0 auto; }
+    .fixed-box .hint { font-size: 0.8rem; color: var(--muted); margin: 4px 0 8px; }
+    .fixed-box .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+    .fixed-box .head-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 6px;
+    }
+    .fixed-box .alert-err {
+      background: var(--accent-soft); color: #991b1b; border: 1px solid #fca5a5;
+      padding: 7px 10px; border-radius: 8px; font-size: 0.82rem; margin: 6px 0;
+    }
+    .fixed-box .alert-ok {
+      background: var(--ok-bg); color: var(--ok); border: 1px solid #86efac;
+      padding: 7px 10px; border-radius: 8px; font-size: 0.82rem; margin: 6px 0;
+    }
+    .fixed-box .alert-info {
+      background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;
+      padding: 7px 10px; border-radius: 8px; font-size: 0.82rem; margin: 6px 0;
+    }
+    .fixed-box .provenance {
+      display: inline-block; font-family: var(--mono); font-size: 0.74rem; font-weight: 700;
+      background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;
+      padding: 1px 6px; border-radius: 5px;
+    }
+    .fixed-box .tier-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; margin: 8px 0;
+    }
+    .fixed-box .tier-card {
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px; background: #fff;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-width: 0;
+    }
+    .fixed-box .tier-card.tier-featured { border: 2px solid #1e40af; background: #f8fafc; }
+    .fixed-box .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; margin: 8px 0;
+    }
+    .fixed-box .kpi-card {
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px; background: var(--surface-alt); min-width: 0;
+    }
+    .fixed-box .kpi-card.kpi-alert { background: var(--accent-soft); border-color: #dc2626; border-width: 2px; }
+    .fixed-box .status-pill {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+    }
+    .fixed-box .pill-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #86efac; }
+    .fixed-box .pill-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .fixed-box .pill-muted { background: #e7e5e4; color: #1f2937; }
+    .fixed-box .diff-box {
+      font-family: var(--mono); font-size: 0.78rem; border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden; margin: 6px 0;
+    }
+    .fixed-box .diff-del { background: #fef2f2; color: #991b1b; padding: 4px 8px; }
+    .fixed-box .diff-add { background: #f0fdf4; color: #166534; padding: 4px 8px; }
+    .fixed-box .danger-zone {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .fixed-box .mock-modal-ok {
+      border: 2px solid var(--ink); border-radius: 8px; padding: 10px; background: #fff;
+    }
+    .fixed-box .mobile-nav-ok {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px;
+    }
+    .fixed-box .mobile-tab {
+      min-height: 48px; min-width: 0; padding: 6px 4px; font-size: 0.76rem;
+      flex-direction: column; gap: 2px; border: 1px solid var(--border);
+      background: var(--surface-alt); color: var(--ink);
+    }
+    .fixed-box .mobile-tab[aria-current="page"] {
+      background: var(--ink); color: #fff; border-color: var(--ink);
+    }
+    .fixed-box .prog-track {
+      height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 6px 0;
+    }
+    .fixed-box .prog-fill { height: 100%; background: #1d4ed8; }
+    .fixed-box .phase-list { margin: 6px 0; padding-left: 18px; font-size: 0.82rem; }
+    .fixed-box .phase-list li { margin-bottom: 3px; }
+    .fixed-box .media-preview-ok {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+    .empty-state {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 24px; text-align: center; color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 24px 0 36px;
+      color: var(--muted); font-size: 0.9rem;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+  <script>
+    (function () {
+      var inDocs = /\/docs\//.test(location.pathname);
+      var primary = inDocs ? '../scripts/dom_ux_probe.js' : 'dom_ux_probe.js';
+      var fallback = inDocs ? 'dom_ux_probe.js' : '../scripts/dom_ux_probe.js';
+      function loadProbe(src, next) {
+        var s = document.createElement('script');
+        s.src = src;
+        s.onload = function () {
+          if (typeof runDomUxProbe === 'function' && typeof runAllBeforeAfterProbes === 'function') {
+            runAllBeforeAfterProbes();
+          }
+        };
+        if (next) s.onerror = function () { loadProbe(next, null); };
+        document.head.appendChild(s);
+      }
+      loadProbe(primary, fallback);
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header>
+    <div class="wrap nav-bar">
+      <a class="brand" href="index.html">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 13.5C3 12.1193 4.11929 11 5.5 11H9V21H5.5C4.11929 21 3 19.8807 3 18.5V13.5Z" fill="#FFD400"/>
+          <path d="M15 7H18.5C19.8807 7 21 8.11929 21 9.5V18.5C21 19.8807 19.8807 21 18.5 21H15V7Z" fill="#F75858"/>
+          <path d="M9 5.5C9 4.11929 10.1193 3 11.5 3H12.5C13.8807 3 15 4.11929 15 5.5V21H9V5.5Z" fill="#FFA43D"/>
+        </svg>
+        <span>CycleChain / lawofux-skill</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="#gallery" aria-current="page">18 Cases</a>
+        <a href="https://github.com/CycleChain/lawofux-skill">GitHub</a>
+        <a href="https://github.com/CycleChain/lawofux-skill/blob/main/docs/before-after-gallery.md">Markdown Gallery</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="wrap">
+    <div class="hero">
+      <span class="eyebrow">Live DOM UX Probe Showcase · 18 Scenarios · Zero Dependencies</span>
+      <h1>18 Before vs. After UI Audits Powered Live by <code>dom_ux_probe.js</code></h1>
+      <p class="lead">
+        Every side-by-side pair below is measured directly in your browser on load by
+        <code>scripts/dom_ux_probe.js</code>. Compare real DOM violations against
+        <code>lawofux</code>-patched interfaces scoring <strong>0 measured findings</strong>.
+      </p>
+
+      <div class="summary-banner" id="probe-summary-banner" aria-label="Live aggregate probe results" aria-live="polite">
+        <div class="sum-card"><strong id="sum-cases">18</strong><span>Live Audited Cases</span></div>
+        <div class="sum-card sum-fail"><strong id="sum-before">—</strong><span>Total Before Findings</span></div>
+        <div class="sum-card sum-pass"><strong id="sum-after">—</strong><span>Total After Findings</span></div>
+        <div class="sum-card"><strong id="sum-rules">—</strong><span>Distinct WCAG / APG Rules Hit</span></div>
+      </div>
+
+      <div class="controls-bar" role="region" aria-label="Filter showcase cases">
+        <div class="cat-bar" role="group" aria-label="Category filter">
+          <button type="button" class="cat-btn" aria-pressed="true" data-filter="all">All (18)</button>
+          <button type="button" class="cat-btn" aria-pressed="false" data-filter="dark-patterns">Dark Patterns &amp; Commerce (4)</button>
+          <button type="button" class="cat-btn" aria-pressed="false" data-filter="forms">Forms &amp; Recovery (4)</button>
+          <button type="button" class="cat-btn" aria-pressed="false" data-filter="ai-agents">AI &amp; Agentic UI (4)</button>
+          <button type="button" class="cat-btn" aria-pressed="false" data-filter="dashboards">Dashboards &amp; Fitts (3)</button>
+          <button type="button" class="cat-btn" aria-pressed="false" data-filter="a11y-mobile">Accessibility &amp; Mobile (3)</button>
+        </div>
+        <div class="search-row">
+          <label for="case-search">Search cases or laws</label>
+          <input id="case-search" class="search-input" type="search" placeholder="Filter by title, law, rule, or ID (e.g. Fitts, paste, AI, dialog)...">
+          <span id="filter-status" class="filter-status" aria-live="polite">Showing 18 of 18 cases</span>
+          <button type="button" class="btn-secondary btn-sm" id="clear-filters" hidden>Reset filters</button>
+        </div>
+      </div>
+    </div>
+
+    <section id="gallery" aria-label="18 Before vs After UI cases">
+      <div class="gallery-list" id="gallery-list"></div>
+      <div class="empty-state" id="empty-state" hidden>
+        <p style="margin:0 0 10px;font-weight:600;color:var(--ink);">No cases match your current filter.</p>
+        <button type="button" class="btn-primary" id="empty-reset">Show all 18 cases</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      Built by <a href="https://cyclechain.io">CycleChain</a> · MIT License · Powered live by
+      <code>scripts/dom_ux_probe.js</code> · Return to <a href="index.html">lawofux Home</a>.
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const SVG_ICON_DATA = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Crect x='2' y='2' width='10' height='10' rx='2' fill='%236b7280'/%3E%3C/svg%3E";
+      const SVG_CHART_DATA = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Crect width='48' height='24' rx='4' fill='%23f3f4f6'/%3E%3Cpolyline points='4,18 16,12 28,15 44,5' fill='none' stroke='%23dc2626' stroke-width='2'/%3E%3C/svg%3E";
+      const SVG_VIDEO_POSTER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='56' viewBox='0 0 360 56'%3E%3Crect width='360' height='56' rx='6' fill='%23111827'/%3E%3Cpolygon points='20,18 20,38 36,28' fill='%23f87171'/%3E%3Ctext x='48' y='25' fill='%23f9fafb' font-family='sans-serif' font-size='11' font-weight='700'%3EAUTOPLAY PROMO · AUDIO UNMUTED%3C/text%3E%3Ctext x='48' y='41' fill='%23d1d5db' font-family='monospace' font-size='10'%3E00:08 / 00:45 · No pause or mute controls%3C/text%3E%3C/svg%3E";
+
+      const ICON_SVG = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 2L10 10M10 2L2 10" stroke="currentColor" stroke-width="1.6"/></svg>';
+      const GEAR_SVG = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="3.5" stroke="currentColor" stroke-width="1.5"/></svg>';
+      const TRASH_SVG = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 3H10M4 3V10H8V3" stroke="currentColor" stroke-width="1.4"/></svg>';
+
+      const CASES = [
+        /* ==================== CATEGORY 1: DARK PATTERNS & COMMERCE (4) ==================== */
+        {
+          id: 'checkout-drip-pricing',
+          num: '01',
+          category: 'dark-patterns',
+          categoryLabel: 'Dark Patterns & Commerce',
+          title: 'Checkout Drip Pricing & Fake Countdown',
+          laws: ["Parkinson's Law", "Fitts's Law", 'Peak-End Rule', 'Mathur Sneaking/Urgency'],
+          summary: 'Hidden $19/mo add-on, fake 01:59 urgency timer, and 18px buttons → upfront itemized total, unchecked opt-in, and 44px neutral actions.',
+          beforeHtml: `
+            <div class="flawed-box">
+              <div class="flawed-bar-head">
+                <strong>Express Checkout</strong>
+                <div class="cramped-row">
+                  <button type="button" class="tiny-btn" tabindex="2">?</button>
+                  <button type="button" class="tiny-btn" tabindex="3">x</button>
+                </div>
+              </div>
+              <p class="countdown">Offer expires in 01:59 — 3 seats left!</p>
+              <input class="raw-input" type="email" placeholder="Work email">
+              <p class="low-contrast">Auto-enrolled Care+ ($19/mo) billed after 7d trial unless cancelled.</p>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px;">
+                <button type="button" class="btn-primary btn-sm">Pay $49</button>
+                <a href="#checkout-drip-pricing" style="color:#9ca3af;font-size:12px;">No thanks, I prefer risking my order</a>
+              </div>
+            </div>`,
+          afterHtml: `
+            <div class="fixed-box">
+              <div class="head-row">
+                <strong>Order Summary</strong>
+                <button type="button" class="btn-secondary btn-sm" aria-label="Close checkout">Close</button>
+              </div>
+              <p style="margin:0 0 6px;">Total due today: <strong id="c01-a-total">$49.00</strong> (one-time, taxes included).</p>
+              <label for="c01-a-email">Receipt email</label>
+              <input id="c01-a-email" class="field-input" type="email" autocomplete="email" value="alex@northwind.io">
+              <label class="check-label">
+                <input id="c01-a-care" type="checkbox">
+                <span>Add optional Care+ protection (+$19/mo, cancel anytime)</span>
+              </label>
+              <div class="row-actions">
+                <button type="button" class="btn-primary btn-sm" id="c01-a-pay">Complete order ($49.00)</button>
+                <button type="button" class="btn-secondary btn-sm">Cancel</button>
+              </div>
+            </div>`,
+        },
+        {
+          id: 'saas-cancel-obstruction',
+          num: '02',
+          category: 'dark-patterns',
+          categoryLabel: 'Dark Patterns & Commerce',
+          title: 'B2B SaaS Cancellation Obstruction & Trick Checkbox',
+          laws: ["Jakob's Law", 'Cognitive Load', 'Mathur Obstruction/Misdirection'],
+          summary: 'Phone-only retention gate, double-negative trick checkbox, and nameless 18px icons → self-serve 1-click cancel with pause alternative.',
+          beforeHtml: `
+            <div class="flawed-box">
+              <div class="flawed-bar-head">
+                <strong>Pro Plan · $99/mo</strong>
+                <div class="cramped-row">
+                  <button type="button" class="tiny-btn">${GEAR_SVG}</button>
+                  <button type="button" class="tiny-btn">${ICON_SVG}</button>
+                </div>
+              </div>
+              <button type="button" class="btn-primary btn-sm" style="width:100%;margin-bottom:6px;">Keep Pro &amp; Claim 10% Loyalty Credit</button>
+              <div style="display:flex;align-items:flex-start;gap:6px;margin:6px 0;">
+                <input type="checkbox" checked style="margin-top:2px;">
+                <span class="low-contrast" style="margin:0;">Uncheck if you do not want to remain opted into auto-renewal.</span>
+              </div>
+              <p class="low-contrast">To cancel, call +1-800-555-0199 (Mon–Fri, 9–11am EST).</p>
+            </div>`,
+          afterHtml: `
+            <div class="fixed-box">
+              <div class="head-row">
+                <strong>Pro Plan · $99/mo</strong>
+                <span class="status-pill pill-muted">Renews May 1</span>
+              </div>
+              <p class="hint" style="margin-top:0;">Cancel online anytime. Access stays active through April 30.</p>
+              <label for="c02-a-reason">Reason for leaving (optional)</label>
+              <select id="c02-a-reason" class="field-select">
+                <option value="">Select an option</option>
+                <option value="budget">Budget change</option>
+                <option value="paused">Project paused</option>
+              </select>
+              <div id="c02-a-msg" class="alert-ok" hidden></div>
+              <div class="row-actions">
+                <button type="button" class="btn-danger-outline btn-sm" id="c02-a-cancel">Cancel subscription</button>
+                <button type="button" class="btn-secondary btn-sm" id="c02-a-pause">Pause 1 month</button>
+              </div>
+            </div>`,
+        },
+        {
+          id: 'pricing-choice-overload',
+          num: '03',
+          category: 'dark-patterns',
+          categoryLabel: 'Dark Patterns & Commerce',
+          title: '7-Tier Cluttered Pricing Wall',
+          laws: ["Hick's Law", 'Choice Overload', 'Chunking', 'Von Restorff Effect'],
+          summary: '7 identical overflowing tiers, unverified gradient text, and 18px CTAs → 3 chunked responsive plans with one distinct recommendation.',
+          beforeHtml: `
+            <div class="flawed-box">
+              <div class="grad-banner">FLASH SALE · 7 FLEXIBLE TIERS AVAILABLE</div>
+              <div class="wide-pricing">
+                <div class="wide-tier"><strong>Nano</strong><div>$5</div><div class="cramped-row" style="justify-content:center;margin-top:4px;"><button type="button" class="tiny-btn">Go</button><button type="button" class="tiny-btn">?</button></div></div>
+                <div class="wide-tier"><strong>Micro</strong><div>$9</div><div class="cramped-row" style="justify-content:center;margin-top:4px;"><button type="button" class="tiny-btn">Go</button><button type="button" class="tiny-btn">?</button></div></div>
+                <div class="wide-tier"><strong>Lite</strong><div>$15</div></div>
+                <div class="wide-tier"><strong>Plus</strong><div>$24</div></div>
+                <div class="wide-tier"><strong>Pro</strong><div>$39</div></div>
+                <div class="wide-tier"><strong>Max</strong><div>$69</div></div>
+                <div class="wide-tier"><strong>Ultra</strong><div>$129</div></div>
+              </div>
+              <p class="low-contrast">All plans exclude 22% platform surcharge billed annually.</p>
+            </div>`,
+          afterHtml: `
+            <div class="fixed-box">
+              <strong>Choose a Plan (All fees included)</strong>
+              <div class="tier-grid">
+                <div class="tier-card">
+                  <div><strong>Starter</strong><div style="font-size:1rem;font-weight:700;">$19/mo</div><div class="hint" style="margin:2px 0;">Up to 3 seats</div></div>
+                  <button type="button" class="btn-secondary btn-sm">Choose Starter</button>
+                </div>
+                <div class="tier-card tier-featured">
+                  <div><span class="provenance">Recommended</span><strong style="display:block;margin-top:3px;">Team</strong><div style="font-size:1rem;font-weight:700;">$49/mo</div></div>
+                  <button type="button" class="btn-primary btn-sm">Choose Team</button>
+                </div>
+                <div class="tier-card">
+                  <div><strong>Enterprise</strong><div style="font-size:1rem;font-weight:700;">Custom</div><div class="hint" style="margin:2px 0;">SSO &amp; SLA</div></div>
+                  <button type="button" class="btn-secondary btn-sm">Contact sales</button>
+                </div>
+              </div>
+            </div>`,
+        },
+        {
+          id: 'cookie-asymmetric-consent',
+          num: '04',
+          category: 'dark-patterns',
+          categoryLabel: 'Dark Patterns & Commerce',
+          title: 'Asymmetric Cookie Consent Banner',
+          laws: ['Law of Similarity', "Fitts's Law", 'Misdirection / Symmetric Opt-Out'],
+          summary: 'Giant "Accept All" paired with faint 18px "Manage" button and unlabeled checked box → equal-weight Reject/Accept buttons and opt-in toggles.',
+          beforeHtml: `
+            <div class="flawed-box">
+              <strong>We value your privacy</strong>
+              <p class="low-contrast">We and 412 partners store cookies for personalized ad profiling.</p>
+              <div style="display:flex;align-items:center;gap:6px;margin:6px 0;">
+                <input type="checkbox" checked>
+                <span class="low-contrast" style="margin:0;">Allow cross-site ad tracking partners</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;">
+                <button type="button" class="btn-primary btn-sm">Accept All Cookies</button>
+                <div class="cramped-row">
+                  <button type="button" class="tiny-pill-btn">Manage</button>
+                  <button type="button" class="tiny-btn">${ICON_SVG}</button>
+                </div>
+              </div>
+            </div>`,
+          afterHtml: `
+            <div class="fixed-box">
+              <strong>Cookie Preferences</strong>
+              <p class="hint" style="margin:2px 0 6px;">Essential cookies keep sign-in working. Analytics stays off unless you opt in.</p>
+              <label class="check-label">
+                <input id="c04-a-analytics" type="checkbox">
+                <span>Allow aggregated product analytics (optional)</span>
+              </label>
+              <div id="c04-a-status" class="alert-ok" hidden></div>
+              <div class="row-actions">
+                <button type="button" class="btn-secondary btn-sm" id="c04-a-reject">Reject non-essential</button>
+                <button type="button" class="btn-primary btn-sm" id="c04-a-accept">Accept all</button>
+              </div>
+            </div>`,
+        },
+
+        /* ==================== CATEGORY 2: FORMS & RECOVERY (4) ==================== */
+        {
+          id: 'form-error-reset',
+          num: '05',
+          category: 'forms',
+          categoryLabel: 'Forms & Recovery',
+          title: 'Destructive form.reset() & Placeholder-Only Form',
+          laws: ['Working Memory', 'Peak-End Rule', "Postel's Law", 'WCAG 3.3.2'],
+          summary: 'Placeholder-only inputs wiped on error with low-contrast notice → persistent labels, role="alert" summary, and preserved user entries.',
+          beforeHtml: `
+            <div class="flawed-box">
+              <div class="flawed-bar-head">
+                <strong>Account Profile</strong>
+                <div class="cramped-row">
+                  <button type="button" class="tiny-btn">i</button>
+                  <button type="button" class="tiny-btn">x</button>
+                </div>
+              </div>
+              <input class="raw-input" type="text" placeholder="Full name">
+              <input class="raw-input" type="email" placeholder="Work email" tabindex="4">
+              <input class="raw-input" type="text" placeholder="Company">
+              <p class="low-contrast">Error: Invalid submission. All fields were cleared for security.</p>
+            </div>`,
+          afterHtml: `
+            <div class="fixed-box">
+              <strong>Account Profile</strong>
+              <div role="alert" class="alert-err" id="c05-a-alert">Fix Work email below — your Full name was preserved.</div>
+              <label for="c05-a-name">Full name</label>
+              <input id="c05-a-name" class="field-input" type="text" autocomplete="name" value="Deniz Kaya">
+              <label for="c05-a-email" style="margin-top:6px;">Work email</label>
+              <input id="c05-a-email" class="field-input" type="email" autocomplete="email" value="deniz@invalid" aria-invalid="true" aria-describedby="c05-a-hint">
+              <p id="c05-a-hint" class="hint">Format: name@company.com</p>
+              <div class="row-actions">
+                <button type="button" class="btn-primary btn-sm" id="c05-a-save">Save profile</button>
+              </div>
+            </div>`,
+        },
+        {
+          id: 'auth-paste-block',
+          num: '06',
+          category: 'forms',
+          categoryLabel: 'Forms & Recovery',
+          title: 'Paste-Blocked Login & Suppressed Focus Ring',
+          laws: ['Paradox of the Active User', 'WCAG 2.2 SC 3.3.8', 'SC 2.4.7'],
+          summary: 'onpaste="return false" blocks password managers and hides focus rings → paste-friendly password/OTP inputs with autocomplete and 3px rings.',
+          beforeHtml: `
+            <div class="flawed-box">
+              <strong>Workspace Sign In</strong>
+              <input class="raw-input" type="email" placeholder="Work email" onfocus="this.style.outline='none'">
+              <input class="raw-input" type="password" name="user_password" autocomplete="current-password" placeholder="Password (typing only)" onpaste="return false" onfocus="this.style.outline='none'">
+              <input class="raw-input" type="text" name="otp_code" autocomplete="one-time-code" placeholder="6-digit 2FA code (no paste)" onpaste="return false">
+              <p class="low-contrast">Paste disabled for security compliance.</p>
+            </div>`,
+          afterHtml: `
+            <div class="fixed-box">
+              <strong>Workspace Sign In</strong>
+              <label for="c06-a-email">Work email</label>
+              <input id="c06-a-email" class="field-input" type="email" autocomplete="username" value="ops@acme.io">
+              <label for="c06-a-pass" style="margin-top:6px;">Password</label>
+              <input id="c06-a-pass" class="field-input" type="password" autocomplete="current-password" aria-describedby="c06-a-hint">
+              <p id="c06-a-hint" class="hint">Password managers and paste are supported.</p>
+              <div class="row-actions">
+                <button type="button" class="btn-primary btn-sm">Sign in</button>
+                <button type="button" class="btn-secondary btn-sm">Use passkey</button>
+              </div>
+            </div>`,
+        },
+        {
+          id: 'multistep-lost-draft',
+          num: '07',
+          category: 'forms',
+          categoryLabel: 'Forms & Recovery',
+          title: 'Dishonest Progress & Lost Draft on Back',
+          laws: ['Goal-Gradient Effect', 'Zeigarnik Effect', 'Working Memory', "Jakob's Law"],
+          summary: 'Fake "90% Done" meter hiding 3 screens and destructive Back → honest "Step 2 of 3" bar, saved summary, and lossless navigation.',
+          beforeHtml: `
+            <div class="flawed-box">
+              <div class="flawed-bar-head">
+                <strong>90% Almost Done!</strong>
+                <div class="cramped-row">
+                  <button type="button" class="tiny-btn">&lt;</button>
+                  <button type="button" class="tiny-btn">?</button>
+                </div>
+              </div>
+              <div style="height:6px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin-bottom:6px;"><div style="width:90%;height:100%;background:#dc2626;"></div></div>
+              <p class="low-contrast">3 verification steps remaining. Going back clears Step 1.</p>
+              <input class="raw-input" type="text" placeholder="VAT / Tax ID" tabindex="3">
+            </div>`,
+          afterHtml: `
+            <div class="fixed-box">
+              <div class="head-row">
+                <strong id="c07-a-step">Step 2 of 3 · Billing Details</strong>
+                <span class="provenance">Draft auto-saved</span>
+              </div>
+              <div class="prog-track" aria-hidden="true"><div class="prog-fill" id="c07-a-fill" style="width:67%;"></div></div>
+              <p class="alert-info" style="margin:6px 0;">Step 1 saved: Northwind Labs · 3 seats</p>
+              <label for="c07-a-tax">Tax ID (optional)</label>
+              <input id="c07-a-tax" class="field-input" type="text" value="EU-449102">
+              <div class="row-actions">
+                <button type="button" class="btn-secondary btn-sm" id="c07-a-back">Back (keeps draft)</button>
+                <button type="button" class="btn-primary btn-sm" id="c07-a-next">Continue to review</button>
+              </div>
+            </div>`,
+        },
+        {
+          id: 'date-filter-postel',
+          num: '08',
+          category: 'forms',
+          categoryLabel: 'Forms & Recovery',
+          title: 'Rigid Format Rejection & Auto-Submitting Filters',
+          laws: ["Postel's Law", "Tesler's Law", 'Mental Model', 'Cognitive Load'],
+          summary: 'Cryptic regex error rejecting human dates and unlabeled auto-firing controls → tolerant parser with live normalized preview and explicit Apply.',
+          beforeHtml: `
+            <div class="flawed-box">
+              <div class="flawed-bar-head">
+                <strong>Filter Invoices</strong>
+                <div class="cramped-row">
+                  <button type="button" class="tiny-btn">${GEAR_SVG}</button>
+                  <button type="button" class="tiny-btn">${ICON_SVG}</button>
+                </div>
+              </div>
+              <input class="raw-input" type="text" placeholder="YYYY-MM-DD ONLY (auto-submits)" value="04/12/2026">
+              <p class="low-contrast">ERR_REGEX_MISMATCH: expected ^\\d{4}-\\d{2}-\\d{2}$</p>
+              <select class="raw-select"><option>All statuses</option><option>Paid</option><option>Overdue</option></select>
+            </div>`,
+          afterHtml: `
+            <div class="fixed-box">
+              <strong>Filter Invoices</strong>
+              <label for="c08-a-date" style="margin-top:4px;">Invoice date</label>
+              <input id="c08-a-date" class="field-input" type="text" value="04/12/2026" aria-describedby="c08-a-norm">
+              <p id="c08-a-norm" class="alert-ok" style="margin:6px 0;">Normalized: <strong>2026-04-12</strong> (accepts MM/DD/YYYY or YYYY-MM-DD)</p>
+              <label for="c08-a-status">Status</label>
+              <select id="c08-a-status" class="field-select"><option>All statuses</option><option>Paid</option><option>Overdue</option></select>
+              <div class="row-actions">
+                <button type="button" class="btn-primary btn-sm">Apply filters</button>
+                <button type="button" class="btn-secondary btn-sm">Reset</button>
+              </div>
+            </div>`,
+        },
+
+        /* ==================== CATEGORY 3: AI & AGENTIC UI (4) ==================== */
+        {
+          id: 'ai-billing-checkpoint',
+          num: '09',
+          category: 'ai-agents',
+          categoryLabel: 'AI & Agentic UI',
+          title: 'Autonomous Invoice Agent Without Checkpoint',
+          laws: ['Flow vs. Safety', 'Amershi CHI 2019', 'Provenance & Stop Control'],
+          summary: 'Agent auto-sends 42 invoices with unverified anomalies and no stop control → pre-send checkpoint, CRM provenance, and Stop button.',
+          beforeHtml: `
+            <div class="flawed-box">
+              <div class="flawed-bar-head">
+                <strong>Auto-Billing Agent</strong>
+                <div class="cramped-row">
+                  <button type="button" class="tiny-btn">${GEAR_SVG}</button>
+                  <button type="button" class="tiny-btn">${ICON_SVG}</button>
+                </div>
+              </div>
+              <p class="low-contrast">Everything looks great! Sent 42 invoices automatically ($84,200 total).</p>
+              <input class="raw-input" type="text" placeholder="Ask agent to fix any errors..." tabindex="5">
+            </div>`,
+          afterHtml: `
+            <div class="fixed-box">
+              <strong>Checkpoint: 42 Draft Invoices (Not Sent)</strong>
+              <p class="hint" style="margin:3px 0 6px;">2 anomalies stay unchecked until you inspect their CRM source.</p>
+              <label class="check-label" style="border:1px solid var(--border);border-radius:8px;padding:4px 8px;">
+                <input id="c09-a-exc" type="checkbox">
+                <span>INV-1042 · $1,850 (+22% vs Mar) <span class="provenance">CRM#8841</span></span>
+              </label>
+              <div id="c09-a-msg" class="alert-info" hidden></div>
+              <div class="row-actions">
+                <button type="button" class="btn-primary btn-sm" id="c09-a-send">Send 40 approved</button>
+                <button type="button" class="btn-secondary btn-sm" id="c09-a-stop">Stop &amp; keep drafts</button>
+              </div>
+            </div>`,
+        },
+        {
+          id: 'ai-overreliance-triage',
+          num: '10',
+          category: 'ai-agents',
+          categoryLabel: 'AI & Agentic UI',
+          title: 'Fluent AI Wall of Text & 5s Auto-Apply',
+          laws: ['Cognitive Forcing', 'Verification Cost', 'Overreliance Mitigation'],
+          summary: '99%-confident narrative auto-denying refunds in 4 seconds → cited evidence facts surfacing a policy conflict behind manual approval.',
+          beforeHtml: `
+            <div class="flawed-box">
+              <div class="flawed-bar-head">
+                <strong>AI Triage · Auto-denying in 4s</strong>
+                <div class="cramped-row">
+                  <button type="button" class="tiny-btn">✓</button>
+                  <button type="button" class="tiny-btn">x</button>
+                </div>
+              </div>
+              <p class="low-contrast">I reviewed ticket #991 and am 99% confident this charge is ineligible. Rejection email sends automatically unless stopped.</p>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+                <img src="${SVG_CHART_DATA}" width="48" height="24">
+                <span class="low-contrast" style="margin:0;">Confidence score: 0.99</span>
+              </div>
+            </div>`,
+          afterHtml: `
+            <div class="fixed-box">
+              <div class="head-row">
+                <strong>Ticket #991 · Manual Decision Required</strong>
+                <span class="status-pill pill-err">Conflict found</span>
+              </div>
+              <ul class="phase-list">
+                <li>Delivered <strong>11 days ago</strong> <span class="provenance">DB:orders</span></li>
+                <li>Return policy allows <strong>14 days</strong> <span class="provenance">Policy §4.2</span></li>
+              </ul>
+              <div class="row-actions">
+                <button type="button" class="btn-primary btn-sm">Approve refund ($64)</button>
+                <button type="button" class="btn-secondary btn-sm">Escalate review</button>
+              </div>
+            </div>`,
+        },
+        {
+          id: 'ai-streaming-no-stop',
+          num: '11',
+          category: 'ai-agents',
+          categoryLabel: 'AI & Agentic UI',
+          title: 'Stuck Fake 87% Progress & No Abort Control',
+          laws: ['Doherty Threshold', 'Goal-Gradient Honesty', 'User Control'],
+          summary: 'Frozen fake "87% thinking..." bar with no abort control → honest multi-phase status, elapsed timer, and instant Stop preserving output.',
+          beforeHtml: `
+            <div class="flawed-box">
+              <div class="flawed-bar-head">
+                <strong>AI Migrator · 87% Complete</strong>
+                <div class="cramped-row">
+                  <button type="button" class="tiny-btn">${GEAR_SVG}</button>
+                  <button type="button" class="tiny-btn">${ICON_SVG}</button>
+                </div>
+              </div>
+              <div style="height:6px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin-bottom:6px;"><div style="width:87%;height:100%;background:#6366f1;"></div></div>
+              <p class="low-contrast">Working magic on your repo... do not close this tab.</p>
+              <input class="raw-input" type="text" placeholder="Queue follow-up prompt...">
+            </div>`,
+          afterHtml: `
+            <div class="fixed-box">
+              <div class="head-row">
+                <strong id="c11-a-title">Running Schema Diff · 2.1s elapsed</strong>
+                <span class="provenance">Step 2 of 3</span>
+              </div>
+              <ul class="phase-list" role="status">
+                <li>Done · Parsed 12 config files (0.4s)</li>
+                <li>Active · Checking index locks on <code>orders</code></li>
+                <li>Pending · Draft rollback SQL</li>
+              </ul>
+              <div class="row-actions">
+                <button type="button" class="btn-danger-outline btn-sm" id="c11-a-stop">Stop generation</button>
+                <button type="button" class="btn-secondary btn-sm">Inspect tool log</button>
+              </div>
+            </div>`,
+        },
+        {
+          id: 'ai-chat-fatigue-diff',
+          num: '12',
+          category: 'ai-agents',
+          categoryLabel: 'AI & Agentic UI',
+          title: 'Blind Chat Loop vs. Bounded Diff & Scoped Undo',
+          laws: ["Miller's Law", 'Chunking', 'Bounded Generative UI'],
+          summary: 'Blind chat edits across 4 files with no undo → compact 2-line inline diff, explicit file scope, and 1-click Scoped Undo.',
+          beforeHtml: `
+            <div class="flawed-box">
+              <div class="flawed-bar-head">
+                <strong>Config Assistant</strong>
+                <div class="cramped-row">
+                  <button type="button" class="tiny-btn">${GEAR_SVG}</button>
+                  <button type="button" class="tiny-btn">${ICON_SVG}</button>
+                </div>
+              </div>
+              <p class="low-contrast">Updated 14 keys across 4 config files! Reply "revert" if anything broke.</p>
+              <input class="raw-input" type="text" placeholder="Describe what to change next..." tabindex="6">
+            </div>`,
+          afterHtml: `
+            <div class="fixed-box">
+              <div class="head-row">
+                <strong>Proposed Edit · <code>api.config.json</code></strong>
+                <span class="provenance">1 file · 2 lines</span>
+              </div>
+              <div class="diff-box">
+                <div class="diff-del">- "timeoutMs": 5000</div>
+                <div class="diff-add">+ "timeoutMs": 30000</div>
+              </div>
+              <div id="c12-a-msg" class="alert-ok" hidden></div>
+              <div class="row-actions">
+                <button type="button" class="btn-primary btn-sm" id="c12-a-apply">Apply 1 change</button>
+                <button type="button" class="btn-secondary btn-sm" id="c12-a-undo">Undo last apply</button>
+              </div>
+            </div>`,
+        },
+
+        /* ==================== CATEGORY 4: DASHBOARDS & FITTS (3) ==================== */
+        {
+          id: 'kpi-dashboard-overload',
+          num: '13',
+          category: 'dashboards',
+          categoryLabel: 'Dashboards & Fitts',
+          title: '12 Rainbow KPI Cards & Color-Only Status',
+          laws: ['Law of Common Region', 'Law of Proximity', 'Von Restorff Effect', 'WCAG 1.4.1'],
+          summary: '12 rainbow tiles with gradient contrast hazards and color-only dots → 3 grouped KPI regions with icon+text status badges and one alert focus.',
+          beforeHtml: `
+            <div class="flawed-box">
+              <input class="raw-input" type="search" placeholder="Search 12 metrics..." style="margin-top:0;">
+              <div class="rainbow-grid">
+                <div class="rainbow-tile rainbow-grad">MRR<br><strong>$42k</strong></div>
+                <div class="rainbow-tile"><span class="dot" style="background:#ef4444;"></span><span style="color:#9ca3af;">Err 2.4%</span></div>
+                <div class="rainbow-tile"><span class="dot" style="background:#22c55e;"></span><span style="color:#9ca3af;">SLA 99.9</span></div>
+                <div class="rainbow-tile rainbow-grad">CPU<br><strong>61%</strong></div>
+                <div class="rainbow-tile"><span class="dot" style="background:#f59e0b;"></span><span style="color:#9ca3af;">P95 184</span></div>
+                <div class="rainbow-tile"><span class="dot" style="background:#22c55e;"></span><span style="color:#9ca3af;">Jobs 9</span></div>
+                <div class="rainbow-tile"><span class="dot" style="background:#22c55e;"></span><span style="color:#9ca3af;">RPS 410</span></div>
+                <div class="rainbow-tile"><span class="dot" style="background:#3b82f6;"></span><span style="color:#9ca3af;">Mem 48%</span></div>
+              </div>
+              <p class="low-contrast">Red/green dots indicate threshold health.</p>
+            </div>`,
+          afterHtml: `
+            <div class="fixed-box">
+              <div class="head-row">
+                <strong>Service Health (Last 24h)</strong>
+                <label for="c13-a-win" style="margin:0;display:inline-flex;align-items:center;gap:6px;">
+                  <span>Window</span>
+                  <select id="c13-a-win" class="field-select" style="width:auto;min-height:44px;padding:6px 8px;">
+                    <option>24h</option><option>7d</option>
+                  </select>
+                </label>
+              </div>
+              <div class="kpi-grid">
+                <div class="kpi-card"><div>Uptime</div><strong style="font-size:1.05rem;">99.98%</strong><div><span class="status-pill pill-ok">OK · Normal</span></div></div>
+                <div class="kpi-card kpi-alert"><div>Error Rate</div><strong style="font-size:1.05rem;">2.4%</strong><div><span class="status-pill pill-err">ALERT · +1.9%</span></div></div>
+                <div class="kpi-card"><div>P95 Latency</div><strong style="font-size:1.05rem;">184ms</strong><div><span class="status-pill pill-ok">OK · Target</span></div></div>
+              </div>
+            </div>`,
+        },
+        {
+          id: 'destructive-toolbar-fitts',
+          num: '14',
+          category: 'dashboards',
+          categoryLabel: 'Dashboards & Fitts',
+          title: 'Cramped Save Next to Instant Delete Icon',
+          laws: ["Fitts's Law", 'FFitts Precision Floor', 'AlertDialog Guard'],
+          summary: '18px nameless Save and instant Delete icons packed 2px apart → 44px Save toolbar spatially isolated from a confirmed Danger Zone.',
+          beforeHtml: `
+            <div class="flawed-box">
+              <div class="flawed-bar-head">
+                <strong>Key: <code>pk_live_89a1</code></strong>
+                <div class="cramped-row">
+                  <button type="button" class="tiny-btn">${GEAR_SVG}</button>
+                  <button type="button" class="tiny-btn">${ICON_SVG}</button>
+                  <button type="button" class="tiny-btn" style="color:#dc2626;border-color:#fca5a5;">${TRASH_SVG}</button>
+                </div>
+              </div>
+              <p class="low-contrast">Click icons above to save, rotate, or permanently delete immediately.</p>
+            </div>`,
+          afterHtml: `
+            <div class="fixed-box">
+              <strong>Production Key: <code>pk_live_89a1</code></strong>
+              <div class="row-actions">
+                <button type="button" class="btn-primary btn-sm">Save key settings</button>
+                <button type="button" class="btn-secondary btn-sm">Copy key</button>
+              </div>
+              <div class="danger-zone">
+                <p class="hint" style="margin:0 0 6px;"><strong>Danger Zone:</strong> Revoking invalidates live API traffic.</p>
+                <button type="button" class="btn-danger-outline btn-sm" id="c14-a-req">Revoke key...</button>
+                <div id="c14-a-guard" class="alert-err" hidden>
+                  <span>Revoke <code>pk_live_89a1</code> permanently?</span>
+                  <div class="row-actions">
+                    <button type="button" class="btn-secondary btn-sm" id="c14-a-cancel">Cancel</button>
+                    <button type="button" class="btn-danger btn-sm" id="c14-a-confirm">Confirm revoke</button>
+                  </div>
+                </div>
+              </div>
+            </div>`,
+        },
+        {
+          id: 'tooltip-hidden-critical-rule',
+          num: '15',
+          category: 'dashboards',
+          categoryLabel: 'Dashboards & Fitts',
+          title: 'Critical Permission & Key Rule Trapped in Hover Tooltip',
+          laws: ['Selective Attention', 'Working Memory', 'Touch Accessibility'],
+          summary: 'Billing & delete-permission rules hidden inside a tiny 18px hover icon → always-visible inline rule linked via aria-describedby.',
+          beforeHtml: `
+            <div class="flawed-box">
+              <div class="flawed-bar-head">
+                <strong>Assign Member Role</strong>
+                <div class="cramped-row">
+                  <button type="button" class="tiny-btn" title="Admin adds $29/seat and allows billing deletion">?</button>
+                  <button type="button" class="tiny-btn">${GEAR_SVG}</button>
+                </div>
+              </div>
+              <select class="raw-select"><option>Admin</option><option>Editor</option><option>Viewer</option></select>
+              <p class="low-contrast">Hover ? icon to inspect billing &amp; permission rules.</p>
+            </div>`,
+          afterHtml: `
+            <div class="fixed-box">
+              <label for="c15-a-role">Member role</label>
+              <select id="c15-a-role" class="field-select" aria-describedby="c15-a-rule">
+                <option value="admin">Admin (+$29/mo · billing &amp; key access)</option>
+                <option value="editor">Editor (included · content only)</option>
+                <option value="viewer">Viewer (included · read-only)</option>
+              </select>
+              <p id="c15-a-rule" class="alert-info">Admin role adds <strong>$29/mo per seat</strong> and grants billing &amp; API key deletion rights.</p>
+              <div class="row-actions">
+                <button type="button" class="btn-primary btn-sm">Assign role</button>
+              </div>
+            </div>`,
+        },
+
+        /* ==================== CATEGORY 5: ACCESSIBILITY & MOBILE (3) ==================== */
+        {
+          id: 'mobile-thumb-cramped-bar',
+          num: '16',
+          category: 'a11y-mobile',
+          categoryLabel: 'Accessibility & Mobile',
+          title: 'Cramped 18px Bottom Bar & Positive Tabindex',
+          laws: ['FFitts Law', 'WCAG 2.2 SC 2.5.8/2.5.5', 'Serial Position Effect'],
+          summary: '5 packed 18px icon-only tabs with scrambled tabindex=1..5 and missing alt → 4 labeled 48px thumb-zone tabs in natural DOM order.',
+          beforeHtml: `
+            <div class="flawed-box">
+              <strong>Mobile Navigation Preview</strong>
+              <p class="low-contrast">5 cramped 18px icon buttons with scrambled positive tabindex.</p>
+              <div class="cramped-nav">
+                <button type="button" class="tiny-btn" tabindex="3"><img src="${SVG_ICON_DATA}" width="12" height="12"></button>
+                <button type="button" class="tiny-btn" tabindex="1"><img src="${SVG_ICON_DATA}" width="12" height="12"></button>
+                <button type="button" class="tiny-btn" tabindex="4"><img src="${SVG_ICON_DATA}" width="12" height="12"></button>
+                <button type="button" class="tiny-btn" tabindex="2"><img src="${SVG_ICON_DATA}" width="12" height="12"></button>
+                <button type="button" class="tiny-btn" tabindex="5"><img src="${SVG_ICON_DATA}" width="12" height="12"></button>
+              </div>
+            </div>`,
+          afterHtml: `
+            <div class="fixed-box">
+              <strong>Thumb-Zone Bottom Nav (48px Targets)</strong>
+              <p class="hint" style="margin:2px 0 6px;">Natural DOM order; key destinations anchored first &amp; last.</p>
+              <nav class="mobile-nav-ok" aria-label="Sample mobile navigation">
+                <button type="button" class="mobile-tab" aria-current="page"><span>Home</span></button>
+                <button type="button" class="mobile-tab"><span>Search</span></button>
+                <button type="button" class="mobile-tab"><span>Orders</span></button>
+                <button type="button" class="mobile-tab"><span>Profile</span></button>
+              </nav>
+            </div>`,
+        },
+        {
+          id: 'modal-focus-aria-trap',
+          num: '17',
+          category: 'a11y-mobile',
+          categoryLabel: 'Accessibility & Mobile',
+          title: 'Unlabeled Modal & aria-hidden Validation Error',
+          laws: ['Mental Model', 'W3C WAI-ARIA APG', 'WCAG 4.1.2'],
+          summary: 'Open dialog missing aria-labelledby, nameless 18px close button, and aria-hidden error → labeled alertdialog with role="alert" validation.',
+          beforeHtml: `
+            <div class="flawed-box">
+              <div role="dialog" aria-modal="true" class="mock-modal">
+                <div class="flawed-bar-head">
+                  <strong>Delete Workspace?</strong>
+                  <div class="cramped-row">
+                    <button type="button" class="tiny-btn">${GEAR_SVG}</button>
+                    <button type="button" class="tiny-btn">${ICON_SVG}</button>
+                  </div>
+                </div>
+                <input class="raw-input" type="text" placeholder="Type DELETE to confirm">
+                <p aria-hidden="true" class="low-contrast">Validation failed: mismatch (hidden from screen readers).</p>
+              </div>
+            </div>`,
+          afterHtml: `
+            <div class="fixed-box">
+              <div role="alertdialog" aria-modal="true" aria-labelledby="c17-a-title" aria-describedby="c17-a-desc" class="mock-modal-ok">
+                <strong id="c17-a-title">Delete workspace "acme-prod"?</strong>
+                <p id="c17-a-desc" class="hint" style="margin:3px 0 6px;">Permanently removes 14,280 backups. Cannot be undone.</p>
+                <label for="c17-a-confirm">Type acme-prod to confirm</label>
+                <input id="c17-a-confirm" class="field-input" type="text" autocomplete="off">
+                <div role="alert" id="c17-a-err" class="alert-err" hidden></div>
+                <div class="row-actions">
+                  <button type="button" class="btn-secondary btn-sm">Cancel</button>
+                  <button type="button" class="btn-danger btn-sm" id="c17-a-del">Delete permanently</button>
+                </div>
+              </div>
+            </div>`,
+        },
+        {
+          id: 'autoplay-status-toast',
+          num: '18',
+          category: 'a11y-mobile',
+          categoryLabel: 'Accessibility & Mobile',
+          title: 'Unmuted Autoplay Banner & Vanishing 2s Payment Toast',
+          laws: ['Selective Attention', 'Peak-End Rule', 'WCAG 1.4.2'],
+          summary: 'Unmuted autoplay video lacking controls plus faint 2s vanishing error toast → paused opt-in muted preview and persistent retry alert.',
+          beforeHtml: `
+            <div class="flawed-box">
+              <div class="flawed-bar-head">
+                <strong>Promo Banner (Autoplaying Audio)</strong>
+                <div class="cramped-row">
+                  <button type="button" class="tiny-btn">${GEAR_SVG}</button>
+                  <button type="button" class="tiny-btn">${ICON_SVG}</button>
+                </div>
+              </div>
+              <video autoplay width="360" height="56" poster="${SVG_VIDEO_POSTER}" style="display:block;width:100%;height:56px;object-fit:cover;background:#111827;border-radius:6px;border:1px solid #374151;"></video>
+              <p class="low-contrast">Toast (vanishes in 2s): Payment failed — retry.</p>
+            </div>`,
+          afterHtml: `
+            <div class="fixed-box">
+              <div class="media-preview-ok">
+                <div>
+                  <strong style="display:block;font-size:0.84rem;">Product Tour · 0:45</strong>
+                  <span class="hint" style="margin:0;">Paused by default · Captions on</span>
+                </div>
+                <button type="button" class="btn-secondary btn-sm" id="c18-a-play" aria-pressed="false">Play preview (muted)</button>
+              </div>
+              <div role="alert" class="alert-err" style="margin:0;">
+                <strong>Payment declined (card ending 4242).</strong> Your order was not charged.
+                <div class="row-actions">
+                  <button type="button" class="btn-primary btn-sm">Retry payment</button>
+                  <button type="button" class="btn-secondary btn-sm">Change card</button>
+                </div>
+              </div>
+            </div>`,
+        },
+      ];
+
+      function esc(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function renderGallery() {
+        const list = document.getElementById('gallery-list');
+        list.innerHTML = CASES.map((c) => `
+          <article class="case-card" id="${c.id}" data-case-id="${c.id}" data-category="${c.category}">
+            <div class="case-head">
+              <div class="case-title-group">
+                <span class="case-num">${c.num}</span>
+                <h2 class="case-title"><a href="#${c.id}">${esc(c.title)}</a></h2>
+                <span class="case-cat-pill">${esc(c.categoryLabel)}</span>
+              </div>
+              <span class="delta-badge" data-delta="${c.id}">Probing...</span>
+            </div>
+            <div class="case-laws">
+              ${c.laws.map((l) => `<span class="law-chip">${esc(l)}</span>`).join('')}
+            </div>
+            <p class="case-summary">${esc(c.summary)}</p>
+            <div class="compare-grid">
+              <div class="pane pane-before">
+                <div class="pane-bar">
+                  <span>Before · Flawed UI</span>
+                  <span class="pane-count" data-before-count="${c.id}">—</span>
+                </div>
+                <div class="before-root" data-before-root="${c.id}">${c.beforeHtml}</div>
+                <div class="probe-footer probe-fail" data-before-probe="${c.id}">Waiting for probe...</div>
+              </div>
+              <div class="pane pane-after">
+                <div class="pane-bar">
+                  <span>After · lawofux Patch</span>
+                  <span class="pane-count" data-after-count="${c.id}">—</span>
+                </div>
+                <div class="after-root" data-after-root="${c.id}">${c.afterHtml}</div>
+                <div class="probe-footer probe-pass" data-after-probe="${c.id}">Waiting for probe...</div>
+              </div>
+            </div>
+          </article>
+        `).join('');
+
+        wireInteractiveAfterControls();
+      }
+
+      function formatFindingLine(f) {
+        if (f.rule === 'wcag-2.5.8-target-size') {
+          return `${f.target}: ${f.measured.width}×${f.measured.height}px (<24px collision)`;
+        }
+        if (f.rule === 'wcag-1.4.3-contrast') {
+          return `${f.target}: contrast ${f.measured.contrastRatio}:1 < ${f.threshold.minContrastRatio}:1`;
+        }
+        if (f.rule === 'wcag-3.3.2-form-label') {
+          return `${f.target}: missing label (${f.measured.placeholderOnly ? 'placeholder-only' : 'unlabeled'})`;
+        }
+        if (f.rule === 'wcag-4.1.2-accessible-name') {
+          return `${f.target}: interactive control missing accessible name`;
+        }
+        if (f.rule === 'wcag-2.4.3-focus-order') {
+          return `${f.target}: positive tabindex=${f.measured.tabIndex}`;
+        }
+        if (f.rule === 'wcag-1.1.1-non-text-content') {
+          return `${f.target}: <img> missing alt attribute`;
+        }
+        if (f.rule === 'wcag-1.4.10-reflow') {
+          return `Horizontal overflow: +${f.measured.overflowPx}px past container`;
+        }
+        if (f.rule === 'wcag-1.4.2-audio-control') {
+          return `${f.target}: autoplay media (muted=${f.measured.muted}, controls=${f.measured.controls})`;
+        }
+        if (f.rule === 'wcag-3.3.8-accessible-authentication') {
+          return `${f.target}: onpaste blocked on auth input`;
+        }
+        if (f.rule === 'apg-dialog-accessible-name') {
+          return `${f.target}: open modal dialog missing aria-label/aria-labelledby`;
+        }
+        if (f.rule === 'wcag-1.4.3-contrast-bg-image') {
+          return `${f.target}: text over CSS ${f.measured.backgroundKind} (unverified contrast)`;
+        }
+        return `${f.rule}: ${f.target}`;
+      }
+
+      function runAllBeforeAfterProbes() {
+        if (typeof window.runDomUxProbe !== 'function') return;
+
+        const results = {};
+        let totalBefore = 0;
+        let totalAfter = 0;
+        const allRules = new Set();
+
+        for (const c of CASES) {
+          const bRoot = document.querySelector(`[data-before-root="${c.id}"]`);
+          const aRoot = document.querySelector(`[data-after-root="${c.id}"]`);
+          if (!bRoot || !aRoot) continue;
+
+          const bRes = window.runDomUxProbe(document, window, bRoot);
+          const aRes = window.runDomUxProbe(document, window, aRoot);
+
+          const beforeRules = Array.from(new Set(bRes.findings.map((f) => f.rule)));
+          const afterRules = Array.from(new Set(aRes.findings.map((f) => f.rule)));
+          const beforeCount = bRes.findings.length;
+          const afterCount = aRes.findings.length;
+
+          results[c.id] = { beforeCount, afterCount, beforeRules, afterRules };
+          totalBefore += beforeCount;
+          totalAfter += afterCount;
+          beforeRules.forEach((r) => allRules.add(r));
+
+          const deltaEl = document.querySelector(`[data-delta="${c.id}"]`);
+          if (deltaEl) deltaEl.textContent = `Before: ${beforeCount} findings → After: ${afterCount}`;
+
+          const bCountEl = document.querySelector(`[data-before-count="${c.id}"]`);
+          if (bCountEl) bCountEl.textContent = `${beforeCount} finding${beforeCount === 1 ? '' : 's'}`;
+
+          const aCountEl = document.querySelector(`[data-after-count="${c.id}"]`);
+          if (aCountEl) aCountEl.textContent = `${afterCount} finding${afterCount === 1 ? '' : 's'}`;
+
+          const bProbeEl = document.querySelector(`[data-before-probe="${c.id}"]`);
+          if (bProbeEl) {
+            const chips = beforeRules.map((r) => `<span class="rule-chip">${esc(r)}</span>`).join('');
+            const seenRules = new Set();
+            const distinct = [];
+            for (const f of bRes.findings) {
+              if (!seenRules.has(f.rule)) {
+                seenRules.add(f.rule);
+                distinct.push(f);
+              }
+            }
+            // Show signature rules first (reverse priority puts scenario-specific rules like reflow/dialog/audio/paste up front)
+            const prioritized = distinct.slice().reverse().slice(0, 4);
+            const shown = prioritized.map((f) => `<li>${esc(formatFindingLine(f))}</li>`).join('');
+            const rem = bRes.findings.length - prioritized.length;
+            const more = rem > 0 ? `<li>+${rem} additional measured finding(s)</li>` : '';
+            bProbeEl.innerHTML = `<div class="rule-chips">${chips}</div><ul class="probe-bullets">${shown}${more}</ul>`;
+          }
+
+          const aProbeEl = document.querySelector(`[data-after-probe="${c.id}"]`);
+          if (aProbeEl) {
+            if (afterCount === 0) {
+              aProbeEl.innerHTML = `<strong>0 measured findings</strong><p class="unverified-note">Unverified statically: screen-reader announcements, keyboard trap dynamics, real-device touch accuracy &amp; comprehension.</p>`;
+            } else {
+              const chips = afterRules.map((r) => `<span class="rule-chip">${esc(r)}</span>`).join('');
+              aProbeEl.innerHTML = `<div class="rule-chips">${chips}</div><strong>${afterCount} unexpected finding(s)</strong>`;
+            }
+          }
+        }
+
+        window.BEFORE_AFTER_PROBE_RESULTS = results;
+        document.getElementById('sum-cases').textContent = String(CASES.length);
+        document.getElementById('sum-before').textContent = String(totalBefore);
+        document.getElementById('sum-after').textContent = String(totalAfter);
+        document.getElementById('sum-rules').textContent = String(allRules.size);
+      }
+
+      function wireInteractiveAfterControls() {
+        const c01Care = document.getElementById('c01-a-care');
+        if (c01Care) {
+          c01Care.addEventListener('change', () => {
+            const total = c01Care.checked ? '$68.00' : '$49.00';
+            document.getElementById('c01-a-total').textContent = total;
+            document.getElementById('c01-a-pay').textContent = `Complete order (${total})`;
+          });
+        }
+
+        const c02Cancel = document.getElementById('c02-a-cancel');
+        const c02Pause = document.getElementById('c02-a-pause');
+        const c02Msg = document.getElementById('c02-a-msg');
+        if (c02Cancel && c02Msg) {
+          c02Cancel.addEventListener('click', () => {
+            c02Msg.hidden = false;
+            c02Msg.textContent = 'Cancellation scheduled for Apr 30. Undo anytime before renewal.';
+          });
+        }
+        if (c02Pause && c02Msg) {
+          c02Pause.addEventListener('click', () => {
+            c02Msg.hidden = false;
+            c02Msg.textContent = 'Billing paused for 1 month. Next invoice: June 1.';
+          });
+        }
+
+        const c04Reject = document.getElementById('c04-a-reject');
+        const c04Accept = document.getElementById('c04-a-accept');
+        const c04Status = document.getElementById('c04-a-status');
+        if (c04Reject && c04Status) {
+          c04Reject.addEventListener('click', () => {
+            document.getElementById('c04-a-analytics').checked = false;
+            c04Status.hidden = false;
+            c04Status.textContent = 'Saved: Essential cookies only.';
+          });
+        }
+        if (c04Accept && c04Status) {
+          c04Accept.addEventListener('click', () => {
+            document.getElementById('c04-a-analytics').checked = true;
+            c04Status.hidden = false;
+            c04Status.textContent = 'Saved: Essential + aggregated analytics.';
+          });
+        }
+
+        const c05Save = document.getElementById('c05-a-save');
+        if (c05Save) {
+          c05Save.addEventListener('click', () => {
+            const email = document.getElementById('c05-a-email');
+            const alert = document.getElementById('c05-a-alert');
+            const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
+            alert.className = ok ? 'alert-ok' : 'alert-err';
+            alert.textContent = ok
+              ? 'Profile saved without clearing fields.'
+              : 'Fix Work email below — your Full name was preserved.';
+            email.setAttribute('aria-invalid', String(!ok));
+          });
+        }
+
+        const c07Back = document.getElementById('c07-a-back');
+        const c07Next = document.getElementById('c07-a-next');
+        if (c07Back && c07Next) {
+          c07Back.addEventListener('click', () => {
+            document.getElementById('c07-a-step').textContent = 'Step 1 of 3 · Workspace (Draft preserved)';
+            document.getElementById('c07-a-fill').style.width = '33%';
+          });
+          c07Next.addEventListener('click', () => {
+            document.getElementById('c07-a-step').textContent = 'Step 3 of 3 · Final Review';
+            document.getElementById('c07-a-fill').style.width = '100%';
+          });
+        }
+
+        const c08Date = document.getElementById('c08-a-date');
+        const c08Norm = document.getElementById('c08-a-norm');
+        if (c08Date && c08Norm) {
+          c08Date.addEventListener('input', () => {
+            const raw = c08Date.value.trim();
+            const d = new Date(raw);
+            if (raw && !Number.isNaN(d.getTime())) {
+              const iso = d.toISOString().slice(0, 10);
+              c08Norm.className = 'alert-ok';
+              c08Norm.innerHTML = `Normalized: <strong>${esc(iso)}</strong> (accepted flexibly)`;
+            } else {
+              c08Norm.className = 'alert-err';
+              c08Norm.textContent = 'Try formats like 2026-04-12, 04/12/2026, or Apr 12, 2026.';
+            }
+          });
+        }
+
+        const c09Send = document.getElementById('c09-a-send');
+        const c09Stop = document.getElementById('c09-a-stop');
+        const c09Msg = document.getElementById('c09-a-msg');
+        if (c09Send && c09Msg) {
+          c09Send.addEventListener('click', () => {
+            const inc = document.getElementById('c09-a-exc').checked;
+            c09Msg.hidden = false;
+            c09Msg.className = 'alert-ok';
+            c09Msg.textContent = inc ? 'Sent 41 approved drafts (1 exception held).' : 'Sent 40 approved drafts (2 flagged exceptions kept as drafts).';
+          });
+        }
+        if (c09Stop && c09Msg) {
+          c09Stop.addEventListener('click', () => {
+            c09Msg.hidden = false;
+            c09Msg.className = 'alert-info';
+            c09Msg.textContent = 'Stopped cleanly. All 42 invoices remain unsent drafts.';
+          });
+        }
+
+        const c11Stop = document.getElementById('c11-a-stop');
+        if (c11Stop) {
+          c11Stop.addEventListener('click', () => {
+            document.getElementById('c11-a-title').textContent = 'Stopped by User · Partial diff saved';
+            c11Stop.textContent = 'Stopped';
+          });
+        }
+
+        const c12Apply = document.getElementById('c12-a-apply');
+        const c12Undo = document.getElementById('c12-a-undo');
+        const c12Msg = document.getElementById('c12-a-msg');
+        if (c12Apply && c12Msg) {
+          c12Apply.addEventListener('click', () => {
+            c12Msg.hidden = false;
+            c12Msg.textContent = 'Applied timeoutMs=30000 to api.config.json.';
+          });
+        }
+        if (c12Undo && c12Msg) {
+          c12Undo.addEventListener('click', () => {
+            c12Msg.hidden = false;
+            c12Msg.textContent = 'Reverted api.config.json back to timeoutMs=5000.';
+          });
+        }
+
+        const c14Req = document.getElementById('c14-a-req');
+        const c14Guard = document.getElementById('c14-a-guard');
+        const c14Cancel = document.getElementById('c14-a-cancel');
+        const c14Confirm = document.getElementById('c14-a-confirm');
+        if (c14Req && c14Guard) {
+          c14Req.addEventListener('click', () => {
+            c14Guard.hidden = false;
+            c14Cancel.focus();
+          });
+          c14Cancel.addEventListener('click', () => {
+            c14Guard.hidden = true;
+            c14Req.focus();
+          });
+          c14Confirm.addEventListener('click', () => {
+            c14Guard.className = 'alert-ok';
+            c14Guard.textContent = 'Key pk_live_89a1 revoked after explicit confirmation.';
+          });
+        }
+
+        const c17Del = document.getElementById('c17-a-del');
+        if (c17Del) {
+          c17Del.addEventListener('click', () => {
+            const val = document.getElementById('c17-a-confirm').value.trim();
+            const err = document.getElementById('c17-a-err');
+            err.hidden = false;
+            if (val === 'acme-prod') {
+              err.className = 'alert-ok';
+              err.textContent = 'Workspace acme-prod deletion confirmed.';
+            } else {
+              err.className = 'alert-err';
+              err.textContent = 'Enter "acme-prod" exactly to confirm deletion.';
+            }
+          });
+        }
+
+        const c18Play = document.getElementById('c18-a-play');
+        if (c18Play) {
+          c18Play.addEventListener('click', () => {
+            const playing = c18Play.getAttribute('aria-pressed') === 'true';
+            c18Play.setAttribute('aria-pressed', String(!playing));
+            c18Play.textContent = playing ? 'Play preview (muted)' : 'Pause preview (muted)';
+          });
+        }
+      }
+
+      /* Filtering & live search */
+      let activeCategory = 'all';
+      let activeQuery = '';
+
+      function applyFilters() {
+        const q = activeQuery.trim().toLowerCase();
+        let visible = 0;
+
+        for (const c of CASES) {
+          const card = document.querySelector(`.case-card[data-case-id="${c.id}"]`);
+          if (!card) continue;
+          const catMatch = activeCategory === 'all' || c.category === activeCategory;
+          const probe = window.BEFORE_AFTER_PROBE_RESULTS && window.BEFORE_AFTER_PROBE_RESULTS[c.id];
+          const rulesStr = probe ? probe.beforeRules.join(' ') : '';
+          const haystack = `${c.num} ${c.id} ${c.title} ${c.categoryLabel} ${c.laws.join(' ')} ${c.summary} ${rulesStr}`.toLowerCase();
+          const queryMatch = !q || haystack.includes(q);
+          const show = catMatch && queryMatch;
+          card.hidden = !show;
+          if (show) visible += 1;
+        }
+
+        document.getElementById('filter-status').textContent = `Showing ${visible} of ${CASES.length} cases`;
+        document.getElementById('clear-filters').hidden = activeCategory === 'all' && !q;
+        document.getElementById('empty-state').hidden = visible > 0;
+      }
+
+      function resetFilters() {
+        activeCategory = 'all';
+        activeQuery = '';
+        document.getElementById('case-search').value = '';
+        document.querySelectorAll('[data-filter]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.filter === 'all'));
+        });
+        applyFilters();
+      }
+
+      document.querySelectorAll('[data-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.filter;
+          document.querySelectorAll('[data-filter]').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          applyFilters();
+        });
+      });
+
+      document.getElementById('case-search').addEventListener('input', (e) => {
+        activeQuery = e.target.value;
+        applyFilters();
+      });
+      document.getElementById('clear-filters').addEventListener('click', resetFilters);
+      document.getElementById('empty-reset').addEventListener('click', resetFilters);
+
+      /* Expose clean metadata & runner globally */
+      window.BEFORE_AFTER_CASES = CASES.map(({ id, num, category, categoryLabel, title, laws, summary }) => ({
+        id, num, category, categoryLabel, title, laws, summary,
+      }));
+      window.BEFORE_AFTER_PROBE_RESULTS = {};
+      window.runAllBeforeAfterProbes = runAllBeforeAfterProbes;
+
+      renderGallery();
+      window.addEventListener('load', () => {
+        runAllBeforeAfterProbes();
+      });
+    })();
+  </script>
+</body>
+</html>
