@@ -38,7 +38,7 @@ Load only the modules needed for the task—do not pull every reference on every
 | Live webpage or browser DOM inspection (hit targets, contrast, labels, 320px overflow) | Run [dom_ux_probe.js](scripts/dom_ux_probe.js) to upgrade *Unverified* checks into *Measurement* |
 | Static screenshot / captured frame decomposition (chrome, borders, padding, content, crops) | Run [ui_vision_probe.py](scripts/ui_vision_probe.py) (`cv2` + `numpy`) for pixel-level layout geometry |
 | Composing with a UI framework or external skill (`/lawofux --extend shadcn\|tailwind\|bootstrap\|mui\|antd\|swiftui\|flutter\|imgui\|<skill>`) | [Extensions & composition contract](extensions/README.md) ([shadcn](extensions/shadcn.md), [tailwind](extensions/tailwind.md), [bootstrap](extensions/bootstrap.md), [mui](extensions/mui.md), [antd](extensions/antd.md), [swiftui](extensions/swiftui.md), [flutter](extensions/flutter.md), [imgui](extensions/imgui.md)) |
-| Worked audits & cross-language UI components (HTML/CSS, Bootstrap 5, React/shadcn, MUI, Dear ImGui C++, SwiftUI, Flutter) | [Examples catalog](examples/README.md) |
+| Worked audits & 19 cross-framework UI components (HTML/CSS, Bootstrap, Tailwind, HTMX, React [shadcn/MUI/AntD/Chakra/Mantine], Vue, Svelte, Angular, SwiftUI, Compose, Flutter, React Native, Dear ImGui, Rust egui, Qt/QML) | [Examples catalog](examples/README.md) |
 
 Worked output references: [checkout audit example](examples/checkout-audit.md) and [AI assistant audit example](examples/ai-assistant-audit.md).
 

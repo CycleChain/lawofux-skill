@@ -43,17 +43,10 @@
 ├── docs/
 │   └── index.html                            # Interactive GitHub Pages Before/After showcase & live DOM probe
 ├── examples/
-│   ├── README.md                             # Index of worked audits & cross-language copy-paste components
+│   ├── README.md                             # Index of worked audits & 19 cross-framework copy-paste components
 │   ├── checkout-audit.md                     # End-to-end synthetic checkout audit, patch & acceptance criteria
 │   ├── ai-assistant-audit.md                 # End-to-end synthetic AI agent workspace audit & checkpoint redesign
-│   └── components/
-│       ├── accessible-form-recovery.html     # Standalone HTML/CSS/JS error-preserving accessible form
-│       ├── bootstrap-billing-form.html       # Standalone Bootstrap 5 billing form & HTTP 422 recovery
-│       ├── shadcn-ai-checkpoint.tsx          # React/Tailwind shadcn-style 4-state AI agent checkpoint
-│       ├── mui-data-filter-bar.tsx           # React/MUI faceted filter bar with persistent Alert & 44px targets
-│       ├── imgui-inspector-panel.cpp         # C++20 Dear ImGui DPI-scaled inspector with Undo & Danger Zone
-│       ├── swiftui-mobile-action-sheet.swift # SwiftUI 44pt FFitts/HIG thumb-zone action sheet
-│       └── flutter-checkout-confirm.dart     # Flutter Material 3 48dp checkout confirmation & liveRegion recovery
+│   └── components/                           # 19 standalone UI components (CSS/HTMX, React, Vue/Svelte/Angular, Mobile, Desktop/Rust)
 ├── evals/
 │   └── cases.json                            # Trigger, non-trigger, extension & epistemic red-line eval cases (18)
 ├── extensions/
@@ -168,19 +161,20 @@ Run the zero-dependency unit tests, OpenCV probe tests, and repository validatio
 node --test scripts/dom_ux_probe.test.mjs && python3 -m unittest scripts/test_ui_vision_probe.py && node scripts/validate_skill.mjs
 ```
 
-## Worked Audits & Cross-Language Components
+## Worked Audits & 19 Cross-Framework Components
 
-Browse all examples in [examples/README.md](examples/README.md) or try them live at https://cyclechain.github.io/lawofux-skill/:
+Browse full verification notes in [examples/README.md](examples/README.md) or try them live at https://cyclechain.github.io/lawofux-skill/:
 
 - [E-Commerce Checkout Audit](examples/checkout-audit.md) — synthetic checkout snippet with hidden recurring fee, looping fake timer, `18×18 px` close icon, form reset on error, and confirmshaming → full `lawofux` audit, diff patch, and acceptance criteria.
 - [AI Operations Assistant Audit](examples/ai-assistant-audit.md) — synthetic billing agent with auto-execution, unverifiable fluent output, no stop/undo, and sycophantic follow-ups → checkpoint state redesign and optimal/sub-optimal verification plan.
-- [HTML/CSS Accessible Form Recovery](examples/components/accessible-form-recovery.html) — standalone HTML/CSS/JS form preserving valid inputs on server errors (`0` measured probe failures at 1280px and 320px).
-- [Bootstrap 5 Billing Form Recovery](examples/components/bootstrap-billing-form.html) — standalone Bootstrap 5 billing form with explicit `.form-label`, unchecked optional add-on, `44×44 px` controls, and persistent `.alert-danger` HTTP 422 recovery.
-- [React / shadcn AI Checkpoint](examples/components/shadcn-ai-checkpoint.tsx) — copy-paste 4-state Agentic UI (`scoping → checkpoint → executing → done`) with provenance badges, cognitive forcing, Stop, and Undo.
-- [React / MUI Faceted Data Filter Bar](examples/components/mui-data-filter-bar.tsx) — bounded facets, active `Chip`s + Clear all, `44×44 px` `IconButton` targets, `tabular-nums` live status, and persistent `<Alert>` Retry preserving query/filters.
-- [Dear ImGui C++20 Inspector](examples/components/imgui-inspector-panel.cpp) — native tool/engine inspector applying DPI-scaled Fitts targets, Undo snapshot, non-blocking honest status, and isolated Danger Zone.
-- [SwiftUI Mobile Action Sheet](examples/components/swiftui-mobile-action-sheet.swift) — FFitts + Apple HIG `>= 44×44 pt` targets, bottom thumb-zone CTA, neutral cancel, and Dynamic Type / VoiceOver labels.
-- [Flutter Material 3 Checkout Confirm](examples/components/flutter-checkout-confirm.dart) — Material 3 `>= 48×48 dp` targets, `TextScaler`-safe `Wrap` reflow, `Semantics(liveRegion: true)` error recovery, transparent total, and neutral Cancel.
+
+| Category | Standalone Components (19) | Core UX Focus |
+| --- | --- | --- |
+| **Web — CSS & HTMX (4)** | [HTML/CSS Form](examples/components/accessible-form-recovery.html), [Bootstrap 5 Billing](examples/components/bootstrap-billing-form.html), [Tailwind Command Palette](examples/components/tailwind-command-palette.html), [HTMX 422 Swap](examples/components/htmx-inline-error-swap.html) | Error-preserving HTTP 422 recovery, native `<dialog>`, chunked commands, `hx-indicator`, `≥ 44px` targets |
+| **Web — React UI (5)** | [shadcn AI Checkpoint](examples/components/shadcn-ai-checkpoint.tsx), [MUI Filter Bar](examples/components/mui-data-filter-bar.tsx), [AntD Bulk Table](examples/components/antd-bulk-actions-table.tsx), [Chakra Drawer](examples/components/chakra-accessible-drawer.tsx), [Mantine Stepper](examples/components/mantine-wizard-stepper.tsx) | Agent checkpoints, bounded facets, safe bulk confirm, dirty-state close guard, lossless wizard steps |
+| **Web — Vue, Svelte & Angular (3)** | [Vue / Nuxt UI Settings](examples/components/vue-nuxtui-settings-form.vue), [Svelte 5 Checkout](examples/components/svelte-checkout-recovery.svelte), [Angular 19+ Form](examples/components/angular-reactive-recovery-form.component.ts) | Reactive 422 retention + first-invalid focus, Postel normalization + Undo, transparent `tabular-nums` billing |
+| **Mobile — Native & Cross-Platform (4)** | [SwiftUI Sheet](examples/components/swiftui-mobile-action-sheet.swift), [Jetpack Compose Payment](examples/components/compose-payment-sheet.kt), [Flutter M3 Confirm](examples/components/flutter-checkout-confirm.dart), [React Native Cart](examples/components/react-native-accessible-cart.tsx) | FFitts `≥ 44pt`/`48dp` targets, Dynamic Type / `200%` font scale, biometric+password fallback, Flow + Undo |
+| **Desktop & Immediate-Mode (3)** | [Dear ImGui (C++20)](examples/components/imgui-inspector-panel.cpp), [egui (Rust)](examples/components/egui-inspector-panel.rs), [Qt 6 / QML](examples/components/qt-qml-destructive-confirm.qml) | DPI/text-scaled targets, Undo snapshots, honest step progress + Cancel, isolated Danger Zone & system palettes |
 
 ## Contributing & Language Policy
 

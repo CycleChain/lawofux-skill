@@ -78,7 +78,7 @@
     .install-cmd code { overflow-wrap: anywhere; }
     button, .btn {
       font: inherit; cursor: pointer; border-radius: 8px; min-height: 44px; min-width: 44px;
-      padding: 10px 16px; font-weight: 600; border: 1px solid transparent;
+      max-width: 100%; padding: 10px 16px; font-weight: 600; border: 1px solid transparent;
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       text-decoration: none;
     }
@@ -106,6 +106,15 @@
     .toolbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 12px; margin-bottom: 16px;
+    }
+    .cat-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .cat-btn {
+      background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border);
+      border-radius: 999px; font-size: 0.9rem; padding: 8px 14px;
+    }
+    .cat-btn:hover { background: #e7e5e4; }
+    .cat-btn[aria-pressed="true"] {
+      background: var(--focus); color: #fff; border-color: var(--focus);
     }
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
     .tab-btn {
@@ -234,7 +243,7 @@
         <div class="stat"><strong>30 Laws + 35+ Papers</strong><span>CHI, CSCW, UIST, TOCHI &amp; 2024–2026 arXiv</span></div>
         <div class="stat"><strong>Live DOM &amp; OpenCV Probes</strong><span>Zero-dep WCAG 2.2 DOM probe &amp; screenshot decomposer</span></div>
         <div class="stat"><strong>8 UI Stack Adapters (--extend)</strong><span>shadcn, Tailwind, Bootstrap, MUI, AntD, SwiftUI, Flutter, ImGui</span></div>
-        <div class="stat"><strong>7 Stack Examples</strong><span>HTML, Bootstrap 5, shadcn, MUI, ImGui C++, SwiftUI, Flutter</span></div>
+        <div class="stat"><strong>19 Stack Examples</strong><span>12 languages &amp; frameworks across Web, Mobile, Desktop &amp; Rust</span></div>
       </div>
     </div>
 
@@ -282,21 +291,21 @@
     </section>
 
     <section id="components" aria-labelledby="components-title">
-      <h2 id="components-title">Copy-Paste Cross-Language Examples</h2>
+      <h2 id="components-title">Copy-Paste Cross-Framework Examples (19)</h2>
       <p class="section-desc">
-        Dependency-light reference components applying <code>lawofux</code> across Vanilla HTML, Bootstrap 5, React/shadcn, MUI, native C++20 Dear ImGui, SwiftUI, and Flutter.
+        Dependency-light reference components grouped into 5 chunks (Chunking + Hick's Law + Fitts's Law) across CSS/HTMX, React, Vue/Svelte/Angular, Mobile, and Desktop/Rust.
       </p>
 
+      <div class="cat-bar" role="group" aria-label="Component category">
+        <button type="button" class="cat-btn" aria-pressed="true" data-category="css-htmx">CSS &amp; HTMX (4)</button>
+        <button type="button" class="cat-btn" aria-pressed="false" data-category="react">React (5)</button>
+        <button type="button" class="cat-btn" aria-pressed="false" data-category="spa">Vue · Svelte · Angular (3)</button>
+        <button type="button" class="cat-btn" aria-pressed="false" data-category="mobile">Mobile (4)</button>
+        <button type="button" class="cat-btn" aria-pressed="false" data-category="desktop">Desktop &amp; Rust (3)</button>
+      </div>
+
       <div class="toolbar">
-        <div class="tabs" role="tablist" aria-label="Component language">
-          <button type="button" class="tab-btn" role="tab" aria-selected="true" aria-controls="code-display" tabindex="0" data-code="html">HTML + CSS</button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="code-display" tabindex="-1" data-code="bootstrap">Bootstrap 5</button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="code-display" tabindex="-1" data-code="shadcn">React / shadcn</button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="code-display" tabindex="-1" data-code="mui">MUI (React)</button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="code-display" tabindex="-1" data-code="imgui">Dear ImGui (C++20)</button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="code-display" tabindex="-1" data-code="swiftui">SwiftUI</button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="code-display" tabindex="-1" data-code="flutter">Flutter (Dart)</button>
-        </div>
+        <div class="tabs" id="framework-tabs" role="tablist" aria-label="Framework examples"></div>
         <div class="tabs">
           <button type="button" class="btn-secondary" id="copy-code">Copy Snippet</button>
           <a class="btn btn-secondary" id="view-source" href="https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/accessible-form-recovery.html">Full Source</a>
@@ -412,9 +421,19 @@
       },
     };
 
+    const REPO_BASE = 'https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/';
+    const CATEGORIES = {
+      'css-htmx': ['html', 'bootstrap', 'tailwind', 'htmx'],
+      react: ['shadcn', 'mui', 'antd', 'chakra', 'mantine'],
+      spa: ['vue', 'svelte', 'angular'],
+      mobile: ['swiftui', 'compose', 'flutter', 'reactnative'],
+      desktop: ['imgui', 'egui', 'qt'],
+    };
+
     const SNIPPETS = {
       html: {
-        url: 'https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/accessible-form-recovery.html',
+        label: 'HTML + CSS',
+        file: 'accessible-form-recovery.html',
         code: `<!-- Accessible error recovery: preserves valid inputs, >=44px targets, Postel phone normalization -->
 <div id="form-banner" class="banner" role="alert" aria-live="assertive" hidden></div>
 <form id="contact-form" novalidate>
@@ -427,7 +446,8 @@
 </form>`,
       },
       bootstrap: {
-        url: 'https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/bootstrap-billing-form.html',
+        label: 'Bootstrap 5',
+        file: 'bootstrap-billing-form.html',
         code: `<!-- Bootstrap 5: explicit .form-label, persistent .alert-danger (no toast-only error), unchecked add-on -->
 <div id="form-alert" class="alert alert-danger" role="alert" hidden></div>
 <form id="billing-form" novalidate>
@@ -444,8 +464,45 @@
   <button type="submit" class="btn btn-primary" id="pay-btn">Pay $49.00</button>
 </form>`,
       },
+      tailwind: {
+        label: 'Tailwind CSS v4',
+        file: 'tailwind-command-palette.html',
+        code: `<!-- Command Palette (Tailwind v4): native <dialog>, 3 chunked groups, >=44px min-h-11, safe danger focus -->
+<dialog id="palette" class="palette bg-surface border rounded-xl text-ink" aria-labelledby="palette-title">
+  <label for="cmd-search" class="text-sm font-medium text-ink">Filter commands</label>
+  <input id="cmd-search" type="text" role="combobox" aria-expanded="true" aria-controls="cmd-list"
+    aria-autocomplete="list" class="mt-1 w-full min-h-11 rounded-md border-control px-3 text-base" />
+  <p id="cmd-status" class="mt-1 text-xs text-muted tabular-nums" role="status" aria-live="polite"></p>
+  <div id="cmd-list" role="listbox" aria-label="Available commands" class="flex flex-col gap-2"></div>
+  <div id="danger-confirm" class="rounded-lg border border-danger bg-danger-soft p-3" role="region" hidden>
+    <p id="danger-copy" class="text-sm font-medium text-danger-ink m-0"></p>
+    <button id="danger-cancel" type="button" class="inline-flex min-h-11 min-w-11 px-4">Cancel</button>
+    <button id="danger-ok" type="button" class="inline-flex min-h-11 min-w-11 bg-danger text-white px-4">Confirm reset</button>
+  </div>
+</dialog>
+<!-- dialog.addEventListener('close', () => { clearDanger(); lastTrigger?.focus(); }); -->`,
+      },
+      htmx: {
+        label: 'HTMX',
+        file: 'htmx-inline-error-swap.html',
+        code: `<!-- HTMX Inline 422 Swap: preserves valid fields, hx-indicator + hx-disabled-elt, >=44px controls -->
+<section id="form-region" class="card" aria-labelledby="routing-heading">
+  <h1 id="routing-heading">Configure alert routing</h1>
+  <form action="/api/alerts/routing" method="post" hx-post="/api/alerts/routing"
+    hx-target="#form-region" hx-swap="outerHTML"
+    hx-indicator="#save-indicator" hx-disabled-elt="find button[type=submit]" novalidate>
+    <label for="alert-email">On-call email</label>
+    <input id="alert-email" name="alertEmail" type="email" autocomplete="email"
+      required aria-describedby="email-hint" />
+    <button type="submit" class="btn btn-primary">Save routing</button>
+    <span id="save-indicator" class="htmx-indicator" role="status" aria-live="polite">Saving...</span>
+  </form>
+</section>
+<!-- On HTTP 422, server swaps #form-region with preserved values, role="alert", and focuses first invalid field -->`,
+      },
       shadcn: {
-        url: 'https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/shadcn-ai-checkpoint.tsx',
+        label: 'shadcn/ui',
+        file: 'shadcn-ai-checkpoint.tsx',
         code: `// AgentCheckpointCard: scoping -> checkpoint -> executing -> done
 // Provenance badges (Vasconcelos 2023) + unchecked exceptions (Bucinca 2021) + Stop (Wang 2026)
 <section aria-label="Agent action checkpoint" className="rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm">
@@ -465,7 +522,8 @@
 </section>`,
       },
       mui: {
-        url: 'https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/mui-data-filter-bar.tsx',
+        label: 'MUI',
+        file: 'mui-data-filter-bar.tsx',
         code: `// DataFilterBar (MUI): >=44px IconButton targets, bounded facet Chips, persistent Alert Retry
 const touchTargetSx = { minWidth: 44, minHeight: 44 } as const;
 <TextField id="data-filter-search" label="Search records" value={state.query}
@@ -482,8 +540,200 @@ const touchTargetSx = { minWidth: 44, minHeight: 44 } as const;
   </Alert>
 )}`,
       },
+      antd: {
+        label: 'Ant Design v5',
+        file: 'antd-bulk-actions-table.tsx',
+        code: `// BulkActionsTable (Ant Design v5): >=44px targets, App.useApp().modal Cancel focus, preserved selectedKeys
+const touchBtnStyle: React.CSSProperties = { minHeight: 44, minWidth: 44 };
+const { modal } = App.useApp();
+modal.confirm({
+  title: \`Archive \${selectedCount} selected \${noun}?\`,
+  okText: \`Archive \${selectedCount} \${noun}\`, cancelText: 'Cancel', autoFocusButton: 'cancel',
+  okButtonProps: { danger: true, size: 'large', style: touchBtnStyle },
+  cancelButtonProps: { size: 'large', style: touchBtnStyle },
+  onOk: () => executeArchive(selectedIds),
+});
+{batchError && (
+  <Alert type="error" showIcon role="alert" message="Bulk archive did not complete" description={batchError}
+    action={<Button size="large" style={touchBtnStyle} onClick={() => executeArchive(selectedIds)}>Retry</Button>} />
+)}
+<Table<InvoiceRow> rowKey="id" size="middle" columns={columns} rowSelection={rowSelection} scroll={{ x: 'max-content' }} />`,
+      },
+      chakra: {
+        label: 'Chakra UI v3',
+        file: 'chakra-accessible-drawer.tsx',
+        code: `// WorkspaceSettingsDrawer (Chakra UI v3): dirty-state close guard, >=44px CloseButton, persistent Alert.Root
+const requestClose = () => {
+  if (saving) return;
+  if (isDirty) { setConfirmDiscard(true); queueMicrotask(() => keepEditingRef.current?.focus()); return; }
+  resetAndToggle(false);
+};
+<Drawer.Root open={open} onOpenChange={({ open: next }) => (next ? resetAndToggle(true) : requestClose())}>
+  <Drawer.CloseTrigger asChild><CloseButton size="md" minH="44px" minW="44px" aria-label="Close workspace settings" /></Drawer.CloseTrigger>
+  {confirmDiscard && isDirty && (
+    <Alert.Root status="warning" role="alert">
+      <Button ref={keepEditingRef} variant="outline" minH="44px" onClick={() => setConfirmDiscard(false)}>Keep editing</Button>
+      <Button colorPalette="red" minH="44px" onClick={() => resetAndToggle(false)}>Discard changes</Button>
+    </Alert.Root>
+  )}
+</Drawer.Root>`,
+      },
+      mantine: {
+        label: 'Mantine v7',
+        file: 'mantine-wizard-stepper.tsx',
+        code: `// CheckoutWizardStepper (Mantine v7): honest Step N of 3, lossless Back, unchecked add-on, persistent Alert
+<Text id="wizard-step-status" size="sm" fw={600} role="status" aria-live="polite" style={tabularStyle}>
+  {submittedTotal !== null ? \`Completed · Charged $\${submittedTotal.toFixed(2)}\` : \`Step \${step + 1} of \${TOTAL_STEPS}\`}
+</Text>
+<Stepper active={step} onStepClick={(next) => next < step && setStep(next)} allowNextStepsSelect={false}>
+  <Stepper.Step label="Workspace" description="Account identity">
+    <TextInput id="wiz-workspace" label="Workspace name" size="md" styles={{ input: { minHeight: 44 } }}
+      value={data.workspaceName} error={fieldErrors.workspaceName} />
+  </Stepper.Step>
+</Stepper>
+<Checkbox id="wiz-addon" size="md" checked={data.auditArchiveAddon}
+  label={\`Add 7-year audit receipt archive (+$\${addonPriceUsd.toFixed(2)} one-time, optional)\`} />
+{step > 0 && <Paper id="wiz-prior-summary" withBorder p="sm">Entered so far: {data.workspaceName.trim()}</Paper>}
+{submitError && <Alert color="red" role="alert" variant="light" title="Submission failed">{submitError}</Alert>}
+<Button type="button" variant="default" size="md" mih={44} disabled={step === 0} onClick={handleBack}>Back</Button>`,
+      },
+      vue: {
+        label: 'Vue / Nuxt UI',
+        file: 'vue-nuxtui-settings-form.vue',
+        code: `<!-- Workspace Settings (Vue 3 + Nuxt UI v3): HTTP 422 retention, nextTick focus, isolated UModal revoke -->
+<UAlert v-if="formError" color="error" variant="subtle" role="alert" title="Changes not saved" :description="formError" />
+<UForm :state="state" class="space-y-4" @submit="handleSubmit">
+  <UFormField label="Billing email" name="billingEmail" :error="fieldErrors.billingEmail" required>
+    <UInput id="field-billingEmail" v-model="state.billingEmail" type="email" autocomplete="email"
+      class="w-full" :ui="{ base: 'min-h-11' }" />
+  </UFormField>
+  <UButton type="submit" color="primary" :loading="saving" class="min-h-11 min-w-11 px-5">Save settings</UButton>
+</UForm>
+<USeparator class="my-6" />
+<UModal v-model:open="revokeModalOpen" title="Revoke production API key?"
+  description="Requests using this key will fail with HTTP 401 immediately. This cannot be undone.">
+  <UButton type="button" color="neutral" variant="outline" class="min-h-11 min-w-11" @click="revokeModalOpen = false">Cancel</UButton>
+  <UButton type="button" color="error" :loading="revoking" class="min-h-11 min-w-11" @click="confirmRevoke">Revoke key permanently</UButton>
+</UModal>`,
+      },
+      svelte: {
+        label: 'Svelte 5',
+        file: 'svelte-checkout-recovery.svelte',
+        code: `<!-- Transparent Checkout & 422 Recovery (Svelte 5 Runes): upfront shipping, Postel phone, Undo promo -->
+<script lang="ts">
+  let email = $state(''), phone = $state(''), warranty = $state(false);
+  let appliedPromo = $state<string | null>('SAVE10'), removedPromo = $state<string | null>(null);
+  let normalizedPhone = $derived.by(() => {
+    const d = phone.replace(/\\D/g, '');
+    return d.length === 10 ? \`+1 \${d.slice(0, 3)}-\${d.slice(3, 6)}-\${d.slice(6)}\` : null;
+  });
+  let total = $derived(BASE + SHIPPING + (warranty ? WARRANTY : 0) - discount);
+<\/script>
+{#if alertMsg}<div class="banner error" role="alert">{alertMsg}</div>{/if}
+{#if removedPromo}<button type="button" class="btn secondary" onclick={undoRemovePromo}>Undo</button>{/if}
+<input id="co-email" bind:this={emailEl} bind:value={email} type="email" required
+  aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'co-email-hint co-email-err' : 'co-email-hint'} />
+<label class="check"><input type="checkbox" bind:checked={warranty} /><span>Add optional 2-year extended warranty</span></label>`,
+      },
+      angular: {
+        label: 'Angular 19+',
+        file: 'angular-reactive-recovery-form.component.ts',
+        code: `// BillingRecoveryFormComponent (Angular 19+ Standalone): zero form.reset() on 422, signals + viewChild focus
+readonly seatCount = signal(3);
+readonly subtotal = computed(() => Math.max(1, this.seatCount()) * this.seatPrice);
+readonly emailInput = viewChild<ElementRef<HTMLInputElement>>('emailInput');
+readonly form = this.fb.group({
+  organization: this.fb.control('Northwind Labs', [Validators.required]),
+  billingEmail: this.fb.control('', [Validators.required, Validators.email]),
+  seats: this.fb.control(3, [Validators.required, Validators.min(1), Validators.max(250)]),
+});
+if (billingEmail.trim().toLowerCase() === 'taken@example.com') {
+  // Preserve valid controls on HTTP 422; never call form.reset().
+  this.form.controls.billingEmail.setErrors({ server: 'HTTP 422: Billing email already belongs to another account.' });
+  this.errorBanner.set('HTTP 422: Fix Billing email below. Organization name and seat count were preserved.');
+  return this.focusFirstInvalid();
+}`,
+      },
+      swiftui: {
+        label: 'SwiftUI',
+        file: 'swiftui-mobile-action-sheet.swift',
+        code: `// SubscriptionActionSheet (SwiftUI): FFitts + Apple HIG >=44pt targets, thumb-zone CTA, neutral cancel
+VStack(spacing: 12) {
+  Button(role: .destructive) { isConfirmingCancel = true } label: {
+    Text("Cancel Subscription")
+      .frame(maxWidth: .infinity, minHeight: targetHeight)
+      .contentShape(Rectangle())
+  }
+  .accessibilityLabel("Cancel \\(plan.planName) subscription")
+  Button(action: onKeepAndRenew) {
+    Text("Keep \\(plan.planName) (\\(plan.recurringPrice))")
+      .frame(maxWidth: .infinity, minHeight: targetHeight)
+      .contentShape(Rectangle())
+  }
+  .buttonStyle(.borderedProminent)
+  .accessibilityHint("Confirms your active plan and closes this sheet.")
+}`,
+      },
+      compose: {
+        label: 'Jetpack Compose',
+        file: 'compose-payment-sheet.kt',
+        code: `// PaymentConfirmSheet (Jetpack Compose + Material 3): >=48dp FFitts, biometric + password/passkey fallback
+var includeProtection by rememberSaveable { mutableStateOf(false) }
+val minTarget = Modifier.minimumInteractiveComponentSize().heightIn(min = 48.dp)
+ModalBottomSheet(onDismissRequest = onDismiss, containerColor = colors.surface) {
+  Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+    bannerError?.let { msg ->
+      Surface(color = colors.errorContainer, modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) { Text(msg, modifier = Modifier.padding(12.dp)) }
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+      Button(onClick = { onBiometricConfirm(totalUsd, includeProtection) }, modifier = minTarget) { Text("Pay $totalLabel with Biometrics") }
+      OutlinedButton(onClick = { onPasskeyConfirm(totalUsd, includeProtection) }, modifier = minTarget) { Text("Use Passkey") }
+      OutlinedButton(onClick = { usePasswordFallback = true }, modifier = minTarget) { Text("Use Password") }
+    }
+  }
+}`,
+      },
+      flutter: {
+        label: 'Flutter (Dart)',
+        file: 'flutter-checkout-confirm.dart',
+        code: `// CheckoutConfirmCard (Flutter Material 3): >=48dp targets, Semantics liveRegion, TextScaler-safe Wrap
+static const _targetStyle = ButtonStyle(
+  minimumSize: WidgetStatePropertyAll<Size>(Size(48, 48)),
+  tapTargetSize: MaterialTapTargetSize.padded,
+);
+if (_bannerError != null)
+  Semantics(liveRegion: true, container: true, child: Text(_bannerError!));
+TextField(
+  controller: _emailController, focusNode: _emailFocus,
+  decoration: InputDecoration(labelText: 'Receipt email', errorText: _emailError, border: const OutlineInputBorder()),
+);
+Wrap(spacing: 12, runSpacing: 12, children: [
+  FilledButton(style: _targetStyle, onPressed: _submitting ? null : _submit, child: Text('Confirm & Pay $totalLabel')),
+  OutlinedButton(style: _targetStyle, onPressed: _submitting ? null : widget.onCancel, child: const Text('Cancel')),
+]);`,
+      },
+      reactnative: {
+        label: 'React Native',
+        file: 'react-native-accessible-cart.tsx',
+        code: `// AccessibleCart (React Native): >=48pt + hitSlop, Flow + Undo banner, Reduce Motion, allowFontScaling
+useEffect(() => {
+  AccessibilityInfo.isReduceMotionEnabled().then((v) => { if (mounted) setReduceMotion(v); });
+  const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+  return () => { mounted = false; sub.remove(); };
+}, []);
+{removed && (
+  <View style={s.undoBanner} accessibilityLiveRegion="polite">
+    <Text allowFontScaling style={s.flexText}>Removed {removed.item.name}.</Text>
+    <Pressable onPress={undoRemove} hitSlop={8} accessibilityRole="button"
+      accessibilityLabel={\`Undo removing \${removed.item.name}\`} style={({ pressed }) => [s.btn, s.secondaryBtn, pressStyle(pressed)]}>
+      <Text allowFontScaling style={s.secondaryBtnText}>Undo</Text>
+    </Pressable>
+  </View>
+)}`,
+      },
       imgui: {
-        url: 'https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/imgui-inspector-panel.cpp',
+        label: 'Dear ImGui (C++20)',
+        file: 'imgui-inspector-panel.cpp',
         code: `// RenderAssetInspectorPanel (C++20 + Dear ImGui): DPI-scaled targets, Undo snapshot, isolated Danger Zone
 const float font_px = ImGui::GetFontSize();
 const float btn_h = std::max(ImGui::GetFrameHeight() * 1.35f, font_px * 2.0f);
@@ -502,47 +752,50 @@ if (!state.confirm_delete_open) {
   if (ImGui::Button("Cancel##delete_cancel", ImVec2(font_px * 6.0f, btn_h))) state.confirm_delete_open = false;
 }`,
       },
-      swiftui: {
-        url: 'https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/swiftui-mobile-action-sheet.swift',
-        code: `// SubscriptionActionSheet (SwiftUI): FFitts + Apple HIG >=44pt targets, thumb-zone CTA, neutral cancel
-VStack(spacing: 12) {
-  Button(role: .destructive) { isConfirmingCancel = true } label: {
-    Text("Cancel Subscription")
-      .frame(maxWidth: .infinity, minHeight: targetHeight)
-      .contentShape(Rectangle())
+      egui: {
+        label: 'egui (Rust)',
+        file: 'egui-inspector-panel.rs',
+        code: `// render_inspector_panel (Rust + egui): text-scaled targets, Option<AssetConfig> Undo, isolated Danger Zone
+let body_h = ui.text_style_height(&egui::TextStyle::Body);
+let btn_h = ui.spacing().interact_size.y.max(body_h * 2.0).max(32.0);
+if ui.add(egui::Button::new("Apply Defaults").min_size(Vec2::new(0.0, btn_h))).clicked() {
+  commit_undo(state, before.clone());
+  state.current.lod_bias = 0.0; state.current.compression_preset = 1;
+}
+if ui.add_enabled(state.undo_snapshot.is_some(), egui::Button::new("Undo").min_size(Vec2::new(body_h * 4.5, btn_h))).clicked() {
+  restore_undo(state);
+}
+ui.add_space(gap_y * 1.5); ui.separator(); ui.strong("Danger Zone");
+ui.push_id("danger_zone_confirm", |ui| {
+  if !state.confirm_delete_open {
+    if ui.add_enabled(!state.job_running, egui::Button::new("Delete Asset...").min_size(Vec2::new(0.0, btn_h))).clicked() { state.confirm_delete_open = true; }
   }
-  .accessibilityLabel("Cancel \\(plan.planName) subscription")
-  Button(action: onKeepAndRenew) {
-    Text("Keep \\(plan.planName) (\\(plan.recurringPrice))")
-      .frame(maxWidth: .infinity, minHeight: targetHeight)
-      .contentShape(Rectangle())
-  }
-  .buttonStyle(.borderedProminent)
-  .accessibilityHint("Confirms your active plan and closes this sheet.")
-}`,
+});`,
       },
-      flutter: {
-        url: 'https://github.com/CycleChain/lawofux-skill/blob/main/examples/components/flutter-checkout-confirm.dart',
-        code: `// CheckoutConfirmCard (Flutter Material 3): >=48dp targets, Semantics liveRegion, TextScaler-safe Wrap
-static const _targetStyle = ButtonStyle(
-  minimumSize: WidgetStatePropertyAll<Size>(Size(48, 48)),
-  tapTargetSize: MaterialTapTargetSize.padded,
-);
-if (_bannerError != null)
-  Semantics(liveRegion: true, container: true, child: Text(_bannerError!));
-TextField(
-  controller: _emailController, focusNode: _emailFocus,
-  decoration: InputDecoration(labelText: 'Receipt email', errorText: _emailError, border: const OutlineInputBorder()),
-);
-Wrap(spacing: 12, runSpacing: 12, children: [
-  FilledButton(style: _targetStyle, onPressed: _submitting ? null : _submit, child: Text('Confirm & Pay $totalLabel')),
-  OutlinedButton(style: _targetStyle, onPressed: _submitting ? null : widget.onCancel, child: const Text('Cancel')),
-]);`,
+      qt: {
+        label: 'Qt 6 / QML',
+        file: 'qt-qml-destructive-confirm.qml',
+        code: `// Asset Inspector & Safe Destructive Confirm (Qt 6 / QML): >=44px targets, root.palette, Accessible.*
+Pane {
+  id: root; padding: 16; focus: true
+  Accessible.role: Accessible.Pane; Accessible.name: "Asset Inspector"
+  Keys.onEscapePressed: (event) => {
+    if (root.confirmDeleteOpen) { root.confirmDeleteOpen = false; root.statusMessage = "Deletion cancelled."; event.accepted = true }
+  }
+  Button { text: "Apply"; highlighted: true; implicitHeight: 44; onClicked: root.applyChanges() }
+  Button { text: "Undo"; enabled: root.undoSnapshot !== null; implicitHeight: 44; onClicked: root.undoChanges() }
+  ProgressBar { from: 0; to: Math.max(1, root.jobTotalSteps); value: root.jobStep; indeterminate: root.jobTotalSteps <= 0 }
+  Rectangle { Layout.fillWidth: true; Layout.topMargin: 16; implicitHeight: 1; color: root.palette.mid }
+  Label { text: "Danger Zone"; font.bold: true; color: root.palette.windowText; Accessible.role: Accessible.Heading }
+  Button { visible: root.confirmDeleteOpen; text: "Confirm Delete"; implicitHeight: 44; onClicked: root.deleteConfirmed(root.assetName) }
+  Button { visible: root.confirmDeleteOpen; text: "Cancel"; implicitHeight: 44; onClicked: root.confirmDeleteOpen = false }
+}`,
       },
     };
 
     let currentScenario = 'checkout';
     let currentMode = 'before';
+    let currentCategory = 'css-htmx';
     let currentCode = 'html';
 
     function renderSandbox() {
@@ -631,7 +884,30 @@ Wrap(spacing: 12, runSpacing: 12, children: [
     function renderCode() {
       const item = SNIPPETS[currentCode];
       document.getElementById('code-display').textContent = item.code;
-      document.getElementById('view-source').href = item.url;
+      document.getElementById('view-source').href = REPO_BASE + item.file;
+    }
+
+    function renderCategoryTabs() {
+      const keys = CATEGORIES[currentCategory];
+      const host = document.getElementById('framework-tabs');
+      host.innerHTML = '';
+      keys.forEach((key) => {
+        const active = key === currentCode;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tab-btn';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', String(active));
+        btn.setAttribute('aria-controls', 'code-display');
+        btn.setAttribute('tabindex', active ? '0' : '-1');
+        btn.dataset.code = key;
+        btn.textContent = SNIPPETS[key].label;
+        host.appendChild(btn);
+      });
+      wireTablist('#framework-tabs [data-code]', (btn) => {
+        currentCode = btn.dataset.code;
+        renderCode();
+      });
     }
 
     function wireTablist(selector, onActivate) {
@@ -686,10 +962,20 @@ Wrap(spacing: 12, runSpacing: 12, children: [
 
     document.getElementById('run-probe-btn').addEventListener('click', runProbeNow);
 
-    wireTablist('[data-code]', (btn) => {
-      currentCode = btn.dataset.code;
-      renderCode();
+    document.querySelectorAll('[data-category]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentCategory = btn.dataset.category;
+        document.querySelectorAll('[data-category]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        currentCode = CATEGORIES[currentCategory][0];
+        renderCategoryTabs();
+        renderCode();
+      });
     });
+
+    renderCategoryTabs();
+    renderCode();
 
     document.getElementById('copy-install').addEventListener('click', async (e) => {
       try {
@@ -709,7 +995,6 @@ Wrap(spacing: 12, runSpacing: 12, children: [
 
     window.addEventListener('load', () => {
       renderSandbox();
-      renderCode();
     });
   </script>
 </body>

@@ -1,0 +1,140 @@
+<!--
+  lawofux Example — HTMX Inline HTTP 422 Error Swap (HTML + CSS + HTMX + offline progressive fallback)
+  Before: full-page reload or empty 422 swap wiping form inputs, silent submit allowing duplicate clicks, toast-only errors.
+  Principles: Doherty Threshold (honest inline hx-indicator + hx-disabled-elt), Working Memory, Peak-End Rule, Fitts's Law (>=44x44px), WCAG 2.2 AA.
+  Production: include htmx.org@2; when opened offline without HTMX, the progressive script mirrors the server 422 outerHTML swap.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alert Routing — HTMX Inline 422 Swap (lawofux)</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: 12px; font: 16px/1.5 system-ui, -apple-system, sans-serif; color: #0f172a; background: #f8fafc; }
+    .container { max-width: 460px; width: 100%; margin: 16px auto; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; }
+    h1 { margin: 0 0 6px; font-size: 1.35rem; line-height: 1.25; }
+    .lead, .hint { color: #475569; } /* 7.5:1 on #fff */
+    .lead { margin: 0 0 16px; font-size: 0.9375rem; }
+    .field { margin-bottom: 16px; } label { display: block; margin-bottom: 6px; font-weight: 600; }
+    input { width: 100%; min-height: 44px; padding: 10px 12px; font: inherit; color: #0f172a; background: #fff; border: 1.5px solid #475569; border-radius: 8px; }
+    input[aria-invalid="true"] { border-color: #b91c1c; background: #fef2f2; }
+    .hint { margin: 6px 0 0; font-size: 0.875rem; }
+    .error-msg { margin: 4px 0 0; font-size: 0.875rem; font-weight: 500; color: #b91c1c; } /* 6.4:1 */
+    .alert { padding: 12px 14px; margin-bottom: 16px; border-radius: 8px; border: 1.5px solid; font-size: 0.9375rem; overflow-wrap: anywhere; }
+    .alert-error { color: #991b1b; background: #fef2f2; border-color: #b91c1c; } /* 7.5:1 */
+    .alert-success { color: #166534; background: #f0fdf4; border-color: #15803d; } /* 6.8:1 */
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+    .btn { min-height: 44px; min-width: 44px; padding: 10px 16px; font: inherit; font-weight: 600; border-radius: 8px; cursor: pointer; border: 1.5px solid transparent; transition: background-color 140ms ease; }
+    .btn-primary { color: #fff; background: #1d4ed8; border-color: #1d4ed8; } /* 6.7:1 */
+    .btn-primary:hover { background: #1e40af; }
+    .btn-primary:disabled { background: #334155; border-color: #334155; color: #fff; cursor: wait; } /* >12:1 */
+    .btn-secondary { color: #1e293b; background: #fff; border-color: #475569; } /* 14.6:1 */
+    .btn-secondary:hover { background: #f1f5f9; }
+    .htmx-indicator { display: none; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px; font-size: 0.875rem; font-weight: 600; color: #1e3a8a; background: #eff6ff; } /* 9.2:1 */
+    .htmx-indicator.htmx-request { display: inline-flex; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #1d4ed8; animation: pulse 900ms ease-in-out infinite; }
+    input:focus-visible, .btn:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+    code { overflow-wrap: anywhere; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section id="form-region" class="card" aria-labelledby="routing-heading">
+      <h1 id="routing-heading">Configure alert routing</h1>
+      <p class="lead">Server HTTP 422 partials swap inline while preserving every valid field.</p>
+      <form action="/api/alerts/routing" method="post" hx-post="/api/alerts/routing" hx-target="#form-region" hx-swap="outerHTML"
+        hx-indicator="#save-indicator" hx-disabled-elt="find button[type=submit]" novalidate>
+        <div class="field">
+          <label for="team-name">Team name</label>
+          <input id="team-name" name="teamName" type="text" value="Platform Ops" autocomplete="organization" required aria-describedby="team-hint" />
+          <p id="team-hint" class="hint">Shown in pager escalations and incident summaries.</p>
+        </div>
+        <div class="field">
+          <label for="alert-email">On-call email</label>
+          <input id="alert-email" name="alertEmail" type="email" autocomplete="email" required aria-describedby="email-hint" />
+          <p id="email-hint" class="hint">Submit <code>taken@example.com</code> or click Simulate 422 swap.</p>
+        </div>
+        <div class="field">
+          <label for="threshold">Error threshold (events/min)</label>
+          <input id="threshold" name="threshold" type="number" min="1" max="10000" value="50" required aria-describedby="threshold-hint" />
+          <p id="threshold-hint" class="hint">Alerts fire only after exceeding this per-minute count.</p>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Save routing</button>
+          <button type="button" class="btn btn-secondary" data-sim-422>Simulate 422 swap</button>
+          <span id="save-indicator" class="htmx-indicator" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span>Saving...</span>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    // Offline progressive fallback: mirrors HTMX HTTP 422 outerHTML partial swap when htmx.org is absent.
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const FIELDS = [
+      { key: 'teamName', id: 'team-name', label: 'Team name', type: 'text', extra: 'autocomplete="organization"', hintId: 'team-hint', errId: 'team-err', hint: 'Shown in pager escalations and incident summaries.' },
+      { key: 'alertEmail', id: 'alert-email', label: 'On-call email', type: 'email', extra: 'autocomplete="email"', hintId: 'email-hint', errId: 'email-err', hint: 'Submit <code>taken@example.com</code> or click Simulate 422 swap.' },
+      { key: 'threshold', id: 'threshold', label: 'Error threshold (events/min)', type: 'number', extra: 'min="1" max="10000"', hintId: 'threshold-hint', errId: 'threshold-err', hint: 'Alerts fire only after exceeding this per-minute count.' },
+    ];
+
+    function renderPartial({ values, errors = {}, banner = null }) {
+      const alertHtml = banner
+        ? `<div class="alert ${banner.tone === 'success' ? 'alert-success' : 'alert-error'}" role="${banner.tone === 'success' ? 'status' : 'alert'}">${esc(banner.text)}</div>`
+        : '';
+      const fieldsHtml = FIELDS.map((f) => {
+        const msg = errors[f.key];
+        const desc = msg ? `${f.hintId} ${f.errId}` : f.hintId;
+        return `<div class="field"><label for="${f.id}">${f.label}</label>` +
+          `<input id="${f.id}" name="${f.key}" type="${f.type}" value="${esc(values[f.key])}" ${f.extra} required aria-invalid="${msg ? 'true' : 'false'}" aria-describedby="${desc}" />` +
+          `<p id="${f.hintId}" class="hint">${f.hint}</p>${msg ? `<p id="${f.errId}" class="error-msg">${esc(msg)}</p>` : ''}</div>`;
+      }).join('');
+      return `<section id="form-region" class="card" aria-labelledby="routing-heading"><h1 id="routing-heading">Configure alert routing</h1>` +
+        `<p class="lead">Server HTTP 422 partials swap inline while preserving every valid field.</p>${alertHtml}` +
+        `<form action="/api/alerts/routing" method="post" hx-post="/api/alerts/routing" hx-target="#form-region" hx-swap="outerHTML" hx-indicator="#save-indicator" hx-disabled-elt="find button[type=submit]" novalidate>` +
+        `${fieldsHtml}<div class="actions"><button type="submit" class="btn btn-primary">Save routing</button>` +
+        `<button type="button" class="btn btn-secondary" data-sim-422>Simulate 422 swap</button>` +
+        `<span id="save-indicator" class="htmx-indicator" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span>Saving...</span></div></form></section>`;
+    }
+
+    async function swapFromServer(values, delayMs = 150) {
+      const region = document.getElementById('form-region'), btn = region?.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      document.getElementById('save-indicator')?.classList.add('htmx-request');
+      region?.setAttribute('aria-busy', 'true');
+      if (delayMs > 0) await new Promise((r) => setTimeout(r, delayMs));
+
+      const errors = {};
+      if (!values.teamName.trim()) errors.teamName = 'Enter a team name.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.alertEmail.trim())) errors.alertEmail = 'Enter a valid on-call email address.';
+      else if (values.alertEmail.trim().toLowerCase() === 'taken@example.com') errors.alertEmail = 'This on-call alias is archived and cannot receive alerts.';
+      const n = Number(values.threshold);
+      if (!Number.isFinite(n) || n < 1 || n > 10000) errors.threshold = 'Enter a threshold between 1 and 10000.';
+
+      const invalid = FIELDS.find((f) => errors[f.key]);
+      const banner = invalid
+        ? { tone: 'error', text: 'HTTP 422: Fix the highlighted field below. Valid inputs were preserved by the server swap.' }
+        : { tone: 'success', text: `Saved alert routing for ${values.teamName.trim()} (${values.threshold}/min) to ${values.alertEmail.trim()}.` };
+      document.getElementById('form-region').outerHTML = renderPartial({ values, errors, banner });
+      if (invalid) document.getElementById(invalid.id)?.focus();
+    }
+
+    document.addEventListener('submit', (e) => {
+      if (typeof window.htmx !== 'undefined' || !e.target.closest('#form-region')) return;
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      void swapFromServer({ teamName: fd.get('teamName') || '', alertEmail: fd.get('alertEmail') || '', threshold: fd.get('threshold') || '' });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-sim-422]')) return;
+      const fd = new FormData(document.querySelector('#form-region form'));
+      void swapFromServer({ teamName: (fd.get('teamName') || '').trim() || 'Platform Ops', alertEmail: 'taken@example.com', threshold: (fd.get('threshold') || '').trim() || '50' }, 0);
+    });
+  </script>
+</body>
+</html>

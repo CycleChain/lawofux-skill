@@ -17,7 +17,7 @@ Adapts [`lawofux`](../SKILL.md) audits and implementations to Ant Design v5 (Rea
 | Touch & icon hit targets | `Button` / `Input` `middle` (`32px`) or `large` (`40–44 px` touch) + `aria-label` | Ensures `≥ 24×24 px` AA (`44×44 px` touch) targets and readable icon buttons (Fitts's Law / FFitts, WCAG 2.2 SC 2.5.8). |
 | Persistent blocking errors | `<Alert type="error" showIcon />` inline or at form top | Never rely on `message.error` or `notification.error` alone for blocking failures (Selective Attention). |
 | Semantic theme tokens | `ConfigProvider` tokens via `theme.useToken()` (`colorTextSecondary`, `colorError`, `colorBorder`) | Maintains light/dark algorithm parity without hardcoded hex values. |
-| Enterprise data tables | `Table` with `scroll={{ x: 'max-content' }}`, `tabular-nums`, sticky-header focus clearance | Prevents page overflow at narrow widths and avoids obscured keyboard focus under sticky headers. |
+| Enterprise data tables | `Table` with `scroll={{ x: 'max-content' }}`, `tabular-nums`, sticky-header focus clearance | Prevents page overflow at narrow widths and avoids obscured keyboard focus under sticky headers; see [`antd-bulk-actions-table.tsx`](../examples/components/antd-bulk-actions-table.tsx). |
 
 Minimal accessible error, form field, and touch icon pattern:
 

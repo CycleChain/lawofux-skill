@@ -411,6 +411,39 @@ function validateExtensions() {
   return adapterCount;
 }
 
+// 7. Validate every file in examples/components/ is referenced in examples/README.md
+function validateExamplesCatalog() {
+  const componentsDir = path.join(ROOT, 'examples', 'components');
+  const examplesReadmePath = path.join(ROOT, 'examples', 'README.md');
+  if (!fs.existsSync(componentsDir)) {
+    fail('Missing examples/components/ directory');
+    return 0;
+  }
+
+  const readmeText = fs.existsSync(examplesReadmePath)
+    ? stripFencedCode(fs.readFileSync(examplesReadmePath, 'utf8'))
+    : '';
+  if (!readmeText) {
+    fail('Missing or empty examples/README.md');
+  }
+
+  let componentCount = 0;
+  for (const entry of fs.readdirSync(componentsDir, { withFileTypes: true })) {
+    if (!entry.isFile() || entry.name.startsWith('.')) continue;
+    componentCount += 1;
+    const linkRe = new RegExp(`\\]\\(components/${escapeRegExp(entry.name)}(?:[#\\s][^)]*)?\\)`);
+    if (!linkRe.test(readmeText)) {
+      fail(
+        `Example component examples/components/${entry.name} is not linked in examples/README.md as (components/${entry.name})`,
+      );
+    }
+  }
+  if (componentCount === 0) {
+    fail('examples/components/ must contain at least one component example');
+  }
+  return componentCount;
+}
+
 const allFiles = walkFiles(ROOT);
 validateSkillFrontmatter();
 validateOpenAiYaml();
@@ -418,6 +451,7 @@ validateHygiene(allFiles);
 const { mdFiles, linksChecked } = validateMarkdownLinks(allFiles);
 const evalCount = validateEvalCases();
 const extensionCount = validateExtensions();
+const componentCount = validateExamplesCatalog();
 
 if (errors.length > 0) {
   console.error(`Skill validation FAILED (${errors.length} error${errors.length === 1 ? '' : 's'}):`);
@@ -428,5 +462,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `Skill validation PASSED: ${allFiles.length} files, ${mdFiles} markdown docs, ${linksChecked} relative links, ${evalCount} eval cases, ${extensionCount} extensions.`,
+  `Skill validation PASSED: ${allFiles.length} files, ${mdFiles} markdown docs, ${linksChecked} relative links, ${evalCount} eval cases, ${extensionCount} extensions, ${componentCount} components.`,
 );

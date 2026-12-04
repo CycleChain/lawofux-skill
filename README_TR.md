@@ -43,17 +43,10 @@
 ├── docs/
 │   └── index.html                            # GitHub Pages etkileşimli Önce/Sonra vitrini ve canlı DOM sondası
 ├── examples/
-│   ├── README.md                             # Örnek denetim ve çok-dilli kopyala-yapıştır bileşen dizini
+│   ├── README.md                             # Örnek denetim ve 19 çok-çerçeveli kopyala-yapıştır bileşen dizini
 │   ├── checkout-audit.md                     # Uçtan uca sentetik ödeme akışı denetimi, kod yaması ve kabul ölçütleri
 │   ├── ai-assistant-audit.md                 # Uçtan uca sentetik AI ajan arayüzü denetimi ve kontrol noktası tasarımı
-│   └── components/
-│       ├── accessible-form-recovery.html     # Tek dosya HTML/CSS/JS hata koruyan erişilebilir form
-│       ├── bootstrap-billing-form.html       # Tek dosya Bootstrap 5 fatura formu ve HTTP 422 toparlanması
-│       ├── shadcn-ai-checkpoint.tsx          # React/Tailwind shadcn tarzı 4 durumlu AI ajan onay kapısı
-│       ├── mui-data-filter-bar.tsx           # React/MUI kalıcı Alert ve 44px hedefli yüzlü filtre çubuğu
-│       ├── imgui-inspector-panel.cpp         # C++20 Dear ImGui DPI ölçekli araç paneli, Undo ve Danger Zone
-│       ├── swiftui-mobile-action-sheet.swift # SwiftUI 44pt FFitts/HIG başparmak bölgesi eylem ekranı
-│       └── flutter-checkout-confirm.dart     # Flutter Material 3 48dp ödeme onayı ve liveRegion hata kurtarma
+│   └── components/                           # 19 bağımsız UI bileşeni (CSS/HTMX, React, Vue/Svelte/Angular, Mobil, Masaüstü/Rust)
 ├── evals/
 │   └── cases.json                            # Tetikleme, tetiklememe, uzantı ve epistemik kırmızı çizgi senaryoları (18)
 ├── extensions/
@@ -168,19 +161,20 @@ Bağımlılıksız birim testlerini, OpenCV sonda testlerini ve depo doğrulamas
 node --test scripts/dom_ux_probe.test.mjs && python3 -m unittest scripts/test_ui_vision_probe.py && node scripts/validate_skill.mjs
 ```
 
-## Uçtan Uca Örnekler ve Çok-Dilli Bileşenler
+## Uçtan Uca Örnekler ve 19 Çok-Çerçeveli Bileşen
 
-Tüm örnekler [examples/README.md](examples/README.md) dizininde, canlı etkileşimli vitrin https://cyclechain.github.io/lawofux-skill/ adresindedir:
+Tüm doğrulama notları [examples/README.md](examples/README.md) dizininde, canlı etkileşimli vitrin https://cyclechain.github.io/lawofux-skill/ adresindedir:
 
 - [E-Ticaret Ödeme Akışı Denetimi](examples/checkout-audit.md) — gizli abonelik ücreti, sahte geri sayım, `18×18 px` kapatma ikonu, hatada form sıfırlama ve confirmshaming → tam `lawofux` denetimi ve kod yaması.
 - [AI Operasyon Asistanı Denetimi](examples/ai-assistant-audit.md) — onaysız dış eylem, kaynaksız özet, durdurma/geri alma eksikliği ve dalkavuk yönlendirme → kontrol noktalı durum tasarımı.
-- [HTML/CSS Erişilebilir Form Kurtarma](examples/components/accessible-form-recovery.html) — sunucu hatasında geçerli girdileri koruyan tek dosya HTML/CSS/JS form (`1280px` ve `320px` canlı sonda `0` hata).
-- [Bootstrap 5 Fatura Formu Kurtarma](examples/components/bootstrap-billing-form.html) — açık `.form-label`, işaretsiz isteğe bağlı eklenti, `44×44 px` hedefler ve kalıcı `.alert-danger` ile HTTP 422 toparlanması.
-- [React / shadcn AI Onay Kapısı](examples/components/shadcn-ai-checkpoint.tsx) — kaynak rozetli, bilişsel zorlamalı, Durdur ve Geri Al destekli 4 durumlu kopyala-yapıştır bileşen.
-- [React / MUI Yüzlü Veri Filtre Çubuğu](examples/components/mui-data-filter-bar.tsx) — sınırlı filtreler, aktif `Chip`ler ve Tümünü Temizle, `44×44 px` `IconButton` hedefleri, `tabular-nums` durum satırı ve girdi koruyan kalıcı `<Alert>` Yeniden Dene.
-- [Dear ImGui C++20 Araç Paneli](examples/components/imgui-inspector-panel.cpp) — DPI ölçekli Fitts hedefleri, Undo anlık görüntüsü, engellemesiz durum çubuğu ve ayrılmış Danger Zone.
-- [SwiftUI Mobil Eylem Ekranı](examples/components/swiftui-mobile-action-sheet.swift) — FFitts + Apple HIG `>= 44×44 pt` hedefler, başparmak bölgesi birincil eylem ve Dynamic Type / VoiceOver etiketleri.
-- [Flutter Material 3 Ödeme Onayı](examples/components/flutter-checkout-confirm.dart) — Material 3 `>= 48×48 dp` hedefler, `TextScaler` güvenli `Wrap` akışı, `Semantics(liveRegion: true)` hata kurtarma, şeffaf toplam ve tarafsız İptal.
+
+| Kategori | Bağımsız Bileşenler (19) | Temel UX Odağı |
+| --- | --- | --- |
+| **Web — CSS ve HTMX (4)** | [HTML/CSS Form](examples/components/accessible-form-recovery.html), [Bootstrap 5 Fatura](examples/components/bootstrap-billing-form.html), [Tailwind Komut Paleti](examples/components/tailwind-command-palette.html), [HTMX 422 Swap](examples/components/htmx-inline-error-swap.html) | Girdi koruyan HTTP 422 kurtarma, yerel `<dialog>`, gruplu komutlar, `hx-indicator`, `≥ 44px` hedefler |
+| **Web — React UI (5)** | [shadcn AI Onayı](examples/components/shadcn-ai-checkpoint.tsx), [MUI Filtre](examples/components/mui-data-filter-bar.tsx), [AntD Toplu Tablo](examples/components/antd-bulk-actions-table.tsx), [Chakra Çekmece](examples/components/chakra-accessible-drawer.tsx), [Mantine Adım Sihirbazı](examples/components/mantine-wizard-stepper.tsx) | Ajan onay kapısı, sınırlı filtreler, güvenli toplu arşiv, kaydedilmemiş değişiklik koruması, kayıpsız adımlar |
+| **Web — Vue, Svelte ve Angular (3)** | [Vue / Nuxt UI Ayarlar](examples/components/vue-nuxtui-settings-form.vue), [Svelte 5 Ödeme](examples/components/svelte-checkout-recovery.svelte), [Angular 19+ Form](examples/components/angular-reactive-recovery-form.component.ts) | Reaktif 422 koruması + ilk hatalı alana odak, Postel normalleştirme + Geri Al, şeffaf `tabular-nums` tutar |
+| **Mobil — Yerel ve Çapraz Platform (4)** | [SwiftUI Ekran](examples/components/swiftui-mobile-action-sheet.swift), [Jetpack Compose Ödeme](examples/components/compose-payment-sheet.kt), [Flutter M3 Onay](examples/components/flutter-checkout-confirm.dart), [React Native Sepet](examples/components/react-native-accessible-cart.tsx) | FFitts `≥ 44pt`/`48dp` hedefler, Dynamic Type / `%200` yazı ölçeği, biyometrik+parola yedeği, Akış + Geri Al |
+| **Masaüstü ve Immediate-Mode (3)** | [Dear ImGui (C++20)](examples/components/imgui-inspector-panel.cpp), [egui (Rust)](examples/components/egui-inspector-panel.rs), [Qt 6 / QML](examples/components/qt-qml-destructive-confirm.qml) | DPI/metin ölçekli hedefler, Undo anlık görüntüsü, dürüst adım ilerlemesi + İptal, ayrılmış Danger Zone |
 
 ## Katkı ve Dil Politikası
 

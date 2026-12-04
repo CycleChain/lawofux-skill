@@ -17,7 +17,7 @@ Adapts [`lawofux`](../SKILL.md) audits and implementations to bare Tailwind CSS 
 | Semantic theme tokens | `@theme` / CSS variable utilities (`bg-surface`, `text-muted`, `border-edge`) | Beats arbitrary hex (`bg-[#...]`) for light/dark parity and contrast tuning. |
 | Reduced motion | `motion-reduce:transition-none motion-reduce:animate-none` | Stops non-essential motion cleanly when OS reduced motion is active. |
 | Zoom & `320px` reflow | `rem`-based spacing (`p-4`, `gap-3`), `max-w-full`, `text-base` floor | Prevents horizontal overflow and clipping at `200%` text zoom and `320px` width. |
-| Native semantics (no JS library) | `<dialog>`, `<details>`/`<summary>`, `<label for>`, `role="alert"` | Keeps focus, Escape dismissal, and screen-reader roles intact without clickable `<div>` widgets. |
+| Native semantics (no JS library) | `<dialog>`, `<details>`/`<summary>`, `<label for>`, `role="alert"` | Keeps focus, Escape dismissal, and screen-reader roles intact without clickable `<div>` widgets; see [`tailwind-command-palette.html`](../examples/components/tailwind-command-palette.html). |
 
 Minimal accessible native control + touch target pattern:
 
