@@ -1,187 +1,124 @@
-# Algı, zihinsel modeller ve yalınlık
+# Perception, Mental Models, and Simplicity
 
-Bu referansta **Kaynak özeti**, ilgili sayfanın kısa açıklamasıdır. **Uygula**, **Sınır / yanlış yorum** ve **Denetle ve doğrula** bölümlerindeki arayüz örnekleri ve ölçüm önerileri bu skill için hazırlanmış özgün uygulama sentezidir; kaynakta raporlanmış deney sonucu veya zorunlu standart olarak sunulmaz. İlkeleri hedef kullanıcı, görev ve bağlamla değerlendir. İnceleme: 15 Kasım 2026.
+**Scope & epistemic note:** Reviewed **November 15, 2026**. **Source summary** briefly describes each source page. **Apply**, **Boundary / misreading**, **Audit & verify**, and article syntheses are original application guidance created for this skill—never present them as experiments reported in the source or mandatory standards. Evaluate principles against target user, task, and context.
 
-## İçindekiler
+## Contents
 
-- [Jakob’s Law](#jakobs-law)
+- [Jakob's Law](#jakobs-law)
 - [Law of Common Region](#law-of-common-region)
 - [Law of Proximity](#law-of-proximity)
-- [Law of Prägnanz](#law-of-prägnanz)
+- [Law of Pragnanz](#law-of-pragnanz)
 - [Law of Similarity](#law-of-similarity)
 - [Law of Uniform Connectedness](#law-of-uniform-connectedness)
 - [Mental Model](#mental-model)
-- [Miller’s Law](#millers-law)
-- [Occam’s Razor](#occams-razor)
+- [Miller's Law](#millers-law)
+- [Occam's Razor](#occams-razor)
 - [Paradox of the Active User](#paradox-of-the-active-user)
-- [Familiar vs Novel](#familiar-vs-novel)
-- [Onboarding for Active Users](#onboarding-for-active-users)
-- [Designing with Occam’s Razor](#designing-with-occams-razor)
+- [Article: Familiar vs Novel](#article-familiar-vs-novel)
+- [Article: Onboarding for Active Users](#article-onboarding-for-active-users)
+- [Article: Designing with Occam's Razor](#article-designing-with-occams-razor)
+- [Article: The Psychology of Design](#article-the-psychology-of-design)
 
-## Jakob’s Law
+## Jakob's Law
 
-**Kaynak özeti:** Kullanıcılar tanıdıkları sistemlerden edindikleri davranış beklentilerini benzer ürünlere taşır.
-
-**Uygula:**
-
-1. Navigasyon, geri dönme, arama ve form kontrollerini hedef platformun tanıdık davranışıyla eşleştir; görünüm değiştiğinde kontrolün anlamını koru.
-2. Yeni etkileşim önerisinde sağlayacağı görev faydasını ve öğrenme maliyetini yaz; büyük geçişlerde önizleme veya aşamalı geçişi değerlendir.
-
-**Sınır / yanlış yorum:** Yenilik yasak değildir. Tanıdıklık hedef kitleye bağlıdır; rakibin hatasını kopyalamak ya da her üründe eski sürümü zorunlu tutmak bu ilkeden çıkmaz.
-
-**Denetle ve doğrula:** Kullanıcı kontrolü kullanmadan önce sonucu doğru tahmin ediyor mu? Yeni ve deneyimli kullanıcıları ayrı değerlendir; ilk doğru eylem oranı, görev başarısı ve geri dönüş hatalarını karşılaştır.
-
-**Kaynak:** [Jakob’s Law](https://lawsofux.com/jakobs-law/); [Familiar vs Novel](https://lawsofux.com/articles/2024/familiar-vs-novel/).
+- **Source summary:** Users transfer behavioral expectations formed on familiar systems to similar products.
+- **Apply:** Match navigation, back behavior, search, and form controls to target-platform conventions; preserve control meaning when visual styling changes. For novel interactions, state the expected task gain and learning cost; consider previews or phased transitions for major shifts.
+- **Boundary / misreading:** Novelty is not forbidden. Familiarity depends on the target audience; this principle does not justify copying a competitor's mistakes or preserving legacy versions unconditionally.
+- **Audit & verify:** Ask *"Do users predict a control's outcome accurately before using it?"* Evaluate novice and experienced users separately; compare first-action accuracy, task success, and backtracking errors.
+- **Sources:** [Jakob's Law](https://lawsofux.com/jakobs-law/); [Familiar vs Novel](https://lawsofux.com/articles/2024/familiar-vs-novel/).
 
 ## Law of Common Region
 
-**Kaynak özeti:** Ortak bir sınır veya zemin içinde bulunan öğeler ilişkili bir grup olarak algılanabilir.
-
-**Uygula:**
-
-1. Bir kaydın başlık, veri ve eylemlerini aynı kavramsal kapsayıcıda tut; ayrı kayıtların eylemlerini belirsiz ortak alana yerleştirme.
-2. Önce boşluk ve başlıkla gruplamayı dene; ilişki hâlâ belirsizse sınır veya ortak zemin ekle.
-
-**Sınır / yanlış yorum:** Çok sayıda iç içe kutu kalabalık yaratabilir. Görsel kapsayıcı programatik grup anlamına gelmez; başlık, liste, alan grubu ve erişilebilir adlandırmayı ayrıca doğrula. Tarihsel Gestalt ilkelerinin tümünü tek döneme atfetme; Common Region sonraki araştırmalarda da geliştirilmiştir.
-
-**Denetle ve doğrula:** Hangi eylemin hangi kaydı etkilediği açık mı? Yanlış veri–eylem eşleştirme oranını, farklı genişliklerde ve uzun içerikte karşılaştır.
-
-**Kaynak:** [Law of Common Region](https://lawsofux.com/law-of-common-region/); [Palmer, 1992](https://doi.org/10.1016/0010-0285(92)90014-s); [Wagemans ve diğerleri, 2012](https://doi.org/10.1037/a0029333); [NN/G: Common Region](https://www.nngroup.com/articles/common-region/). NN/G yazısı sınırların aşırı kullanımını da ele alır; özgün deney makalesi olarak sunma.
+- **Source summary:** Elements enclosed within a shared boundary or background tend to be perceived as a related group.
+- **Apply:** Keep each record's title, data, and actions inside one conceptual container; do not place separate records' actions in an ambiguous shared area. Try whitespace and headings first; add borders or shared fills only if grouping stays unclear.
+- **Boundary / misreading:** Excessive nested boxes add clutter. A visual container does not create programmatic grouping—verify headings, lists, fieldsets, and accessible names separately. Do not attribute all Gestalt principles to a single era; Common Region was formalized in later work.
+- **Audit & verify:** Ask *"Is it unmistakable which action affects which record?"* Compare data-action mismatch rates across viewport widths and long content.
+- **Sources:** [Law of Common Region](https://lawsofux.com/law-of-common-region/); [Palmer, 1992](https://doi.org/10.1016/0010-0285(92)90014-s); [Wagemans et al., 2012](https://doi.org/10.1037/a0029333); [NN/g: Common Region](https://www.nngroup.com/articles/common-region/) (also covers border overuse; do not cite as an original experimental study).
 
 ## Law of Proximity
 
-**Kaynak özeti:** Yakın yerleşmiş öğeler ortak işlev veya anlam taşıyan bir küme olarak görülebilir.
+- **Source summary:** Closely spaced elements tend to be perceived as sharing function or meaning.
+- **Apply:** Position each label, field, help text, and error message together, with inter-group spacing clearly wider than intra-group spacing. Verify across mobile breakpoints, long translations, and zoom that items never group visually with the wrong neighbor.
+- **Boundary / misreading:** Never derive universal pixel spacing or fixed ratios from this principle. Never crowd interactive targets just to increase proximity. Spacing supports visual grouping only; it does not establish label association or reading order on its own.
+- **Audit & verify:** Ask *"Could a helper or error line be misread as belonging to the field above or below?"* Measure error-location time and wrong-field edits with realistic content.
+- **Sources:** [Law of Proximity](https://lawsofux.com/law-of-proximity/); [Wagemans et al., 2012](https://doi.org/10.1037/a0029333).
 
-**Uygula:**
+## Law of Pragnanz
 
-1. Etiket, alan, yardım ve hata metnini birlikte konumlandır; farklı gruplar arasındaki boşluğu grup içindeki ilişkiden ayırt et.
-2. Mobil kırılımlarda, uzun çevirilerde ve büyütmede ilişkili öğelerin yanlış komşuyla gruplanmadığını kontrol et.
-
-**Sınır / yanlış yorum:** İlkeden evrensel piksel aralığı veya zorunlu oran çıkarma. Yakınlığı artırmak için etkileşim hedeflerini birbirine sıkıştırma. Boşluk görsel ilişkiyi destekler; etiket bağlantısı ve okuma sırasını tek başına kurmaz.
-
-**Denetle ve doğrula:** Açıklamanın üstteki mi alttaki mi alana ait olduğu karışıyor mu? Hata bulma süresini ve yanlış alan düzeltme sayısını gerçek içerikle ölç.
-
-**Kaynak:** [Law of Proximity](https://lawsofux.com/law-of-proximity/); [Wagemans ve diğerleri, 2012](https://doi.org/10.1037/a0029333).
-
-## Law of Prägnanz
-
-**Kaynak özeti:** Karmaşık veya belirsiz görseller daha yalın, düzenli bir bütün şeklinde yorumlanmaya eğilimlidir.
-
-**Uygula:**
-
-1. Ana yapıyı tutarlı hizalama, anlaşılır siluet ve anlamlı tipografi seviyeleriyle kur.
-2. Hiyerarşiye, durum ayrımına veya göreve katkı yapmayan süsleri kaldır; karmaşık ilişkileri etiketlerle açıkla.
-
-**Sınır / yanlış yorum:** Yalın algı, gerekli bilgiyi saklamak veya her ekranı seyrek tasarlamak demek değildir. Yoğun uzman arayüzlerini görev gereksinimiyle değerlendir; estetik sadeliği görev başarısının yerine koyma.
-
-**Denetle ve doğrula:** İlk bakışta ana görev ve bölüm yapısı doğru anlaşılıyor mu? Kısa bakış sonrası bölüm tanıma doğruluğunu gerçek görevin başarı oranıyla birlikte değerlendir.
-
-**Kaynak:** [Law of Prägnanz](https://lawsofux.com/law-of-pr%C3%A4gnanz/); [Wagemans ve diğerleri, 2012](https://doi.org/10.1037/a0029333).
+- **Source summary:** Complex or ambiguous visuals tend to be interpreted as the simplest, most orderly coherent form.
+- **Apply:** Build primary structure through consistent alignment, clear silhouettes, and distinct typographic levels. Strip ornament that adds no hierarchy, state cue, or task value; explain complex relationships with explicit labels.
+- **Boundary / misreading:** Perceptual simplicity does not mean hiding required information or forcing every screen to be sparse. Judge dense expert interfaces by task requirements; never substitute aesthetic minimalism for task success.
+- **Audit & verify:** Ask *"Are the main task and section structure clear at a glance?"* Evaluate brief-glance section recognition alongside real task completion rates.
+- **Sources:** [Law of Prägnanz](https://lawsofux.com/law-of-pr%C3%A4gnanz/); [Wagemans et al., 2012](https://doi.org/10.1037/a0029333).
 
 ## Law of Similarity
 
-**Kaynak özeti:** Renk, biçim, büyüklük veya hareket benzerliği, ayrı duran öğeleri ilişkili gösterebilir.
-
-**Uygula:**
-
-1. Aynı işlevi aynı bileşen ve durum diliyle göster; tıklanabilir bağlantı stilini statik etikette kullanma.
-2. Seçili, hata ve başarı durumlarını renk yanında metin, ikon veya biçimle de ayırt et; tasarım sistemindeki anlam eşleşmesini koru.
-
-**Sınır / yanlış yorum:** Benzer görünüm aynı davranışın kanıtı değildir. Renk tek başına anlam taşımamalı; bu erişilebilirlik gereği ayrıca standartlarla kontrol edilmelidir.
-
-**Denetle ve doğrula:** Kullanıcı hangi öğelerin etkileşimli olduğunu ve hangisinin seçildiğini doğru ayırt ediyor mu? Tıklanabilirlik ve durum tanıma hatalarını, klavye kullanımını ve renk dışındaki ipuçlarının yeterliliğini değerlendir.
-
-**Kaynak:** [Law of Similarity](https://lawsofux.com/law-of-similarity/); [Wagemans ve diğerleri, 2012](https://doi.org/10.1037/a0029333).
+- **Source summary:** Similar color, shape, size, or motion makes separate elements appear related.
+- **Apply:** Render identical functions with identical component and state styling; never style static labels like clickable links. Distinguish selected, error, and success states with text, icons, or shape alongside color, preserving design-system semantics.
+- **Boundary / misreading:** Shared appearance is not proof of shared behavior. Color must never be the sole carrier of meaning—verify this separately against accessibility standards.
+- **Audit & verify:** Ask *"Can users accurately tell which items are interactive and which is selected?"* Audit clickability and state-recognition errors, keyboard usability, and sufficiency of non-color cues.
+- **Sources:** [Law of Similarity](https://lawsofux.com/law-of-similarity/); [Wagemans et al., 2012](https://doi.org/10.1037/a0029333).
 
 ## Law of Uniform Connectedness
 
-**Kaynak özeti:** Görsel bir bağla birleştirilmiş öğeler, bağlantısız öğelerden daha ilişkili algılanabilir.
-
-**Uygula:**
-
-1. Adım göstergesi ve süreç diyagramında yalnızca gerçek ilişkilere çizgi veya ok ekle; yönün sıra, neden veya bağımlılık anlamını belirt.
-2. Aynı ilişkileri etiketli sıra, liste veya tabloyla erişilebilir biçimde de ifade et; bağlantı uçlarını ilgili öğelerle açıkça eşleştir.
-
-**Sınır / yanlış yorum:** Dekoratif oklarla zorunlu işlem sırası veya veri akışı ima etme. Ortak çerçeve kullanımı Common Region ile örtüşebilir; her bulguyu iki ayrı sorun olarak sayma. Çizgi, ekran okuyucuya ilişki aktarmak için tek başına yeterli değildir.
-
-**Denetle ve doğrula:** Kullanıcı çizginin ne anlama geldiğini doğru açıklayabiliyor mu? Yön ve bağımlılık yorumlama doğruluğunu görsel ve metinsel temsillerde karşılaştır.
-
-**Kaynak:** [Law of Uniform Connectedness](https://lawsofux.com/law-of-uniform-connectedness/); [Palmer ve Rock, 1994](https://doi.org/10.3758/bf03200760); [Wagemans ve diğerleri, 2012](https://doi.org/10.1037/a0029333).
+- **Source summary:** Visually connected elements tend to be perceived as more related than unconnected elements.
+- **Apply:** Add lines or arrows in steppers and flow diagrams only for genuine relationships; clarify whether direction signals sequence, causation, or dependency. Provide accessible equivalents via labeled sequences, lists, or tables, aligning endpoints unambiguously to their items.
+- **Boundary / misreading:** Do not use decorative arrows that imply mandatory order or data flow. Shared borders overlap with Common Region—do not double-count one issue as two separate defects. Lines alone do not convey relationships to screen readers.
+- **Audit & verify:** Ask *"Can users explain what each connector means?"* Compare direction and dependency comprehension across visual and textual representations.
+- **Sources:** [Law of Uniform Connectedness](https://lawsofux.com/law-of-uniform-connectedness/); [Palmer & Rock, 1994](https://doi.org/10.3758/bf03200760); [Wagemans et al., 2012](https://doi.org/10.1037/a0029333).
 
 ## Mental Model
 
-**Kaynak özeti:** Kullanıcı, sistemin nasıl işlediğine dair inançlarını yeni durumları tahmin etmek ve eylem seçmek için kullanır.
+- **Source summary:** Users apply their beliefs about how a system works to predict unfamiliar situations and select actions.
+- **Apply:** Probe what users expect before acting; match system terminology to user task language. Surface invisible states—autosave, sync, draft, sharing, publishing—through explicit status copy.
+- **Boundary / misreading:** The designer's model is not the user's model, and different user groups hold different expectations for the same product. Never present assumed personas as research evidence. When mismatch persists, fix the system and copy rather than reinforcing a broken model.
+- **Audit & verify:** Ask *"Do users confuse saving with publishing, or back navigation with moving up a hierarchy?"* Record expectation-outcome mismatches in think-aloud sessions; use card sorting and tree testing for information architecture.
+- **Sources:** [Mental Model](https://lawsofux.com/mental-model/); [NN/g: Mental Models](https://www.nngroup.com/articles/mental-models/); affordance and bounded rationality: [Liao & Holz, 2025](https://doi.org/10.1145/3708359.3712114).
 
-**Uygula:**
+## Miller's Law
 
-1. Eylemden önce kullanıcının beklediği sonucu sor; sistem terimlerini kullanıcının görev diliyle eşleştir.
-2. Otomatik kayıt, senkronizasyon, taslak, paylaşım ve yayınlama gibi görünmez durumları açık durum metinleriyle anlat.
+- **Source summary:** Explicitly warns against turning 7±2 into an arbitrary UI cap, stressing meaningful chunking, prior knowledge, and context instead.
+- **Apply:** Keep comparison data visible; never ask users to memorize information from a previous screen. Group fields semantically, setting menu and step counts from user tasks and findability tests.
+- **Boundary / misreading:** Never enforce hard quotas of seven menu items, five screen items, or four items citing modern memory research. Scanning visible options, immediate recall, and absolute judgment are distinct processes; Cowan's 3-5 meaningful chunks under constrained conditions is not a universal UI limit either.
+- **Audit & verify:** Ask *"Can users finish the task without relying on recall?"* Measure cross-screen backtracking, comparison errors, and memory-driven mistakes.
+- **Sources:** [Miller's Law](https://lawsofux.com/millers-law/); [Miller, 1956 (original paper)](https://psychclassics.yorku.ca/Miller/); [Cowan, 2010 (author abstract)](https://pubmed.ncbi.nlm.nih.gov/20445769/).
 
-**Sınır / yanlış yorum:** Tasarımcının modeli kullanıcı modeli değildir; aynı ürünün farklı kullanıcılarında farklı beklentiler olabilir. Varsayımsal persona üretimini araştırma kanıtı olarak sunma. Yanlış modeli sürdürmek yerine gerektiğinde sistemi ve açıklamayı düzelt.
+## Occam's Razor
 
-**Denetle ve doğrula:** Kullanıcı kaydetme ile yayınlamayı veya geri dönme ile hiyerarşide yukarı çıkmayı karıştırıyor mu? Think-aloud çalışmasında beklenti–sonuç uyuşmazlıklarını kaydet; bilgi mimarisinde card sorting ve tree testing kullan.
-
-**Kaynak:** [Mental Model](https://lawsofux.com/mental-model/); [NN/G: Mental Models](https://www.nngroup.com/articles/mental-models/); affordance ve sınırlı rasyonellik için [Liao ve Holz, 2025](https://doi.org/10.1145/3708359.3712114).
-
-## Miller’s Law
-
-**Kaynak özeti:** Site, 7±2 ifadesini gereksiz arayüz sınırına dönüştürmemeyi; anlamlı gruplama, önceki bilgi ve bağlamı dikkate almayı özellikle belirtir.
-
-**Uygula:**
-
-1. Karşılaştırma için gerekli bilgiyi görünür bırak; kullanıcıdan önceki ekranın verisini ezberlemesini isteme.
-2. Alanları anlamlı kümelere ayır; menü veya adım sayısını kullanıcı görevi ve bulma testine göre belirle.
-
-**Sınır / yanlış yorum:** Menüye yedi, ekrana beş veya modern bellek bulgularına dayanarak dört öğe kotası koyma. Görünür seçenekleri tarama, anlık hatırlama ve mutlak yargı farklı işlerdir. Cowan’ın belirli koşullardaki 3–5 anlamlı birimi de genel UI sınırı değildir.
-
-**Denetle ve doğrula:** İşlem hatırlamaya gerek kalmadan tamamlanıyor mu? Bağlam değişimindeki geri dönüşleri, yanlış karşılaştırmaları ve bellek kaynaklı hataları ölç.
-
-**Kaynak:** [Miller’s Law](https://lawsofux.com/millers-law/); [Miller 1956, özgün makale metni](https://psychclassics.yorku.ca/Miller/); [Cowan 2010, yazar özeti](https://pubmed.ncbi.nlm.nih.gov/20445769/).
-
-## Occam’s Razor
-
-**Kaynak özeti:** Eşit yeterlilikte açıklamalar arasında daha az varsayım tercih edilir; site bunu işlevi koruyarak gereksiz arayüz karmaşıklığını azaltmaya uyarlar.
-
-**Uygula:**
-
-1. Her alanın, adımın ve kontrolün görev katkısını gerekçelendir; aynı sonucu veren alternatifleri kullanıcı çabası ve hata riskiyle karşılaştır.
-2. Öğeyi kaldırırken sağladığı bilgi, denetim veya hata kurtarma imkânının korunduğunu doğrula.
-
-**Sınır / yanlış yorum:** En az ekran, tıklama veya kod her zaman en iyi deneyim değildir. Gizlenmiş navigasyon, kaldırılmış etiket ve açıklanmayan varsayılanlar karmaşıklığı kullanıcıya taşıyabilir.
-
-**Denetle ve doğrula:** Sadeleştirme bilgi bulmayı veya hata kurtarmayı zorlaştırdı mı? Görev başarısı ve toplam tamamlama süresini karşılaştır; tıklama sayısını tek başına başarı ölçütü yapma.
-
-**Kaynak:** [Occam’s Razor](https://lawsofux.com/occams-razor/); [Designing with Occam’s Razor](https://lawsofux.com/articles/2017/designing-with-occams-razor/).
+- **Source summary:** Among equally adequate explanations, fewer assumptions are preferred; the source adapts this to cutting unnecessary UI complexity while preserving function.
+- **Apply:** Justify every field, step, and control by task contribution; compare equivalent alternatives on user effort and error risk. Before removing an element, confirm its information, control, or error-recovery role remains covered.
+- **Boundary / misreading:** Fewest screens, clicks, or lines of code is not automatically better UX. Hidden navigation, stripped labels, and unexplained defaults can shift complexity onto users.
+- **Audit & verify:** Ask *"Did simplification hurt findability or error recovery?"* Compare task success and total completion time; never use click count alone as a success metric.
+- **Sources:** [Occam's Razor](https://lawsofux.com/occams-razor/); [Designing with Occam's Razor](https://lawsofux.com/articles/2017/designing-with-occams-razor/).
 
 ## Paradox of the Active User
 
-**Kaynak özeti:** İnsanlar sıklıkla önce görevi yapmaya yönelir ve başlangıçta belge okumaya zaman ayırmak istemez.
+- **Source summary:** People tend to start doing the task immediately rather than reading documentation up front.
+- **Apply:** Give immediate access to the first value-producing task; move guidance into the relevant action context and keep it skippable. Provide re-findable help, sample data, and safe experimentation so users who skip initial tours remain supported.
+- **Boundary / misreading:** "Nobody ever reads" is not a universal rule. Never hide critical permissions or action consequences, and never rely on hover-only tooltips as the sole help channel.
+- **Audit & verify:** Ask *"Can a tour-skipper complete the core task and re-find help later?"* Measure time to first task success, activation, help findability, and error recovery.
+- **Sources:** [Paradox of the Active User](https://lawsofux.com/paradox-of-the-active-user/); [Onboarding for Active Users](https://lawsofux.com/articles/2024/onboarding-for-active-users/).
 
-**Uygula:**
+## Article: Familiar vs Novel
 
-1. İlk değer üreten göreve erişim sağla; rehberliği ilgili eylemin bağlamına taşı ve gerektiğinde atlanabilir tut.
-2. Yeniden bulunabilen yardım, örnek veri ve güvenli deneme alanı sun; ilk turu geçmiş kullanıcıyı desteksiz bırakma.
+- **Source summary:** Leaves room for novelty when pursuing differentiation, new technology, or delight, while requiring audience research.
+- **Apply & verify:** Document task gain, expected learning cost, accessible equivalent, and acceptance criteria for every non-standard interaction. Prioritize accuracy and fast learning in transactional dashboards versus exploration in experiential showcases, verifying core navigation and accessibility in both. Never treat differentiation from competitors as user value on its own. Test familiar and novel variants on the same task, measuring first-use cost separately from repeat-use gain. Treat named products in the article as historical examples; re-verify before making current-feature claims.
+- **Source:** [Familiar vs Novel, 2024](https://lawsofux.com/articles/2024/familiar-vs-novel/).
 
-**Sınır / yanlış yorum:** “Kimse hiçbir zaman okumaz” evrensel gerçek değildir. Kritik izin veya işlem bilgisini saklama. Yalnızca hover ile açılan araç ipucunu tek yardım kaynağı yapma.
+## Article: Onboarding for Active Users
 
-**Denetle ve doğrula:** Turu atlayan kullanıcı temel işi başarabiliyor ve yardımı yeniden bulabiliyor mu? İlk başarılı göreve kadar süreyi, aktivasyonu, yardım bulmayı ve hata kurtarmayı ölç.
+- **Source summary:** Illustrates contextual hints, progressive learning, and re-openable getting-started surfaces.
+- **Apply & verify:** Identify the first real task first and defer non-essential education to the step where it applies. Support skipping, dismissing, and re-finding guidance, and define separate acceptance criteria for first-time users, experienced users, and tour-skippers. Never make tutorial completion rate the sole goal—measure first real task success, error recovery, and retention on return visits. Keep tooltips accessible via keyboard and touch, keep permanently needed information visible, and make help findable on demand instead of forcing a uniform linear sequence.
+- **Source:** [Onboarding for Active Users, 2024](https://lawsofux.com/articles/2024/onboarding-for-active-users/).
 
-**Kaynak:** [Paradox of the Active User](https://lawsofux.com/paradox-of-the-active-user/); [Onboarding for Active Users](https://lawsofux.com/articles/2024/onboarding-for-active-users/).
+## Article: Designing with Occam's Razor
 
-## Familiar vs Novel
+- **Source summary:** Recommends starting from the simplest adequate solution and introducing complexity only when concrete need emerges.
+- **Apply & verify:** Require a task rationale for both additions and removals. Redesign whenever visual simplicity undermines behavior predictability or reversibility. Compare alternatives on identical tasks, data, and user segments. In critiques, check what need each element serves and whether a simpler equivalent exists; never accept "looks cleaner" as an acceptance criterion. Re-verify findability, critical state clarity, and error recovery after simplification, separating visual clutter removal from stripping needed explanation.
+- **Source:** [Designing with Occam's Razor, 2017](https://lawsofux.com/articles/2017/designing-with-occams-razor/).
 
-**Uygulama sentezi:** Her sıradışı etkileşim için görev faydasını, beklenen öğrenme maliyetini, erişilebilir eşdeğeri ve başarı ölçütünü yaz. İşlemsel panelde doğruluk ve hızlı öğrenmeyi; deneyimsel tanıtım sitesinde keşif amacını değerlendir. Temel navigasyon ve erişimi her iki bağlamda da doğrula. Makale; farklılaşma, yeni teknoloji veya sürpriz hedeflerinde yeniliğe alan tanırken hedef kitle araştırmasını ister. Rakipten farklı görünmeyi tek başına kullanıcı faydası sayma. Tanıdık ve yeni alternatifi aynı görevle karşılaştır; ilk kullanım maliyeti ile sonraki kullanım kazancını ayrı ölç. Makaledeki ürünleri tarihsel örnek olarak kullan; güncel özellik iddiası gerekiyorsa yeniden doğrula.
+## Article: The Psychology of Design
 
-**Kaynak:** [Familiar vs Novel](https://lawsofux.com/articles/2024/familiar-vs-novel/).
-
-## Onboarding for Active Users
-
-**Uygulama sentezi:** Önce yapılacak gerçek görevi belirle; ilk başarı için gerekmeyen eğitimi ilgili adıma taşı. Yardımı atlama, kapatma ve yeniden bulmayı destekle. Makale bağlamsal ipuçlarını, aşamalı öğrenmeyi ve tekrar açılabilen başlangıç alanlarını örnekler. İlk kullanım, deneyimli kullanıcı ve turu atlayan kullanıcı için ayrı kabul ölçütleri yaz. Eğitim tamamlama oranını tek amaç yapma; ilk gerçek görev başarısını, hata kurtarmayı ve sonraki kullanımda hatırlamayı ölç. Araç ipucunu klavye ve dokunmayla erişilebilir kıl; sürekli gerekli bilgiyi görünür bırak. Her kullanıcıyı aynı sırada eğitmek yerine yardımın iş sırasında bulunmasını sağla.
-
-**Kaynak:** [Onboarding for Active Users](https://lawsofux.com/articles/2024/onboarding-for-active-users/).
-
-## Designing with Occam’s Razor
-
-**Uygulama sentezi:** Ekleme ve kaldırma önerilerinin ikisinden de görev gerekçesi iste. Makaledeki yaklaşımı izleyerek en basit yeterli çözümle başla; karmaşıklığı somut ihtiyaç oluştuğunda ekle. Görünür sadelik, davranışın anlaşılmasını veya geri alınabilmesini bozuyorsa öneriyi yeniden tasarla. Alternatifleri aynı görev, veri ve kullanıcı grubuyla karşılaştır. Tasarım eleştirisinde her öğenin hangi ihtiyacı karşıladığını ve daha yalın eşdeğerinin bulunup bulunmadığını tartış. “Daha temiz görünüyor” ifadesini kabul ölçütü yapma. Sadeleştirmenin ardından bilgi bulma, önemli durumları anlama ve hata kurtarma başarısını tekrar kontrol et. Gereksiz görseli silmekle gerekli açıklamayı silmeyi ayır.
-
-**Kaynak:** [Designing with Occam’s Razor](https://lawsofux.com/articles/2017/designing-with-occams-razor/).
+- **Source summary:** Links design to psychology through Hick's, Miller's, and Jakob's laws while stressing that psychology never replaces user research and requires ethical judgment.
+- **Apply & verify:** Ground every recommendation in a real user goal and measure task success across readable grouping, progressive disclosure, and familiar conventions. During redesigns, assess disruption to learned habits; never cite product anecdotes alone as causal proof. Weigh accurate user outcomes, freedom of choice, and experience quality together—never equate engagement lift, "more addictive" loops, or longer sessions with good UX. Keep cited product examples in historical context and re-test takeaways on the target interface.
+- **Source:** [The Psychology of Design, 2018](https://lawsofux.com/articles/2018/the-psychology-of-design/).

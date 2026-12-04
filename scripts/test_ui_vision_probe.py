@@ -4,10 +4,12 @@
 from __future__ import annotations
 
 import json
+import struct
 import subprocess
 import sys
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 
 import cv2
@@ -279,6 +281,225 @@ class TestUiVisionProbe(unittest.TestCase):
         nest_rep = probe.analyze_screenshot(nested_path, dpr=1.0)
         self.assertEqual(nest_rep["containers"]["maxNestingDepth"], 3)
         self.assertEqual(nest_rep["containers"]["excessiveNestingCount"], 1)
+
+    def test_real_rendered_text_no_false_containers_or_small_targets(self) -> None:
+        img = np.full((420, 960, 3), _hex_to_bgr("#FAFAF9"), dtype=np.uint8)
+        ink = _hex_to_bgr("#111827")
+        body = _hex_to_bgr("#374151")
+        cv2.putText(
+            img,
+            "Evidence-Grounded UX & Auditing",
+            (40, 90),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            1.25,
+            ink,
+            3,
+            cv2.LINE_AA,
+        )
+        cv2.putText(
+            img,
+            "All 30 Laws of UX, 35+ studies & live DOM probe.",
+            (40, 160),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.6,
+            body,
+            1,
+            cv2.LINE_AA,
+        )
+        cv2.putText(
+            img,
+            "Toggle between a flawed UI and its add 30 UX I check.",
+            (40, 210),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.55,
+            body,
+            1,
+            cv2.LINE_AA,
+        )
+        cv2.putText(img, "UX", (40, 270), cv2.FONT_HERSHEY_SIMPLEX, 0.6, ink, 2, cv2.LINE_AA)
+
+        text_path = self.tmp_path / "real_text.png"
+        cv2.imwrite(str(text_path), img)
+        report = probe.analyze_screenshot(text_path, dpr=1.0)
+
+        self.assertEqual(report["containers"]["count"], 0)
+        self.assertEqual(report["visualCandidates"]["smallTargetsAaCount"], 0)
+        self.assertEqual(report["visualCandidates"]["smallTargets"], [])
+        self.assertEqual(report["visualCandidates"]["tightSpacingCount"], 0)
+        self.assertGreaterEqual(report["contentBlocks"]["count"], 3)
+
+    def test_dark_cool_neutral_cta_detected_in_salience_hotspots(self) -> None:
+        img = np.full((320, 640, 3), _hex_to_bgr("#FAFAF9"), dtype=np.uint8)
+        cta_bgr = _hex_to_bgr("#111827")  # Tailwind gray-900: HSV S >= 110 and V < 80
+        img[130:174, 220:400] = cta_bgr
+        cv2.putText(
+            img,
+            "Get Started",
+            (252, 158),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.65,
+            (255, 255, 255),
+            2,
+            cv2.LINE_AA,
+        )
+        cta_path = self.tmp_path / "dark_cta.png"
+        cv2.imwrite(str(cta_path), img)
+
+        report = probe.analyze_screenshot(cta_path, dpr=1.0)
+        hotspots = report["metrics"]["salienceHotspots"]
+        self.assertGreaterEqual(hotspots["count"], 1)
+        hc = [h for h in hotspots["items"] if h["reason"] == "high-contrast-block"]
+        self.assertGreaterEqual(len(hc), 1)
+        self.assertAlmostEqual(hc[0]["bbox"]["x"], 220.0, delta=6.0)
+        self.assertAlmostEqual(hc[0]["bbox"]["y"], 130.0, delta=6.0)
+        self.assertAlmostEqual(hc[0]["bbox"]["width"], 180.0, delta=8.0)
+        self.assertAlmostEqual(hc[0]["bbox"]["height"], 44.0, delta=8.0)
+
+        # Verify RGBA dark-mode screenshot with transparent corners composites onto dark border, not white.
+        rgba = np.full((120, 160, 4), (*cta_bgr, 255), dtype=np.uint8)
+        rgba[:6, :6, 3] = 0
+        rgba_path = self.tmp_path / "dark_rgba.png"
+        cv2.imwrite(str(rgba_path), rgba)
+        rgba_rep = probe.analyze_screenshot(rgba_path, dpr=1.0)
+        self.assertEqual(rgba_rep["chrome"]["backgroundHex"], "#111827")
+
+    def test_png_phys_chunk_auto_detects_retina_dpr(self) -> None:
+        raw_png = self.img_path.read_bytes()
+        self.assertTrue(raw_png.startswith(b"\x89PNG\r\n\x1a\n"))
+        # Insert a valid pHYs chunk (5669 px/m ~= 144 DPI, unit=1 meters) right after the 25-byte IHDR chunk.
+        phys_data = struct.pack(">IIB", 5669, 5669, 1)
+        phys_crc = zlib.crc32(b"pHYs" + phys_data) & 0xFFFFFFFF
+        phys_chunk = struct.pack(">I", len(phys_data)) + b"pHYs" + phys_data + struct.pack(">I", phys_crc)
+        retina_path = self.tmp_path / "retina_144dpi.png"
+        retina_path.write_bytes(raw_png[:33] + phys_chunk + raw_png[33:])
+
+        rep = probe.analyze_screenshot(retina_path)
+        self.assertEqual(rep["viewport"]["dpr"], 2.0)
+        self.assertFalse(rep["viewport"]["dprAssumed"])
+        self.assertEqual(rep["viewport"]["dprSource"], "png-phys")
+        self.assertEqual(rep["viewport"]["logicalWidth"], 400.0)
+        self.assertEqual(rep["viewport"]["logicalHeight"], 300.0)
+
+        # Explicit CLI/API dpr overrides pHYs.
+        rep_override = probe.analyze_screenshot(retina_path, dpr=1.0)
+        self.assertEqual(rep_override["viewport"]["dpr"], 1.0)
+        self.assertEqual(rep_override["viewport"]["dprSource"], "cli-flag")
+
+    def test_low_contrast_text_detected_in_candidates_and_findings(self) -> None:
+        self.assertEqual(probe._contrast_ratio(np.array([0, 0, 0]), np.array([255, 255, 255])), 21.0)
+        self.assertAlmostEqual(
+            probe._contrast_ratio(np.array([176, 176, 176]), np.array([255, 255, 255])),
+            2.17,
+            delta=0.02,
+        )
+
+        img = np.full((260, 640, 3), _hex_to_bgr("#FFFFFF"), dtype=np.uint8)
+        cv2.putText(
+            img,
+            "High contrast readable heading",
+            (40, 80),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.7,
+            _hex_to_bgr("#111827"),
+            2,
+            cv2.LINE_AA,
+        )
+        cv2.putText(
+            img,
+            "Very faint light gray caption text",
+            (40, 150),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.65,
+            _hex_to_bgr("#B0B0B0"),
+            2,
+            cv2.LINE_AA,
+        )
+        lc_path = self.tmp_path / "low_contrast.png"
+        cv2.imwrite(str(lc_path), img)
+
+        report = probe.analyze_screenshot(lc_path, dpr=1.0)
+        lc_items = report["visualCandidates"]["lowContrastBlocks"]
+        self.assertEqual(report["visualCandidates"]["lowContrastCount"], 1)
+        self.assertEqual(len(lc_items), 1)
+        self.assertLess(lc_items[0]["contrastRatio"], 3.0)
+        self.assertEqual(lc_items[0]["threshold"], 4.5)
+        self.assertIn("pixel-estimated", lc_items[0]["estimationNote"].lower())
+
+        lc_findings = [f for f in report["findings"] if f["rule"] == "wcag-1.4.3-contrast-estimated"]
+        self.assertEqual(len(lc_findings), 1)
+        self.assertEqual(lc_findings[0]["evidenceLevel"], "visual-pixel-measurement")
+        self.assertEqual(lc_findings[0]["target"], lc_items[0]["blockId"])
+
+    def test_compare_cli_diff_and_normalized_findings_schema(self) -> None:
+        before_img = _build_synthetic_ui_image()
+        # Add a low-contrast #B0B0B0 caption line below the cards in the before image.
+        cv2.putText(
+            before_img,
+            "Muted low contrast caption line",
+            (40, 490),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.6,
+            _hex_to_bgr("#B0B0B0"),
+            2,
+            cv2.LINE_AA,
+        )
+        before_path = self.tmp_path / "before.png"
+        cv2.imwrite(str(before_path), before_img)
+
+        # Build improved after image: remove nested sub-card (-1 container), enlarge tiny buttons to 44x44
+        # (-2 AA targets), and darken caption to #111827 (-1 low-contrast block).
+        after_img = np.full((600, 800, 3), _hex_to_bgr("#FFFFFF"), dtype=np.uint8)
+        after_img[0:56, :] = _hex_to_bgr("#F3F4F6")
+        after_img[54:56, :] = _hex_to_bgr("#D1D5DB")
+        after_img[18:38, 24:124] = _hex_to_bgr("#111827")
+        border = _hex_to_bgr("#CBD5E1")
+        ink = _hex_to_bgr("#111827")
+        cta = _hex_to_bgr("#2563EB")
+        _draw_bordered_box(after_img, 40, 90, 380, 420, border, thickness=2)
+        after_img[116:132, 66:354] = ink
+        after_img[148:160, 66:310] = ink
+        _draw_bordered_box(after_img, 410, 90, 760, 420, border, thickness=2)
+        after_img[116:132, 436:734] = ink
+        after_img[148:160, 436:680] = ink
+        after_img[200:244, 436:480] = ink
+        after_img[200:244, 496:540] = ink
+        after_img[354:394, 436:586] = cta
+        cv2.putText(
+            after_img,
+            "Muted low contrast caption line",
+            (40, 490),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.6,
+            ink,
+            2,
+            cv2.LINE_AA,
+        )
+        after_path = self.tmp_path / "after.png"
+        cv2.imwrite(str(after_path), after_img)
+
+        script = SCRIPTS_DIR / "ui_vision_probe.py"
+        proc = subprocess.run(
+            [sys.executable, str(script), str(before_path), "--dpr", "1", "--compare", str(after_path)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+        report = json.loads(proc.stdout)
+
+        self.assertEqual(report["schemaVersion"], "1.0")
+        self.assertGreaterEqual(len(report["findings"]), 3)
+        required_keys = {"id", "severity", "rule", "evidenceLevel", "target", "measured", "threshold", "bbox"}
+        for finding in report["findings"]:
+            self.assertEqual(set(finding.keys()), required_keys)
+            self.assertEqual(finding["evidenceLevel"], "visual-pixel-measurement")
+
+        comp = report["comparison"]
+        self.assertEqual(comp["containersDelta"], -1)
+        self.assertEqual(comp["smallTargetsAaDelta"], -2)
+        self.assertEqual(comp["lowContrastDelta"], -1)
+        self.assertIsInstance(comp["whitespaceRatioDelta"], float)
+        self.assertIsInstance(comp["salienceHotspotsDelta"], int)
 
 
 if __name__ == "__main__":

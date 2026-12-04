@@ -23,6 +23,8 @@ jobs:
         run: node --test scripts/dom_ux_probe.test.mjs
       - name: Validate skill integrity
         run: node scripts/validate_skill.mjs
+      - name: Run contract evals
+        run: node evals/run_evals.mjs --mode contract
 
   validate-vision-probe:
     runs-on: ubuntu-latest

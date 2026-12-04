@@ -1,109 +1,109 @@
-# Kullanıcı araştırması, ölçüm anketleri ve deney koruyucuları
+# User Research, UX Measurement Scales, and Experiment Guardrails
 
-**Kapsam ve kanıt notu:** Bu dosya, [arayüz uygulama rehberindeki ölçüm planını](interface-playbook.md#ölçüm-planı) yönlendirmesiz test şablonu, yöntem sınırları, standart UX anketleri ve istatistiksel deney koruyucularıyla somutlaştırır. Tasarım ilkeleri hipotez üretir; geçerlilik gerçek kullanıcı davranışı ve uygun ölçümle sınanır. Tüm yeni kaynakların erişim düzeyi [kaynak kaydında](sources-and-evidence.md#bilişsel-erişilebilirlik-mobil-ergonomi-ve-ux-ölçüm-kaynakları) belgelenmiştir.
+**Scope and evidence note:** Operationalizes the [measurement plan](interface-playbook.md#measurement-plan) with unbiased task scripts, method limits, standardized UX scales, and statistical experiment guardrails. Principles produce hypotheses; validity requires real user observation and fit-for-purpose measurement. Verified access levels for all citations live in the [source registry](sources-and-evidence.md#inclusive-mobile-and-ux-measurement-sources).
 
-## Bölüm dizini
+## Contents
 
-1. [Yönlendirmesiz kullanılabilirlik testi görev şablonu](#yönlendirmesiz-kullanılabilirlik-testi-görev-şablonu)
-2. [Yöntem seçim rehberi](#yöntem-seçim-rehberi)
-3. [Standart UX anketleri seçim tablosu](#standart-ux-anketleri-seçim-tablosu)
-4. [Örneklem, istatistik ve A/B deney koruyucuları](#örneklem-istatistik-ve-ab-deney-koruyucuları)
+1. [Unbiased Usability Task Script Template](#unbiased-usability-task-script-template)
+2. [Method Selection Matrix](#method-selection-matrix)
+3. [Standardized UX Scales](#standardized-ux-scales)
+4. [Sample Bounds, Statistics, and A/B Experiment Guardrails](#sample-bounds-statistics-and-ab-experiment-guardrails)
 
-## Yönlendirmesiz kullanılabilirlik testi görev şablonu
+## Unbiased Usability Task Script Template
 
-Kullanıcıya arayüz etiketini veya menü yolunu söylemek testi “komut takip etme” egzersizine çevirir. Her görev kartını aşağıdaki dört alanla hazırla:
+Giving UI labels or menu paths turns testing into command-following. Author each task card with four fields:
 
 ```markdown
-Görev ID / Segment: [Örn. G1 — İlk kez kullanan mobil müşteri]
-Bağlam: [Gerçekçi durum; ürün jargonu ve ekran adı kullanma]
-  Örnek: "Geçen ay ödediğiniz abonelik faturasını muhasebeye göndermeniz gerekiyor."
-Hedef (UI etiketi vermeden): [Kullanıcının ulaşmak istediği iş sonucu]
-  Örnek: "İlgili belgeyi indirip paylaşılabilir hâle getirin."
-Gözlenebilir başarı ölçütü:
-  - Yardımsız başarı: Doğru dönemin PDF faturasına ipucu almadan ulaşır ve indirir.
-  - Kısmi başarı: Yanlış ekrana girer veya filtrede takılır ancak kendi kendine toparlar.
-  - Başarısızlık: Yanlış belge indirir, görevden vazgeçer veya moderatör yönlendirmesi gerekir.
+Task ID / Segment: [e.g., T1 — First-time mobile subscriber]
+Context: [Realistic scenario; zero product jargon or screen names]
+  Example: "You need to send last month's subscription invoice to your accounting team."
+Goal (no UI labels): [Outcome the user wants]
+  Example: "Download the document so you can share it."
+Observable success criteria:
+  - Unassisted success: Finds and downloads the correct period's PDF invoice with no hints.
+  - Partial success: Enters a wrong screen or stalls on filters, then recovers unassisted.
+  - Failure: Downloads the wrong file, abandons, or needs moderator guidance.
 ```
 
-### Görev yazımında sık yapılan hatalar
+### Common Task-Writing Pitfalls
 
-| Yönlendirici (kaçın) | Yönlendirmesiz (kullan) | Neden önemli |
+| Leading prompt (avoid) | Unbiased prompt (use) | Why it matters |
 | --- | --- | --- |
-| “Ayarlar > Faturalandırma'ya girip faturayı indir.” | “Geçen ayki ödeme belgesini muhasebeye göndermek için indirin.” | Menü ve etiket bulunabilirliğini gerçekten ölçer. |
-| “Bu yeni filtreyi beğendiniz mi, kolay mıydı?” | “Stokta olan ve 1.000 TL altındaki iki seçeneği karşılaştırın.” | Nezaket yanlılığı yerine gözlenebilir davranış üretir. |
-| “Üye olun, kart ekleyin, plan yükseltin ve fatura indirin.” | Tek bir atomik iş sonucu (ör. yalnız doğru planı seçme ve toplamı doğrulama). | Hangi adımda kırılma olduğunu ayrıştırır. |
+| "Go to Settings > Billing and download your invoice." | "Download last month's payment receipt for accounting." | Tests real menu and label findability. |
+| "Did you like this new filter? Was it easy?" | "Compare two in-stock options priced under $50." | Captures behavior instead of politeness bias. |
+| "Sign up, add a card, upgrade, and export an invoice." | One atomic outcome (e.g., pick a plan and verify total). | Pinpoints the exact step that breaks. |
 
-### Sesli düşünme (think-aloud) için yönlendirmesiz sondaj soruları
+### Non-Leading Think-Aloud Probes
 
-- **Duraksamada:** “Şu an ekranda neye bakıyorsunuz?” / “Burada ne görmeyi bekliyordunuz?”
-- **Beklenmedik sistem tepkisinde:** “Buna tıkladığınızda ne olacağını düşünmüştünüz?”
-- **Seçim anında:** “Bu seçenekler arasında nasıl karar verdiniz?”
-- **Görev sonunda:** “Bu adımda sizi en çok düşündüren veya şaşırtan yer neresiydi?”
-- **Kaçın:** “Sağ üstteki ikonu gördünüz mü?”, “Bu buton açık değil miydi?”, “Sizce bunu kullanır mıydınız?” gibi yönlendirici veya varsayımsal sorular.
+- **Pause:** "What are you looking at right now?" / "What did you expect to see here?"
+- **Unexpected reaction:** "What did you expect to happen when you clicked that?"
+- **Decision point:** "How are you choosing between those options?"
+- **Post-task:** "What made you hesitate or surprised you most?"
+- **Avoid:** Leading or hypothetical questions ("Did you see the top-right icon?", "Wasn't that clear?", "Would you use this?").
 
-**Yürütme kuralı:** Birden fazla görev varsa öğrenme etkisini azaltmak için görev sırasını dengele. Katılımcı tamamen tıkanırsa ancak o zaman müdahale et ve bu denemeyi kesinlikle **yardımsız başarı** olarak sayma.
+**Execution rule:** Counterbalance task order to dampen learning effects. Intervene only at a complete dead end, and never count prompted trials as **unassisted success**.
 
-## Yöntem seçim rehberi
+## Method Selection Matrix
 
-Her araştırma yöntemi yalnızca belirli bir belirsizliği çözer; bir yöntemin çıktısını diğerinin kanıtı gibi sunma:
+Match each method strictly to the uncertainty it resolves; never present one method's output as proof of another's scope:
 
-| Yöntem | Ne zaman seç | Neyi kanıtlar | Neyi KANITLAYAMAZ |
+| Method | When to choose | What it proves | What it CANNOT prove |
 | --- | --- | --- | --- |
-| **Sesli düşünme testi (Think-aloud)** | Prototip veya canlı akışta zihinsel model çatışmalarını, kritik hataları ve kurtarma yollarını bulmak için. | Tıkanma mekanizması, etiket yanlış anlaması, hata sonrası toparlanma ve görünürlük sorunları. | Nüfus geneli dönüşüm oranı, doğal görev hızı (konuşma süreyi uzatır), uzun dönem tutunma. |
-| **İlk tıklama testi (First-click testing)** | Ana ekran, navigasyon veya açılış düzeninde kullanıcının doğru başlangıç noktasını seçip seçmediğini ölçmek için. | İlk yönelim doğruluğu, görsel hiyerarşi ve birincil eylem fark edilebilirliği. | Çok adımlı form/akış tamamlaması, hata kurtarma ve etkileşim ergonomisi. |
-| **Ağaç testi (Tree testing)** | Görsel tasarım ve arama kutusu olmadan menü hiyerarşisi ile kategori adlarını tek başına sınamak için. | Bilgi mimarisinin bulunabilirliği, etiket örtüşmesi ve doğru kategoriye doğrudan ulaşma. | Sayfa içi görsel düzen, arama motoru performansı, dokunmatik veya klavye etkileşimi. |
-| **Kart sıralama (Card sorting)** | Bilgi mimarisini kurmadan önce kullanıcı kavram gruplarını (açık) veya önerilen kategori adlarını (kapalı) görmek için. | Kullanıcıların zihinsel kümeleme eğilimleri ve terminoloji yakınlıkları. | Gerçek görevde bulunabilirlik (sonuç her zaman ağaç testi veya görev testiyle doğrulanmalıdır). |
+| **Think-aloud testing** | Finding mental-model clashes, critical errors, and recovery paths in prototypes or live flows. | Breakdown mechanics, label misreads, error recovery, visibility defects. | Population conversion, natural speed (talking slows tasks), long-term retention. |
+| **First-click testing** | Checking whether users choose the right start point on homepages, nav, or landing layouts. | Initial orientation accuracy, visual hierarchy, primary CTA salience. | Multi-step completion, error recovery, interaction ergonomics. |
+| **Tree testing** | Testing menu hierarchy and category labels without visual styling or search. | IA findability, label overlap, directness to target category. | Visual layout, search quality, touch/keyboard ergonomics. |
+| **Card sorting** | Discovering user concept clusters (open) or testing proposed labels (closed) before building IA. | Mental grouping tendencies and terminology affinity. | Real-task findability (always confirm via tree or task testing). |
 
-- **Nitel keşif vs nicel ölçüm ayrımı:** “Neden takılıyorlar?” sorusu için küçük örneklemli gözlem ve think-aloud yeterlidir; “Değişiklik ne kadar fark yarattı?” sorusu için daha büyük örneklemle nicel kıyaslama veya kontrollü deney gerekir.
+- **Discovery vs. sizing:** Small-sample observation answers *"Why do users fail?"*; quantifying *"How much did the change move outcomes?"* requires larger benchmarks or controlled experiments.
 
-## Standart UX anketleri seçim tablosu
+## Standardized UX Scales
 
-Öznel algıyı rastgele sorularla değil, psikometrik geçerliliği incelenmiş standart ölçeklerle ölç:
+Measure perception with validated instruments rather than ad-hoc questions:
 
-| Ölçek ve kaynak | Zamanlama | Yapı | Ne için uygun | Kritik sınır ve kullanım uyarısı |
+| Scale and source | Timing | Structure | Best fit | Critical limit |
 | --- | --- | --- | --- | --- |
-| **SEQ** — [Sauro ve Dumas, CHI 2009](https://doi.org/10.1145/1518701.1518946) | Görev sonrası (post-task) | Tek soru, 1–7 Likert (*“Genel olarak bu görev ne kadar kolay veya zordu?”*) | Görevler arası algılanan zorluğu düşük yükle karşılaştırma; küçük örneklemde duyarlıdır. | Ürün geneli memnuniyet veya nesnel başarı ölçütü değildir; görev tamamlama ve hatalarla birlikte raporla. |
-| **UMUX-Lite** — [Lewis, Utesch ve Maher, CHI 2013](https://doi.org/10.1145/2470654.2481287) | Çalışma sonrası (post-study) | 2 madde, 1–7 Likert (*gereksinimleri karşılama* + *kullanım kolaylığı*) | Uzun anketin yük olduğu akışlarda kullanışlılık + algılanan kullanılabilirlik; SUS korelasyonu `.81`. | İki madde alt boyut teşhisi vermez; regresyon dönüşümüyle SUS'a yaklaştırılabilir ancak ayrıntılı tanı yerine geçmez. |
-| **SUS** — [Brooke, 1996](https://doi.org/10.1201/9781498710411-35) | Çalışma sonrası (post-study) | 10 madde (5 olumlu, 5 olumsuz), 0–100 bileşik puan | Sürüm, yeniden tasarım veya rakip arası algılanan kullanılabilirlik kıyaslaması. | **SUS puanı yüzde (%) DEĞİLDİR!** “68 = %68 başarılı” diye sunma; erişilebilirlik veya görev başarısı kanıtı değildir. |
-| **NASA-TLX** — [Hart ve Staveland, 1988](https://doi.org/10.1016/S0166-4115%2808%2962386-9); [Hart, 2006](https://doi.org/10.1177/154193120605000909) | Görev / senaryo sonrası | 6 öznel iş yükü boyutu: Zihinsel, Fiziksel, Zamansal talep, Performans, Çaba, Hayal kırıklığı | Karmaşık panel, otomasyon ve AI doğrulama akışlarında bilişsel yük kaynağını ayrıştırma. | İkili ağırlıklandırma uzun sürer; pratikte ağırlıksız **Raw TLX (RTLX)** yaygındır, ancak ağırlıklı ve ağırlıksız puanları aynı kıyaslamada karıştırma. |
+| **SEQ** — [Sauro and Dumas, CHI 2009](https://doi.org/10.1145/1518701.1518946) | Post-task | 1 item, 1–7 Likert (*"Overall, this task was..."*) | Low-burden task difficulty comparison; sensitive at small `N`. | Not overall satisfaction or objective success; pair with completion and errors. |
+| **UMUX-Lite** — [Lewis, Utesch, and Maher, CHI 2013](https://doi.org/10.1145/2470654.2481287) | Post-study | 2 items, 1–7 Likert (*meets requirements* + *easy to use*) | Usefulness + usability without survey fatigue; `.81` SUS correlation. | No sub-dimension diagnosis; regression approximates SUS only roughly. |
+| **SUS** — [Brooke, 1996](https://doi.org/10.1201/9781498710411-35) | Post-study | 10 alternating items (5+, 5-), 0–100 composite | Benchmarking perceived usability across releases, redesigns, or competitors. | **NOT a percentage (%)!** Never write "68 = 68% usable"; proves neither accessibility nor success. |
+| **NASA-TLX** — [Hart and Staveland, 1988](https://doi.org/10.1016/S0166-4115%2808%2962386-9); [Hart, 2006](https://doi.org/10.1177/154193120605000909) | Post-task / scenario | 6 subscales: Mental, Physical, Temporal demand, Performance, Effort, Frustration | Isolating workload sources in dashboards, automation, and AI verification. | Pairwise weights add burden; unweighted **Raw TLX (RTLX)** is common—never mix weighted and unweighted scores. |
 
-### Puanlama ve yorumlama koruyucuları
+### Scoring and Interpretation Guardrails
 
-- **Öznel puan nesnel hatayı örtmez:** Kullanıcı yüksek kolaylık puanı verip yanlış tutarla veya yanlış kayıtta işlem tamamladıysa nesnel hata öncelikli bulgudur.
-- **Alt boyutları koru:** UMUX-Lite'ta *kullanışlılık* ile *kolaylık*, NASA-TLX'te ise *Zihinsel Talep* ile *Zamansal Talep* veya *Hayal Kırıklığı* ayrı tasarım kararları gerektirir; yalnızca tek toplama bakıp kaynağı kaybetme.
-- **Küçük örneklemde abartıdan kaçın:** `N=6` oturumda SUS veya SEQ ortalamasındaki küçük farkları istatistiksel olarak kanıtlanmış üstünlük gibi sunma; dağılımı ve gözlenen görev hatalarını yan yana ver.
+- **Scores never hide errors:** High ease ratings alongside wrong totals or wrong records still mean an objective failure comes first.
+- **Keep sub-dimensions visible:** UMUX-Lite *usefulness* vs. *ease* and NASA-TLX *Mental* vs. *Temporal* or *Frustration* drive distinct fixes.
+- **Do not overclaim tiny `N`:** At `N=6`, never treat small SUS/SEQ deltas as statistical wins; show spread beside observed errors.
 
-## Örneklem, istatistik ve A/B deney koruyucuları
+## Sample Bounds, Statistics, and A/B Experiment Guardrails
 
-### “5 kullanıcı hataların %85'ini bulur” sezgisinin sınırları
+### Limits of the "5 Users Find 85% of Issues" Heuristic
 
-- **Modelin kapsamı:** [Nielsen ve Landauer (INTERCHI 1993)](https://doi.org/10.1145/169059.169166), 11 çalışmada sorun keşfini sabit ortalama yakalama olasılığıyla Poisson süreci olarak modeller; aynı çalışma orta ölçekli bir örnekte maliyet–fayda tepe noktasını 4, toplam maliyete değer değerlendirme sayısını ise 16 olarak kestirir.
-- **Ampirik değişkenlik:** [Faulkner (2003)](https://doi.org/10.3758/BF03195514), 60 kullanıcıyı test edip rastgele alt kümeler çektiğinde 5 kişilik kümelerin sorunların **%55'i ile %99'u** arasını yakaladığını göstermiştir. En düşük yakalama oranı 10 kullanıcıda **%80**'e, 20 kullanıcıda **%95**'e çıkmıştır.
-- **Pratik karar kuralı:** 5 kullanıcı, **homojen bir hedef kitle ve dar bir görev grubunda** ağır ve sık sorunları erken görüp yinelemek için kaba bir keşif sezgisidir — evrensel garanti veya “üründe düşük hata oranı kanıtı” değildir. Farklı kullanıcı rolleri, cihazlar veya yardımcı teknoloji grupları varsa her kritik segmenti ayrıca planla.
+- **Model scope:** [Nielsen and Landauer (INTERCHI 1993)](https://doi.org/10.1145/169059.169166) modeled issue discovery across 11 studies as a Poisson process with constant mean detection probability, estimating a medium-project benefit/cost peak at 4 and cost-justified evaluations up to 16.
+- **Empirical variance:** [Faulkner (2003)](https://doi.org/10.3758/BF03195514) drew random subsets from 60 users and found 5-user groups caught **55% to 99%** of issues; minimum capture rose to **80%** at 10 users and **95%** at 20 users.
+- **Decision rule:** Five users is a rough iterative heuristic for a **homogeneous audience and narrow task set**—not a universal guarantee or proof of low defect rates. Sample distinct roles, devices, and assistive-tech groups separately.
 
-### Raporlama disiplini ve A/B deney koruyucuları
+### Reporting Discipline and A/B Experiment Guardrails
 
-- **Küçük nitel N'i nüfus yüzdesi gibi raporlama:** `N=5` testte “kullanıcıların %60'ı başarısız oldu” yazma; bunun yerine **“5 katılımcıdan 3'ü fatura tarih filtresinde takıldı”** şeklinde ham sayıyı ve bağlamı ver.
-- **Tamamlama, hata ve süreyi birlikte sun:** Yalnızca başarılı denemelerin süresini ölçüp başarısızlıkları dışarıda bırakma; yardımsız tamamlama, yardımlı tamamlama, başarısızlık ve kritik hata sıklığını ayrı raporla.
-- **Birincil ve koruyucu metrikleri önceden kaydet:** Büyük ölçekli çevrimiçi kontrollü deneylerde ([Kohavi ve diğerleri, KDD 2013](https://doi.org/10.1145/2487575.2488217)) tek bir tıklama veya dönüşüm metriğine bakmak ürün kalitesini gizlice aşındırabilir. Deney başlamadan birincil başarı metriğinin yanına **koruyucu metrikleri (guardrails)** sabitle: hata oranı, iptal/iade, destek bileti artışı, sayfa yanıt gecikmesi ve erişilebilirlik/tamamlama kaybı.
-- **Erken bakıp durdurma (peeking) ve düşük güçlü sahte kazanımlardan kaçın:** Sabit ufuklu p-değerlerini ve güven aralıklarını deney sürerken sürekli izleyip olumlu göründüğü anda testi kesmek yanlış pozitif oranını şişirir ([Johari ve diğerleri, KDD 2017](https://doi.org/10.1145/3097983.3097992)). Örneklem büyüklüğünü ve süreyi (haftalık döngüleri kapsayacak biçimde) önceden sabitle ya da sürekli izleme gerekiyorsa her zaman geçerli (*always-valid*) ardışık yöntem kullan; düşük güçlü (*underpowered*) gösterişli küçük farkları kesin kazanım diye satma.
+- **No population percentages from tiny `N`:** Write **"3 of 5 participants stalled on the invoice date filter"**, not "60% of users failed."
+- **Report completion, errors, and time together:** Never drop failed trials from timing summaries; separate unassisted completion, assisted completion, failures, critical errors, and time spread.
+- **Pre-register primary and guardrail metrics:** Per [Kohavi et al. (KDD 2013)](https://doi.org/10.1145/2487575.2488217), optimizing one conversion metric can silently erode quality. Lock **guardrails** upfront: errors, cancellations/refunds, support tickets, latency, and accessibility/completion regressions.
+- **Prevent peeking and underpowered wins:** Continuously checking fixed-horizon p-values/CIs and stopping early inflates false positives ([Johari et al., KDD 2017](https://doi.org/10.1145/3097983.3097992)). Fix sample size and weekly-cycle duration upfront, or use **always-valid** sequential inference; never sell noisy underpowered lifts as proven gains.
 
-### A/B deneyi başlatmadan önce 5 maddelik ön kontrol
+### Pre-Launch 5-Point A/B Experiment Checklist
 
-1. **Hipotez ve mekanizma:** Hangi kullanıcı davranışının neden değişeceği deneyden önce yazılı mı?
-2. **Birincil metrik:** Tek ve net birincil başarı metriği sabitlendi mi (sonradan en iyi görüneni seçmek yok)?
-3. **Koruyucu metrikler:** Hata oranı, iptal/iade, destek talebi, yanıt süresi ve erişilebilirlik/tamamlama regresyonu izleniyor mu?
-4. **Süre ve örneklem kilidi:** Minimum anlamlı etki büyüklüğü, gerekli örneklem ve haftalık döngüyü kapsayan bitiş tarihi önceden belirlendi mi?
-5. **Karar eşiği:** Kazanım nötr veya belirsiz çıkarsa hangi sürümün korunacağı (varsayılan olarak basit olanı tutma) önceden tanımlı mı?
+1. **Hypothesis and mechanism:** Expected behavior change and causal mechanism written before launch.
+2. **Locked primary metric:** One unambiguous primary success metric fixed upfront (no post-hoc picking).
+3. **Guardrails:** Errors, cancellations/refunds, support volume, latency, and accessibility/completion regressions tracked.
+4. **Sample and runtime lock:** Minimum detectable effect (MDE), sample size, and end date spanning full weekly cycles fixed upfront.
+5. **Decision threshold:** Neutral/inconclusive fallback defined upfront (default to the simpler variant).
 
-### Bulgu ve ölçüm raporlama şablonu
+### Findings and Measurement Report Template
 
-Araştırma veya deney çıktısını paylaşırken aşağıdaki alanları ayır; gözlem, ölçek puanı ve ürün kararını tek cümlede eritme:
+Separate observed behavior, subjective scores, and product decisions:
 
-| Rapor alanı | Zorunlu içerik | Kaçınılacak hata |
+| Report section | Required content | Pitfall to avoid |
 | --- | --- | --- |
-| **Katılımcı ve kapsam** | Ham sayı (`N=6`), rol/segment, cihaz ve ortam (ör. mobil canlı prototip). | Küçük `N`'i yüzde olarak veya “tüm kullanıcılar” diye genellemek. |
-| **Görev performansı** | Yardımsız başarı, yardımlı başarı, başarısızlık, kritik hata ve süre dağılımı. | Başarısız denemeleri dışarıda bırakıp yalnızca başarılıların süresini vermek. |
-| **Öznel ölçüm** | Kullanılan standart ölçek (SEQ, UMUX-Lite, SUS, NASA-TLX) ve alt boyut notu. | SUS puanını yüzde (`%`) saymak veya nesnel hatayı yüksek puanla örtmek. |
-| **Koruyucu metrikler** | Deneyde hata oranı, iptal, destek talebi, yanıt hızı ve erişilebilirlik etkisi. | Yalnız tıklama/dönüşüm artışını paylaşıp yan etkileri gizlemek. |
-| **Kanıt düzeyi ve sınır** | Ne doğrulandı, ne test edilmedi, hangi belirsizlik sürüyor? | İlk tıklama veya kart sıralamayı uçtan uca akış kanıtı sunmak. |
+| **Participants and scope** | Raw count (`N=6`), segment, device, and environment (e.g., mobile live prototype). | Turning tiny `N` into percentages or "all users." |
+| **Task performance** | Unassisted success, assisted success, failures, critical errors, and time spread. | Dropping failures and reporting speed for successes only. |
+| **Subjective scales** | Standardized scale (`SEQ`, `UMUX-Lite`, `SUS`, `NASA-TLX`) plus subscale notes. | Treating SUS as `%` or hiding errors behind high scores. |
+| **Guardrail metrics** | Impact on errors, cancellations, support tickets, latency, and accessibility. | Highlighting conversion lift while hiding side effects. |
+| **Evidence tier and limits** | What was verified, what was untested, and remaining uncertainties. | Citing first-click or card-sort results as end-to-end proof. |

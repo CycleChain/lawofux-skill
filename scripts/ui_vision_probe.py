@@ -16,6 +16,7 @@ import argparse
 import json
 import math
 import os
+import struct
 import sys
 from pathlib import Path
 from typing import Any
@@ -23,18 +24,21 @@ from typing import Any
 import cv2
 import numpy as np
 
+SCHEMA_VERSION = "1.0"
 COLOR_DELTA_L1 = 24
 CANNY_LOW = 25
 CANNY_HIGH = 80
 CONTAINER_MIN_W = 36
-CONTAINER_MIN_H = 24
+CONTAINER_MIN_H = 32
 CONTAINER_MAX_AREA_RATIO = 0.92
-CONTAINER_FILL_MIN = 0.72
+CONTAINER_FILL_MIN = 0.78
 DOUBLE_BORDER_IOU = 0.85
 CONTENT_MIN_DIM = 8
 AA_TARGET_PX = 24.0
 AAA_TARGET_PX = 44.0
 TIGHT_GAP_PX = 8.0
+CONTRAST_NORMAL_MIN = 4.5
+CONTRAST_LARGE_MIN = 3.0
 
 
 def _to_logical(px: float, dpr: float) -> float:
@@ -91,6 +95,57 @@ def _bgr_to_hex(bgr: np.ndarray) -> str:
     return f"#{r:02X}{g:02X}{b:02X}"
 
 
+def _srgb_luminance(bgr: np.ndarray) -> np.ndarray | float:
+    """Compute WCAG 2.2 sRGB relative luminance (0.04045 threshold) from BGR values (0..255)."""
+    arr = np.asarray(bgr, dtype=np.float64)
+    s = arr[..., ::-1] / 255.0
+    lin = np.where(s <= 0.04045, s / 12.92, ((s + 0.055) / 1.055) ** 2.4)
+    luma = 0.2126 * lin[..., 0] + 0.7152 * lin[..., 1] + 0.0722 * lin[..., 2]
+    return float(luma) if arr.ndim == 1 else luma
+
+
+def _contrast_ratio(fg_bgr: np.ndarray, bg_bgr: np.ndarray) -> float:
+    """Compute WCAG 2.2 contrast ratio (L1 + 0.05) / (L2 + 0.05), rounded to 2 decimals."""
+    l1 = float(_srgb_luminance(fg_bgr))
+    l2 = float(_srgb_luminance(bg_bgr))
+    lighter, darker = (l1, l2) if l1 >= l2 else (l2, l1)
+    return round((lighter + 0.05) / (darker + 0.05), 2)
+
+
+def _infer_png_dpr(image_path: str | os.PathLike[str]) -> float | None:
+    """Parse PNG pHYs chunk (pixels/meter) to infer DPR on Retina screenshots without external deps."""
+    try:
+        with open(image_path, "rb") as fh:
+            if fh.read(8) != b"\x89PNG\r\n\x1a\n":
+                return None
+            while True:
+                header = fh.read(8)
+                if len(header) < 8:
+                    return None
+                length, chunk_type = struct.unpack(">I4s", header)
+                if chunk_type == b"pHYs":
+                    if length != 9:
+                        return None
+                    data = fh.read(9)
+                    if len(data) < 9:
+                        return None
+                    ppu_x, _ppu_y, unit = struct.unpack(">IIB", data)
+                    if unit != 1:
+                        return None
+                    if 5400 <= ppu_x <= 6000:
+                        return 2.0
+                    if 8100 <= ppu_x <= 9000:
+                        return 3.0
+                    if (2600 <= ppu_x <= 3100) or (3500 <= ppu_x <= 4100):
+                        return 1.0
+                    return None
+                if chunk_type in (b"IDAT", b"IEND"):
+                    return None
+                fh.seek(length + 4, os.SEEK_CUR)
+    except OSError:
+        return None
+
+
 def _load_bgr_image(image_path: str | os.PathLike[str]) -> np.ndarray:
     path = Path(image_path)
     if not path.is_file():
@@ -108,10 +163,30 @@ def _load_bgr_image(image_path: str | os.PathLike[str]) -> np.ndarray:
     if raw.ndim == 2:
         bgr = cv2.cvtColor(raw, cv2.COLOR_GRAY2BGR)
     elif raw.shape[2] == 4:
-        # Composite semi-transparent screenshots onto white so background detection stays stable.
+        # Composite semi-transparent pixels onto inferred opaque border background instead of hardcoded white.
+        rh, rw = raw.shape[:2]
+        band = min(2, rh, rw)
+        border_parts = [raw[:band, :].reshape(-1, 4), raw[-band:, :].reshape(-1, 4)]
+        if rh > 2 * band:
+            border_parts.extend([raw[band:-band, :band].reshape(-1, 4), raw[band:-band, -band:].reshape(-1, 4)])
+        border_px = np.concatenate(border_parts, axis=0)
+        opaque_border = border_px[border_px[:, 3] >= 250]
+        if opaque_border.size > 0:
+            matte = np.median(opaque_border[:, :3], axis=0).astype(np.float32)
+        else:
+            opaque_all = raw[raw[:, :, 3] >= 250]
+            if opaque_all.size > 0:
+                matte = np.median(opaque_all[:, :3], axis=0).astype(np.float32)
+            else:
+                visible = raw[raw[:, :, 3] > 0]
+                matte = (
+                    np.median(visible[:, :3], axis=0).astype(np.float32)
+                    if visible.size > 0
+                    else np.array([255.0, 255.0, 255.0], dtype=np.float32)
+                )
         alpha = raw[:, :, 3:4].astype(np.float32) / 255.0
         rgb = raw[:, :, :3].astype(np.float32)
-        bgr = np.clip(rgb * alpha + 255.0 * (1.0 - alpha), 0, 255).astype(np.uint8)
+        bgr = np.clip(rgb * alpha + matte.reshape(1, 1, 3) * (1.0 - alpha), 0, 255).astype(np.uint8)
     elif raw.shape[2] == 3:
         bgr = raw
     else:
@@ -254,7 +329,7 @@ def _detect_chrome_bands(
         if x_end <= x_start or eff_h < 40:
             return None
         col_runs: dict[int, tuple[int, int, int]] = {}
-        min_span = int(round(0.55 * h))
+        min_span = int(round(0.55 * eff_h))
         for x in range(x_start, x_end):
             length, rs, re = _longest_run(v_edge[y_lo:y_hi, x], max_gap=4)
             if length >= min_span:
@@ -266,7 +341,7 @@ def _detect_chrome_bands(
         for cluster in _cluster_indices(sorted(col_runs)):
             best_col = max(cluster, key=lambda c: col_runs[c][0])
             length, rs, re = col_runs[best_col]
-            cov = length / float(h)
+            cov = length / float(eff_h)
             touches_edge = rs <= y_lo + int(0.05 * eff_h) or re >= y_hi - int(0.05 * eff_h)
             if from_left:
                 band_med = np.median(img[y_lo:y_hi, : max(1, cluster[0])], axis=(0, 1))
@@ -335,16 +410,24 @@ def _compute_safe_margins(fg_mask: np.ndarray, dpr: float) -> dict[str, float]:
     }
 
 
-def _border_perimeter_density(edge_mask: np.ndarray, box: tuple[int, int, int, int]) -> tuple[float, float]:
-    """Return (min_side_coverage, mean_side_coverage) along a 3px perimeter band of box."""
+def _border_perimeter_density(
+    edge_mask: np.ndarray,
+    box: tuple[int, int, int, int],
+    scale: float = 1.0,
+) -> tuple[float, float]:
+    """Return (min_side_coverage, mean_side_coverage) along box sides, trimming rounded corners."""
     h, w = edge_mask.shape
     x, y, bw, bh = box
     x2, y2 = min(w, x + bw), min(h, y + bh)
-    band = 2
-    top = edge_mask[y : min(y2, y + band + 1), x:x2].any(axis=0).mean() if x2 > x else 0.0
-    bot = edge_mask[max(y, y2 - band - 1) : y2, x:x2].any(axis=0).mean() if x2 > x else 0.0
-    left = edge_mask[y:y2, x : min(x2, x + band + 1)].any(axis=1).mean() if y2 > y else 0.0
-    right = edge_mask[y:y2, max(x, x2 - band - 1) : x2].any(axis=1).mean() if y2 > y else 0.0
+    band = max(2, int(round(2 * scale)))
+    cx = min(bw // 5, int(round(14 * scale))) if (x2 - x) > 12 else 0
+    cy = min(bh // 5, int(round(14 * scale))) if (y2 - y) > 12 else 0
+    hx1, hx2 = x + cx, x2 - cx
+    vy1, vy2 = y + cy, y2 - cy
+    top = edge_mask[y : min(y2, y + band + 1), hx1:hx2].any(axis=0).mean() if hx2 > hx1 else 0.0
+    bot = edge_mask[max(y, y2 - band - 1) : y2, hx1:hx2].any(axis=0).mean() if hx2 > hx1 else 0.0
+    left = edge_mask[vy1:vy2, x : min(x2, x + band + 1)].any(axis=1).mean() if vy2 > vy1 else 0.0
+    right = edge_mask[vy1:vy2, max(x, x2 - band - 1) : x2].any(axis=1).mean() if vy2 > vy1 else 0.0
     sides = (float(top), float(bot), float(left), float(right))
     return min(sides), sum(sides) / 4.0
 
@@ -358,10 +441,15 @@ def _estimate_container_bg(img: np.ndarray, box: tuple[int, int, int, int]) -> n
     return np.median(inner.reshape(-1, 3), axis=0).round().astype(np.uint8)
 
 
-def _measure_border_thickness(img: np.ndarray, box: tuple[int, int, int, int], local_bg: np.ndarray) -> tuple[int, int, int, int]:
-    """Measure 0..4px border stroke thickness on (top, right, bottom, left) sides."""
+def _measure_border_thickness(
+    img: np.ndarray,
+    box: tuple[int, int, int, int],
+    local_bg: np.ndarray,
+    scale: float = 1.0,
+) -> tuple[int, int, int, int]:
+    """Measure border stroke thickness on (top, right, bottom, left) sides."""
     x, y, bw, bh = box
-    max_stroke = min(4, bw // 4, bh // 4)
+    max_stroke = min(max(4, int(round(4 * scale))), bw // 4, bh // 4)
     if max_stroke <= 0:
         return (0, 0, 0, 0)
 
@@ -389,32 +477,61 @@ def _is_solid_control_not_container(
     hsv: np.ndarray,
     box: tuple[int, int, int, int],
     global_bg: np.ndarray,
+    scale: float = 1.0,
 ) -> bool:
-    """Reject solid-filled buttons/chips/media swatches so they stay contentBlocks, not containers."""
+    """Reject solid-filled CTAs, swatches, and compact single-line buttons so they stay contentBlocks."""
     x, y, bw, bh = box
     h, w = img.shape[:2]
     local_bg = _estimate_container_bg(img, box)
     dist_from_global = float(np.abs(local_bg.astype(np.int16) - global_bg.astype(np.int16)).sum())
-    if dist_from_global <= 40.0:
-        return False
 
-    inset = min(4, max(1, min(bw, bh) // 6))
+    inset = min(max(4, int(round(4 * scale))), max(1, min(bw, bh) // 6))
     inner_hsv = hsv[y + inset : y + bh - inset, x + inset : x + bw - inset]
     inner_bgr = img[y + inset : y + bh - inset, x + inset : x + bw - inset]
     if inner_hsv.size == 0 or inner_bgr.size == 0:
         return True
 
-    med_sat = float(np.median(inner_hsv[:, :, 1]))
-    med_val = float(np.median(inner_hsv[:, :, 2]))
-    # High-chroma button/pill (e.g. primary CTA); require V >= 80 so near-black neutral surfaces stay eligible.
-    if med_sat >= 95.0 and med_val >= 80.0 and bh <= 64 and bw <= 360 and (bw * bh) < 0.08 * w * h:
-        return True
-
-    # Uniformly solid filled rectangle with no distinct border stroke and no internal ink.
-    strokes = _measure_border_thickness(img, box, local_bg)
     inner_ink = _l1_diff_mask(inner_bgr, local_bg, COLOR_DELTA_L1)
-    if sum(strokes) == 0 and float(inner_ink.mean()) < 0.01 and (bw * bh) < 0.08 * w * h:
-        return True
+
+    if dist_from_global > 40.0:
+        med_sat = float(np.median(inner_hsv[:, :, 1]))
+        med_val = float(np.median(inner_hsv[:, :, 2]))
+        # High-chroma button/pill (e.g. primary CTA); require V >= 80 so near-black neutral surfaces stay eligible.
+        if (
+            med_sat >= 95.0
+            and med_val >= 80.0
+            and bh <= round(64 * scale)
+            and bw <= round(360 * scale)
+            and (bw * bh) < 0.08 * w * h
+        ):
+            return True
+
+        # Uniformly solid filled rectangle with no distinct border stroke and no internal ink.
+        # Snap off any 1px outer Canny background halo before measuring border strokes.
+        oy1, oy2 = max(0, y - 2), min(h, y + bh + 2)
+        ox1, ox2 = max(0, x - 2), min(w, x + bw + 2)
+        outer_ring = np.concatenate(
+            [img[oy1, ox1:ox2], img[oy2 - 1, ox1:ox2], img[oy1:oy2, ox1], img[oy1:oy2, ox2 - 1]],
+            axis=0,
+        )
+        outer_ref = np.median(outer_ring, axis=0).round().astype(np.uint8) if outer_ring.size else global_bg
+        snapped = _snap_box_off_bg_halo(img, box, outer_ref, scale=scale)
+        strokes = _measure_border_thickness(img, snapped, local_bg, scale=scale)
+        if sum(strokes) == 0 and float(inner_ink.mean()) < 0.01 and (bw * bh) < 0.08 * w * h:
+            return True
+
+    # Reject compact single-line bordered or solid buttons/pills (e.g. "Read SKILL.md", "Copy").
+    if bh <= round(52 * scale) and bw <= round(200 * scale):
+        chk = inner_ink.copy()
+        ih, iw = chk.shape
+        cc = min(int(round(10 * scale)), iw // 5, ih // 4)
+        if cc >= 2:
+            for cy_c, cx_c in ((0, 0), (0, iw - cc), (ih - cc, 0), (ih - cc, iw - cc)):
+                chk[cy_c : cy_c + cc, cx_c : cx_c + cc] = False
+        ys, _ = np.nonzero(chk)
+        if ys.size > 0 and (int(ys.max()) - int(ys.min()) + 1) <= round(26 * scale):
+            return True
+
     return False
 
 
@@ -422,9 +539,12 @@ def _snap_box_off_bg_halo(
     img: np.ndarray,
     box: tuple[int, int, int, int],
     ref_bg: np.ndarray,
+    scale: float = 1.0,
 ) -> tuple[int, int, int, int]:
     """Trim 1px Canny/Gaussian outer halo rows/columns that still match the surrounding background."""
     x, y, bw, bh = box
+    min_w = int(round(CONTAINER_MIN_W * scale))
+    min_h = int(round(CONTAINER_MIN_H * scale))
     if bw <= 8 or bh <= 8:
         return box
 
@@ -433,15 +553,15 @@ def _snap_box_off_bg_halo(
         return float(np.abs(med - ref_bg.astype(np.float32)).sum()) <= 10.0
 
     for _ in range(2):
-        if bh > CONTAINER_MIN_H and is_bg_line(img[y, x + 2 : x + bw - 2]):
+        if bh > min_h and is_bg_line(img[y, x + 2 : x + bw - 2]):
             y += 1
             bh -= 1
-        if bh > CONTAINER_MIN_H and is_bg_line(img[y + bh - 1, x + 2 : x + bw - 2]):
+        if bh > min_h and is_bg_line(img[y + bh - 1, x + 2 : x + bw - 2]):
             bh -= 1
-        if bw > CONTAINER_MIN_W and is_bg_line(img[y + 2 : y + bh - 2, x]):
+        if bw > min_w and is_bg_line(img[y + 2 : y + bh - 2, x]):
             x += 1
             bw -= 1
-        if bw > CONTAINER_MIN_W and is_bg_line(img[y + 2 : y + bh - 2, x + bw - 1]):
+        if bw > min_w and is_bg_line(img[y + 2 : y + bh - 2, x + bw - 1]):
             bw -= 1
     return (x, y, bw, bh)
 
@@ -452,10 +572,15 @@ def _detect_containers(
     edges: np.ndarray,
     global_bg: np.ndarray,
     chrome_bands: dict[str, tuple[int, int, int, int, float] | None],
+    dpr: float = 1.0,
 ) -> list[dict[str, Any]]:
     h, w = img.shape[:2]
+    scale = max(1.0, dpr)
     viewport_area = float(w * h)
-    kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
+    min_w = int(round(CONTAINER_MIN_W * scale))
+    min_h = int(round(CONTAINER_MIN_H * scale))
+    k_size = max(3, int(round(2 * scale)) | 1)
+    kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (k_size, k_size))
     closed = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, kernel)
 
     contours, _ = cv2.findContours(closed, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
@@ -464,22 +589,51 @@ def _detect_containers(
     candidates: list[tuple[int, int, int, int]] = []
     for cnt in contours:
         x, y, bw, bh = cv2.boundingRect(cnt)
-        if bw < CONTAINER_MIN_W or bh < CONTAINER_MIN_H:
+        if bw < min_w or bh < min_h:
             continue
         bbox_area = float(bw * bh)
         if bbox_area >= CONTAINER_MAX_AREA_RATIO * viewport_area:
             continue
 
+        box = (x, y, bw, bh)
         fill_ratio = cv2.contourArea(cnt) / bbox_area
-        min_side, mean_side = _border_perimeter_density(closed, (x, y, bw, bh))
-        is_rect = fill_ratio >= CONTAINER_FILL_MIN or (min_side >= 0.65 and mean_side >= 0.78)
-        if not is_rect:
+        min_side, mean_side = _border_perimeter_density(closed, box, scale=scale)
+
+        ins = min(max(4, int(round(6 * scale))), max(2, min(bw, bh) // 6))
+        inner_bgr = img[y + ins : y + bh - ins, x + ins : x + bw - ins]
+        inner_edges = edges[y + ins : y + bh - ins, x + ins : x + bw - ins]
+        if inner_bgr.size == 0 or inner_edges.size == 0:
+            continue
+        local_bg = _estimate_container_bg(img, box)
+        bg_uniformity = float((~_l1_diff_mask(inner_bgr, local_bg, COLOR_DELTA_L1)).mean())
+        inner_edge_density = float((inner_edges > 0).mean())
+        dist_from_global = float(np.abs(local_bg.astype(np.int16) - global_bg.astype(np.int16)).sum())
+
+        # Require either a continuous rectangular border frame (without dense glyph stroke fill)
+        # or a visually distinct uniform solid card fill of non-trivial area.
+        has_border_frame = (
+            min_side >= 0.72
+            and mean_side >= 0.85
+            and fill_ratio >= CONTAINER_FILL_MIN
+            and (
+                (inner_edge_density <= 0.14 and bg_uniformity >= 0.55)
+                or (bw >= round(120 * scale) and bh >= round(80 * scale) and min_side >= 0.85 and fill_ratio >= 0.85)
+            )
+        )
+        has_solid_card_fill = (
+            dist_from_global >= 18.0
+            and bg_uniformity >= 0.65
+            and fill_ratio >= 0.80
+            and min_side >= 0.65
+            and bw >= round(80 * scale)
+            and bh >= round(40 * scale)
+        )
+        if not (has_border_frame or has_solid_card_fill):
             continue
 
-        box = (x, y, bw, bh)
         if any(_box_iou(box, cb) >= 0.80 for cb in chrome_boxes):
             continue
-        if _is_solid_control_not_container(img, hsv, box, global_bg):
+        if _is_solid_control_not_container(img, hsv, box, global_bg, scale=scale):
             continue
         candidates.append(box)
 
@@ -517,7 +671,8 @@ def _detect_containers(
         depths[i] = d
 
     # Deterministic reading order grouped by nesting depth so parent IDs precede children.
-    order = sorted(range(len(kept)), key=lambda i: (depths[i], kept[i][1] // 16, kept[i][0]))
+    row_bucket = max(12, int(round(16 * scale)))
+    order = sorted(range(len(kept)), key=lambda i: (depths[i], kept[i][1] // row_bucket, kept[i][0]))
     id_by_orig = {orig_i: f"C{rank + 1}" for rank, orig_i in enumerate(order)}
 
     records: list[dict[str, Any]] = []
@@ -525,9 +680,9 @@ def _detect_containers(
     for orig_i in order:
         p_id = id_by_orig[parent_idx[orig_i]] if parent_idx[orig_i] is not None else None
         outer_bg = bg_by_id[p_id] if p_id is not None else global_bg
-        box = _snap_box_off_bg_halo(img, kept[orig_i], outer_bg)
+        box = _snap_box_off_bg_halo(img, kept[orig_i], outer_bg, scale=scale)
         local_bg = _estimate_container_bg(img, box)
-        strokes = _measure_border_thickness(img, box, local_bg)
+        strokes = _measure_border_thickness(img, box, local_bg, scale=scale)
         cid = id_by_orig[orig_i]
         bg_by_id[cid] = local_bg
         records.append(
@@ -541,16 +696,18 @@ def _detect_containers(
             }
         )
 
-    # Compute inner padding (ignoring 3px border stroke) and nearest sibling gap.
+    # Compute inner padding (ignoring border stroke) and nearest sibling gap.
+    min_ign = max(3, int(round(3 * scale)))
+    max_corner = int(round(14 * scale))
     for rec in records:
         x, y, bw, bh = rec["_rawBox"]
         local_bg = rec["_localBg"]
         top_s, right_s, bot_s, left_s = rec["_strokes"]
-        # Ignore at least 3px around the outer border stroke so stroke pixels never count as content.
-        ign_top = max(3, top_s + 1)
-        ign_right = max(3, right_s + 1)
-        ign_bot = max(3, bot_s + 1)
-        ign_left = max(3, left_s + 1)
+        # Ignore at least 3*scale px around the outer border stroke so stroke pixels never count as content.
+        ign_top = max(min_ign, top_s + 1)
+        ign_right = max(min_ign, right_s + 1)
+        ign_bot = max(min_ign, bot_s + 1)
+        ign_left = max(min_ign, left_s + 1)
 
         rx1, ry1 = x + ign_left, y + ign_top
         rx2, ry2 = x + bw - ign_right, y + bh - ign_bot
@@ -564,7 +721,7 @@ def _detect_containers(
                 )
                 inner_mask[1:-1, 1:-1] |= subtle_edge
             # Exclude corner-arc exterior pixels of rounded rectangles (border-radius) from padding ink.
-            corner_cut = min(14, (rx2 - rx1) // 6, (ry2 - ry1) // 4)
+            corner_cut = min(max_corner, (rx2 - rx1) // 6, (ry2 - ry1) // 4)
             if corner_cut >= 3:
                 ih, iw = inner_mask.shape
                 for cy_c, cx_c in ((0, 0), (0, iw - corner_cut), (ih - corner_cut, 0), (ih - corner_cut, iw - corner_cut)):
@@ -598,12 +755,16 @@ def _build_content_ink_mask(
     global_bg: np.ndarray,
     chrome_bands: dict[str, tuple[int, int, int, int, float] | None],
     containers: list[dict[str, Any]],
+    dpr: float = 1.0,
 ) -> np.ndarray:
     """Build foreground ink mask using local backgrounds inside chrome/containers and masking border strokes."""
     h, w = img.shape[:2]
+    scale = max(1.0, dpr)
     mask = _l1_diff_mask(img, global_bg, COLOR_DELTA_L1) | ((edges > 0) & _l1_diff_mask(img, global_bg, 10))
+    seam_in = max(4, int(round(4 * scale)))
+    seam_out = max(2, int(round(2 * scale)))
 
-    # Subtract each chrome band's own background and erase its 3px divider edge.
+    # Subtract each chrome band's own background and erase its divider edge.
     for name, band in chrome_bands.items():
         if band is None:
             continue
@@ -611,34 +772,36 @@ def _build_content_ink_mask(
         chrome_bg = _estimate_container_bg(img, (bx, by, bw, bh))
         mask[by : by + bh, bx : bx + bw] = _l1_diff_mask(img[by : by + bh, bx : bx + bw], chrome_bg, COLOR_DELTA_L1)
         if name == "topBar":
-            mask[max(0, by + bh - 4) : min(h, by + bh + 2), bx : bx + bw] = False
+            mask[max(0, by + bh - seam_in) : min(h, by + bh + seam_out), bx : bx + bw] = False
         elif name == "bottomBar":
-            mask[max(0, by - 2) : min(h, by + 4), bx : bx + bw] = False
+            mask[max(0, by - seam_out) : min(h, by + seam_in), bx : bx + bw] = False
         elif name == "leftSidebar":
-            mask[by : by + bh, max(0, bx + bw - 4) : min(w, bx + bw + 2)] = False
+            mask[by : by + bh, max(0, bx + bw - seam_in) : min(w, bx + bw + seam_out)] = False
         elif name == "rightSidebar":
-            mask[by : by + bh, max(0, bx - 2) : min(w, bx + 4)] = False
+            mask[by : by + bh, max(0, bx - seam_out) : min(w, bx + seam_in)] = False
 
     # Process containers outer-to-inner so nested containers use their own local background.
+    edge_pad = max(4, int(round(4 * scale)))
     for rec in sorted(containers, key=lambda r: r["depth"]):
         cx, cy, cw, ch = rec["_rawBox"]
         local_bg = rec["_localBg"]
         roi = img[cy : cy + ch, cx : cx + cw]
         mask[cy : cy + ch, cx : cx + cw] = _l1_diff_mask(roi, local_bg, COLOR_DELTA_L1)
-        if cw > 8 and ch > 8:
-            subtle_edge = (edges[cy + 4 : cy + ch - 4, cx + 4 : cx + cw - 4] > 0) & _l1_diff_mask(
-                roi[4:-4, 4:-4], local_bg, 10
-            )
-            mask[cy + 4 : cy + ch - 4, cx + 4 : cx + cw - 4] |= subtle_edge
+        if cw > 2 * edge_pad and ch > 2 * edge_pad:
+            subtle_edge = (
+                edges[cy + edge_pad : cy + ch - edge_pad, cx + edge_pad : cx + cw - edge_pad] > 0
+            ) & _l1_diff_mask(roi[edge_pad:-edge_pad, edge_pad:-edge_pad], local_bg, 10)
+            mask[cy + edge_pad : cy + ch - edge_pad, cx + edge_pad : cx + cw - edge_pad] |= subtle_edge
 
-    # Mask out 3px container perimeter strokes (plus 1px halo) after local fills are computed.
+    # Mask out container perimeter strokes (plus halo) after local fills are computed.
+    min_m = max(3, int(round(3 * scale)))
     for rec in containers:
         cx, cy, cw, ch = rec["_rawBox"]
         top_s, right_s, bot_s, left_s = rec["_strokes"]
-        mt = max(3, top_s + 1)
-        mr = max(3, right_s + 1)
-        mb = max(3, bot_s + 1)
-        ml = max(3, left_s + 1)
+        mt = max(min_m, top_s + 1)
+        mr = max(min_m, right_s + 1)
+        mb = max(min_m, bot_s + 1)
+        ml = max(min_m, left_s + 1)
         mask[cy : min(h, cy + mt), cx : cx + cw] = False
         mask[max(0, cy + ch - mb) : cy + ch, cx : cx + cw] = False
         mask[cy : cy + ch, cx : min(w, cx + ml)] = False
@@ -647,54 +810,148 @@ def _build_content_ink_mask(
     return mask
 
 
+def _is_solid_or_bounded_widget(
+    comp_mask: np.ndarray,
+    bw: int,
+    bh: int,
+    dpr: float,
+    min_dim_px: int,
+) -> bool:
+    """Return True only for compact solid-filled controls or bounded icon contours (not text glyphs)."""
+    if bw < min_dim_px or bh < min_dim_px:
+        return False
+    scale = max(1.0, dpr)
+    lw, lh = bw / dpr, bh / dpr
+    min_d, max_d = min(lw, lh), max(lw, lh)
+    aspect = lw / max(lh, 0.1)
+    if min_d >= AA_TARGET_PX or max_d > 44.0 or not (0.45 <= aspect <= 2.2):
+        return False
+
+    raw_fill = float(comp_mask.mean())
+    mx, my = max(1, bw // 5), max(1, bh // 5)
+    core_fill = (
+        float(comp_mask[my : bh - my, mx : bw - mx].mean())
+        if (bw > 2 * mx and bh > 2 * my)
+        else raw_fill
+    )
+    if raw_fill >= 0.76 and core_fill >= 0.88:
+        return True
+
+    pb = max(2, int(round(2 * scale)))
+    top = float(comp_mask[:pb, :].any(axis=0).mean())
+    bot = float(comp_mask[-pb:, :].any(axis=0).mean())
+    left = float(comp_mask[:, :pb].any(axis=1).mean())
+    right = float(comp_mask[:, -pb:].any(axis=1).mean())
+    perim_min = min(top, bot, left, right)
+    perim_mean = (top + bot + left + right) / 4.0
+    return perim_min >= 0.80 and perim_mean >= 0.88 and 0.65 <= aspect <= 1.55
+
+
+def _estimate_block_contrast(
+    img: np.ndarray,
+    box: tuple[int, int, int, int],
+    ref_bg: np.ndarray,
+) -> tuple[float, np.ndarray, np.ndarray] | None:
+    """Estimate foreground-vs-background WCAG 2.2 contrast using 15% extreme ink quantiles."""
+    x, y, bw, bh = box
+    roi = img[y : y + bh, x : x + bw].reshape(-1, 3)
+    if roi.size == 0:
+        return None
+    roi_i16 = roi.astype(np.int16)
+    ref_i16 = ref_bg.astype(np.int16)
+
+    med_bgr = np.median(roi, axis=0)
+    med_i16 = med_bgr.round().astype(np.int16)
+    med_dist = float(np.abs(med_i16 - ref_i16).sum())
+    med_match = float((np.abs(roi_i16 - med_i16).sum(axis=1) <= COLOR_DELTA_L1).mean())
+
+    eff_bg = ref_bg.astype(np.float64)
+    fg_pool = roi[np.abs(roi_i16 - ref_i16).sum(axis=1) > 20]
+    if med_dist > COLOR_DELTA_L1 and med_match >= 0.55:
+        internal_ink = roi[np.abs(roi_i16 - med_i16).sum(axis=1) > 20]
+        if internal_ink.shape[0] >= max(6, int(0.02 * roi.shape[0])):
+            eff_bg = med_bgr.astype(np.float64)
+            fg_pool = internal_ink
+
+    if fg_pool.shape[0] == 0:
+        return None
+
+    lumas = _srgb_luminance(fg_pool)
+    order = np.argsort(lumas)
+    k = max(1, int(round(fg_pool.shape[0] * 0.15)))
+    dark_fg = np.median(fg_pool[order[:k]], axis=0)
+    light_fg = np.median(fg_pool[order[-k:]], axis=0)
+    cr_dark = _contrast_ratio(dark_fg, eff_bg)
+    cr_light = _contrast_ratio(light_fg, eff_bg)
+    if cr_dark >= cr_light:
+        return cr_dark, dark_fg, eff_bg
+    return cr_light, light_fg, eff_bg
+
+
 def _extract_content_blocks(
     img: np.ndarray,
     hsv: np.ndarray,
     ink_mask: np.ndarray,
+    global_bg: np.ndarray,
+    chrome_bands: dict[str, tuple[int, int, int, int, float] | None],
     containers: list[dict[str, Any]],
     dpr: float,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Extract content blocks while keeping closely-spaced compact widgets separate from coalesced text lines."""
+    """Extract content blocks: coalesce text rows first, then separate solid/bounded compact widgets."""
+    scale = max(1.0, dpr)
+    min_dim_px = max(CONTENT_MIN_DIM, int(round(CONTENT_MIN_DIM * scale)))
+    speck_px = max(4, int(round(4 * scale)))
+    kx = max(13, int(round(15 * scale)) | 1)
+    ky = max(3, int(round(3 * scale)) | 1)
+
     mask_u8 = (ink_mask.astype(np.uint8)) * 255
-    k_small = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
-    base = cv2.morphologyEx(mask_u8, cv2.MORPH_CLOSE, k_small)
+    k_horiz = cv2.getStructuringElement(cv2.MORPH_RECT, (kx, ky))
+    coalesced = cv2.morphologyEx(mask_u8, cv2.MORPH_CLOSE, k_horiz)
+    c_num, _, c_stats, _ = cv2.connectedComponentsWithStats(coalesced, connectivity=8)
 
-    # Separate compact solid controls/widgets from sparse text glyphs before horizontal line closing
-    # so adjacent tiny widgets (e.g. 4px apart) do not merge into a single blob.
-    num_labels, labels, stats, _ = cv2.connectedComponentsWithStats(base, connectivity=8)
-    solid_boxes: list[tuple[int, int, int, int]] = []
-    glyph_mask = np.zeros_like(base)
+    raw_boxes: list[tuple[int, int, int, int, bool, float]] = []
+    for lbl in range(1, c_num):
+        x = int(c_stats[lbl, cv2.CC_STAT_LEFT])
+        y = int(c_stats[lbl, cv2.CC_STAT_TOP])
+        bw = int(c_stats[lbl, cv2.CC_STAT_WIDTH])
+        bh = int(c_stats[lbl, cv2.CC_STAT_HEIGHT])
+        if bw < min_dim_px or bh < min_dim_px:
+            continue
 
-    for lbl in range(1, num_labels):
-        x = int(stats[lbl, cv2.CC_STAT_LEFT])
-        y = int(stats[lbl, cv2.CC_STAT_TOP])
-        bw = int(stats[lbl, cv2.CC_STAT_WIDTH])
-        bh = int(stats[lbl, cv2.CC_STAT_HEIGHT])
-        area = int(stats[lbl, cv2.CC_STAT_AREA])
-        fill = area / float(max(1, bw * bh))
-        if bw >= CONTENT_MIN_DIM and bh >= CONTENT_MIN_DIM and fill >= 0.65:
-            solid_boxes.append((x, y, bw, bh))
+        raw_roi = mask_u8[y : y + bh, x : x + bw]
+        rn, rlabels, rstats, _ = cv2.connectedComponentsWithStats(raw_roi, connectivity=8)
+        sig_comps: list[tuple[int, int, int, int, bool, float]] = []
+        for rlbl in range(1, rn):
+            rx = int(rstats[rlbl, cv2.CC_STAT_LEFT])
+            ry = int(rstats[rlbl, cv2.CC_STAT_TOP])
+            rbw = int(rstats[rlbl, cv2.CC_STAT_WIDTH])
+            rbh = int(rstats[rlbl, cv2.CC_STAT_HEIGHT])
+            if rbw < speck_px and rbh < speck_px:
+                continue
+            comp_mask = rlabels[ry : ry + rbh, rx : rx + rbw] == rlbl
+            is_widget = _is_solid_or_bounded_widget(comp_mask, rbw, rbh, dpr, min_dim_px)
+            sig_comps.append((x + rx, y + ry, rbw, rbh, is_widget, float(comp_mask.mean())))
+
+        # Split a coalesced row only if EVERY significant raw component is a genuine solid/bounded compact widget
+        # (preserves closely-spaced tiny icon/button rows without ever splitting real text lines).
+        if len(sig_comps) >= 2 and all(sc[4] for sc in sig_comps):
+            raw_boxes.extend(sig_comps)
+        elif len(sig_comps) == 1 and sig_comps[0][4]:
+            raw_boxes.append(sig_comps[0])
         else:
-            glyph_mask[labels == lbl] = 255
+            raw_boxes.append((x, y, bw, bh, False, float(raw_roi.mean()) / 255.0))
 
-    k_horiz = cv2.getStructuringElement(cv2.MORPH_RECT, (15, 3))
-    coalesced = cv2.morphologyEx(glyph_mask, cv2.MORPH_CLOSE, k_horiz)
-    g_num, _, g_stats, _ = cv2.connectedComponentsWithStats(coalesced, connectivity=8)
-    glyph_boxes: list[tuple[int, int, int, int, bool, float]] = []
-    for lbl in range(1, g_num):
-        x = int(g_stats[lbl, cv2.CC_STAT_LEFT])
-        y = int(g_stats[lbl, cv2.CC_STAT_TOP])
-        bw = int(g_stats[lbl, cv2.CC_STAT_WIDTH])
-        bh = int(g_stats[lbl, cv2.CC_STAT_HEIGHT])
-        area = int(g_stats[lbl, cv2.CC_STAT_AREA])
-        fill = area / float(max(1, bw * bh))
-        if bw >= CONTENT_MIN_DIM and bh >= CONTENT_MIN_DIM:
-            glyph_boxes.append((x, y, bw, bh, False, fill))
+    # Drop nested text duplicates contained inside an unmerged bordered button/control block.
+    raw_boxes.sort(key=lambda b: b[2] * b[3], reverse=True)
+    all_boxes: list[tuple[int, int, int, int, bool, float]] = []
+    for item in raw_boxes:
+        box = item[:4]
+        if not item[4] and any(_contains_box(prev[:4], box, min_ratio=0.90) for prev in all_boxes):
+            continue
+        all_boxes.append(item)
 
-    all_boxes: list[tuple[int, int, int, int, bool, float]] = [
-        (x, y, bw, bh, True, 1.0) for (x, y, bw, bh) in solid_boxes
-    ] + glyph_boxes
-    all_boxes.sort(key=lambda b: (b[1] // 12, b[0]))
+    row_bucket = max(10, int(round(12 * scale)))
+    all_boxes.sort(key=lambda b: (b[1] // row_bucket, b[0]))
 
     def deepest_container_id(box: tuple[int, int, int, int]) -> str | None:
         best_id: str | None = None
@@ -708,54 +965,108 @@ def _extract_content_blocks(
                     best_id = rec["id"]
         return best_id
 
-    blocks: list[dict[str, Any]] = []
-    for idx, (x, y, bw, bh, is_solid, fill) in enumerate(all_boxes, start=1):
+    container_bg_by_id = {rec["id"]: rec["_localBg"] for rec in containers}
+    chrome_bgs = [
+        (band[:4], _estimate_container_bg(img, band[:4]))
+        for band in chrome_bands.values()
+        if band is not None
+    ]
+
+    def resolve_ref_bg(box: tuple[int, int, int, int], cid: str | None) -> np.ndarray:
+        if cid is not None and cid in container_bg_by_id:
+            return container_bg_by_id[cid]
+        for cbox, cbg in chrome_bgs:
+            if _contains_box(cbox, box, min_ratio=0.75):
+                return cbg
+        return global_bg
+
+    prelim: list[dict[str, Any]] = []
+    for idx, (x, y, bw, bh, is_widget, fill) in enumerate(all_boxes, start=1):
         box = (x, y, bw, bh)
         lw, lh = bw / dpr, bh / dpr
-        min_dim = min(lw, lh)
-        max_dim = max(lw, lh)
         aspect = lw / max(lh, 0.1)
         med_sat = float(np.median(hsv[y : y + bh, x : x + bw, 1]))
         med_val = float(np.median(hsv[y : y + bh, x : x + bw, 2]))
+        cid = deepest_container_id(box)
 
-        # Flag small-widget candidates only for compact solid widgets or near-square icon glyphs,
-        # avoiding false positives on ordinary short text words.
-        is_small_widget = min_dim < AA_TARGET_PX and max_dim <= 44.0 and (
-            (is_solid and 0.35 <= aspect <= 2.5)
-            or (not is_solid and 0.65 <= aspect <= 1.55 and fill >= 0.45 and max_dim <= 28.0)
-        )
-        if is_small_widget:
+        if is_widget:
             kind = "small-widget-candidate"
         elif med_sat >= 110.0 and med_val >= 80.0 and 22.0 <= lh <= 64.0 and lw <= 360.0:
             kind = "control-or-badge"
-        elif lh <= 32.0 and aspect >= 2.2:
+        elif lh <= 36.0 and aspect >= 1.6:
             kind = "text-line-or-heading"
         elif lh <= 64.0 and lw <= 320.0 and aspect >= 0.4:
             kind = "control-or-badge"
         else:
             kind = "media-or-block"
 
-        blocks.append(
+        prelim.append(
             {
                 "id": f"B{idx}",
-                "containerId": deepest_container_id(box),
+                "containerId": cid,
                 "kind": kind,
                 "bbox": _bbox_logical(box, dpr),
                 "_rawBox": box,
+                "_fill": fill,
             }
         )
 
-    # Identify small isolated visual candidates (<24px AA warning, <44px AAA advisory) & tight spacing (<8px).
-    small_recs: list[dict[str, Any]] = []
-    for blk in blocks:
-        lw = blk["bbox"]["width"]
-        lh = blk["bbox"]["height"]
-        min_dim = min(lw, lh)
-        max_dim = max(lw, lh)
-        if blk["kind"] == "text-line-or-heading":
+    # Demote any small-widget-candidate lying inline on a text baseline next to text blocks of similar height.
+    inline_gap_px = int(round(48 * scale))
+    for blk in prelim:
+        if blk["kind"] != "small-widget-candidate":
             continue
-        if min_dim < AAA_TARGET_PX and max_dim <= 72.0:
-            small_recs.append(blk)
+        bx, by, bw, bh = blk["_rawBox"]
+        for other in prelim:
+            if other["id"] == blk["id"] or other["containerId"] != blk["containerId"]:
+                continue
+            if other["kind"] == "small-widget-candidate":
+                continue
+            ox, oy, obw, obh = other["_rawBox"]
+            olw, olh = obw / dpr, obh / dpr
+            if olw < 28.0 or (olw / max(olh, 0.1)) < 1.6:
+                continue
+            v_overlap = max(0, min(by + bh, oy + obh) - max(by, oy))
+            if v_overlap < 0.5 * min(bh, obh):
+                continue
+            h_ratio = bh / float(max(1, obh))
+            if not (0.55 <= h_ratio <= 1.8):
+                continue
+            dx_gap = max(0, max(bx - (ox + obw), ox - (bx + bw)))
+            if dx_gap <= inline_gap_px:
+                blk["kind"] = "text-line-or-heading"
+                break
+
+    # Compute local pixel-estimated WCAG 2.2 contrast for every content block.
+    low_contrast_blocks: list[dict[str, Any]] = []
+    large_text_px = int(round(24 * scale))
+    for blk in prelim:
+        box = blk["_rawBox"]
+        ref_bg = resolve_ref_bg(box, blk["containerId"])
+        contrast_res = _estimate_block_contrast(img, box, ref_bg)
+        if contrast_res is None:
+            continue
+        ratio, fg_bgr, eff_bg = contrast_res
+        blk["estimatedContrastRatio"] = ratio
+        is_large = box[3] >= large_text_px
+        threshold = CONTRAST_LARGE_MIN if is_large else CONTRAST_NORMAL_MIN
+        if ratio < threshold:
+            low_contrast_blocks.append(
+                {
+                    "blockId": blk["id"],
+                    "containerId": blk["containerId"],
+                    "bbox": blk["bbox"],
+                    "contrastRatio": ratio,
+                    "threshold": threshold,
+                    "isLargeText": is_large,
+                    "estimatedFgHex": _bgr_to_hex(fg_bgr.round().astype(np.uint8)),
+                    "estimatedBgHex": _bgr_to_hex(eff_bg.round().astype(np.uint8)),
+                    "estimationNote": "Pixel-estimated from foreground ink quantiles; not verified DOM CSS contrast.",
+                }
+            )
+
+    # Strictly flag ONLY kind == "small-widget-candidate" in visualCandidates.smallTargets.
+    small_recs = [blk for blk in prelim if blk["kind"] == "small-widget-candidate"]
 
     tight_pairs: list[dict[str, Any]] = []
     nearest_gap: dict[str, float | None] = {blk["id"]: None for blk in small_recs}
@@ -797,16 +1108,18 @@ def _extract_content_blocks(
 
     visual_candidates = {
         "note": (
-            "Visual pixel bounding boxes only; cannot prove CSS hit-area expansion, "
-            "invisible touch padding, or verified DOM interactive target size."
+            "Visual pixel bounding boxes and pixel-estimated contrast only; cannot prove CSS hit-area "
+            "expansion, invisible touch padding, verified DOM interactive target size, or exact DOM CSS contrast."
         ),
         "smallTargetsAaCount": aa_count,
         "smallTargetsAaaCount": len(small_items),
         "tightSpacingCount": len(tight_pairs),
+        "lowContrastCount": len(low_contrast_blocks),
         "smallTargets": small_items,
         "tightSpacingPairs": tight_pairs,
+        "lowContrastBlocks": low_contrast_blocks,
     }
-    return blocks, visual_candidates
+    return prelim, visual_candidates
 
 
 def _detect_salience_hotspots(
@@ -817,23 +1130,28 @@ def _detect_salience_hotspots(
     dpr: float,
 ) -> dict[str, Any]:
     h, w = img.shape[:2]
+    scale = max(1.0, dpr)
     viewport_area = float(w * h)
     bg_luma = int(round(0.114 * global_bg[0] + 0.587 * global_bg[1] + 0.299 * global_bg[2]))
-    k_close = cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5))
+    k_sal = max(3, int(round(4 * scale)) | 1)
+    k_close = cv2.getStructuringElement(cv2.MORPH_RECT, (k_sal, k_sal))
 
     hotspots: list[dict[str, Any]] = []
 
     # 1. High-chroma focal regions (primary accent CTAs, badges, colored banners).
-    chroma_mask = ((hsv[:, :, 1] >= 110) & (hsv[:, :, 2] >= 80)).astype(np.uint8) * 255
+    chroma_bool = (hsv[:, :, 1] >= 110) & (hsv[:, :, 2] >= 80)
+    chroma_mask = chroma_bool.astype(np.uint8) * 255
     chroma_closed = cv2.morphologyEx(chroma_mask, cv2.MORPH_CLOSE, k_close)
     c_num, _, c_stats, _ = cv2.connectedComponentsWithStats(chroma_closed, connectivity=8)
+    min_chroma_h = int(round(18 * scale))
+    min_chroma_area = int(round(200 * scale * scale))
     for lbl in range(1, c_num):
         x = int(c_stats[lbl, cv2.CC_STAT_LEFT])
         y = int(c_stats[lbl, cv2.CC_STAT_TOP])
         bw = int(c_stats[lbl, cv2.CC_STAT_WIDTH])
         bh = int(c_stats[lbl, cv2.CC_STAT_HEIGHT])
         area = bw * bh
-        if area < 200 or area >= 0.25 * viewport_area:
+        if bh < min_chroma_h or area < min_chroma_area or area >= 0.25 * viewport_area:
             continue
         mean_sat = round(float(hsv[y : y + bh, x : x + bw, 1].mean()), 1)
         hotspots.append(
@@ -847,21 +1165,22 @@ def _detect_salience_hotspots(
             }
         )
 
-    # 2. High-contrast solid achromatic focal blocks (e.g. solid black CTA on white page).
-    hc_mask = ((np.abs(gray.astype(np.int16) - bg_luma) >= 150) & (hsv[:, :, 1] < 110)).astype(np.uint8) * 255
+    # 2. High-contrast solid focal blocks (captures dark cool-neutral CTAs like #111827/#0f172a via ~chroma_bool).
+    hc_mask = ((np.abs(gray.astype(np.int16) - bg_luma) >= 150) & (~chroma_bool)).astype(np.uint8) * 255
     hc_closed = cv2.morphologyEx(hc_mask, cv2.MORPH_CLOSE, k_close)
     h_num, _, h_stats, _ = cv2.connectedComponentsWithStats(hc_closed, connectivity=8)
+    min_hc_dim = int(round(28 * scale))
+    min_hc_area = int(round(900 * scale * scale))
     for lbl in range(1, h_num):
         x = int(h_stats[lbl, cv2.CC_STAT_LEFT])
         y = int(h_stats[lbl, cv2.CC_STAT_TOP])
         bw = int(h_stats[lbl, cv2.CC_STAT_WIDTH])
         bh = int(h_stats[lbl, cv2.CC_STAT_HEIGHT])
-        px_area = int(h_stats[lbl, cv2.CC_STAT_AREA])
         area = bw * bh
-        # Require substantial height & fill so ordinary dark text lines are never flagged as focal CTAs.
-        if min(bw, bh) < 28 or area < 900 or area >= 0.25 * viewport_area:
+        # Require substantial height & raw solid fill so bold display glyphs (e.g. '&') are never flagged.
+        if min(bw, bh) < min_hc_dim or area < min_hc_area or area >= 0.25 * viewport_area:
             continue
-        if px_area / float(area) < 0.55:
+        if float((hc_mask[y : y + bh, x : x + bw] > 0).mean()) < 0.55:
             continue
         box = (x, y, bw, bh)
         if any(_box_iou(box, prev["_rawBox"]) >= 0.5 for prev in hotspots):
@@ -883,6 +1202,93 @@ def _detect_salience_hotspots(
         for item in hotspots[:12]
     ]
     return {"count": len(hotspots), "items": cleaned}
+
+
+def _build_findings(
+    serialized_containers: list[dict[str, Any]],
+    serialized_blocks: list[dict[str, Any]],
+    serialized_candidates: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """Build normalized findings[] list aligned with dom_ux_probe.js schema."""
+    findings: list[dict[str, Any]] = []
+    block_bbox_by_id = {b["id"]: b["bbox"] for b in serialized_blocks}
+
+    def add(severity: str, rule: str, target: str, measured: dict[str, Any], threshold: dict[str, Any], bbox: dict[str, float]) -> None:
+        findings.append(
+            {
+                "id": f"F{len(findings) + 1}",
+                "severity": severity,
+                "rule": rule,
+                "evidenceLevel": "visual-pixel-measurement",
+                "target": target,
+                "measured": measured,
+                "threshold": threshold,
+                "bbox": bbox,
+            }
+        )
+
+    for item in serialized_candidates["smallTargets"]:
+        if item["severity"] != "aa-below-24px":
+            continue
+        gap = item["nearestCandidateGapPx"]
+        sev = "high" if gap is not None and gap < TIGHT_GAP_PX else "medium"
+        add(
+            sev,
+            "wcag-2.5.8-target-size-candidate",
+            item["blockId"],
+            {"minDimPx": item["minDimPx"], "nearestCandidateGapPx": gap},
+            {"minDimPx": AA_TARGET_PX},
+            item["bbox"],
+        )
+
+    for pair in serialized_candidates["tightSpacingPairs"]:
+        b1 = block_bbox_by_id.get(pair["firstBlockId"])
+        b2 = block_bbox_by_id.get(pair["secondBlockId"])
+        if b1 and b2:
+            x1 = min(b1["x"], b2["x"])
+            y1 = min(b1["y"], b2["y"])
+            x2 = max(b1["x"] + b1["width"], b2["x"] + b2["width"])
+            y2 = max(b1["y"] + b1["height"], b2["y"] + b2["height"])
+            union_bbox = {
+                "x": round(x1, 1),
+                "y": round(y1, 1),
+                "width": round(x2 - x1, 1),
+                "height": round(y2 - y1, 1),
+            }
+        else:
+            union_bbox = b1 or b2 or {"x": 0.0, "y": 0.0, "width": 0.0, "height": 0.0}
+        add(
+            "medium",
+            "fitts-tight-target-spacing",
+            f"{pair['firstBlockId']}+{pair['secondBlockId']}",
+            {"gapPx": pair["gapPx"]},
+            {"minGapPx": TIGHT_GAP_PX},
+            union_bbox,
+        )
+
+    for item in serialized_candidates["lowContrastBlocks"]:
+        sev = "high" if item["contrastRatio"] < CONTRAST_LARGE_MIN else "medium"
+        add(
+            sev,
+            "wcag-1.4.3-contrast-estimated",
+            item["blockId"],
+            {"contrastRatio": item["contrastRatio"], "isLargeText": item["isLargeText"]},
+            {"minContrastRatio": item["threshold"]},
+            item["bbox"],
+        )
+
+    for rec in serialized_containers:
+        if rec["depth"] >= 3:
+            add(
+                "medium",
+                "pragnanz-excessive-container-nesting",
+                rec["id"],
+                {"depth": rec["depth"]},
+                {"maxDepth": 2},
+                rec["bbox"],
+            )
+
+    return findings
 
 
 def _draw_dashed_rect(
@@ -1043,16 +1449,19 @@ def analyze_screenshot(
     out_dir: str | os.PathLike[str] | None = None,
     crop: bool = False,
     max_crops: int = 12,
+    compare_path: str | os.PathLike[str] | None = None,
 ) -> dict[str, Any]:
     """Analyze a UI screenshot and return a structured 4-layer visual audit report."""
-    if dpr is None:
-        dpr_val = 1.0
-        dpr_assumed = True
-    else:
+    if dpr is not None:
         dpr_val = float(dpr)
         if not math.isfinite(dpr_val) or dpr_val <= 0:
             raise ValueError("dpr must be a finite positive number")
         dpr_assumed = False
+        dpr_source = "cli-flag"
+    else:
+        dpr_val = 1.0
+        dpr_assumed = True
+        dpr_source = "assumed-default"
 
     if max_crops < 0:
         raise ValueError("max_crops must be >= 0")
@@ -1060,6 +1469,13 @@ def analyze_screenshot(
         raise ValueError("crop=True requires out_dir to be specified")
 
     img = _load_bgr_image(image_path)
+    if dpr is None:
+        inferred = _infer_png_dpr(image_path)
+        if inferred is not None:
+            dpr_val = inferred
+            dpr_assumed = False
+            dpr_source = "png-phys"
+
     h, w = img.shape[:2]
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     blurred_gray = cv2.GaussianBlur(gray, (3, 3), 0)
@@ -1074,11 +1490,13 @@ def analyze_screenshot(
     chrome_bands = _detect_chrome_bands(img, blurred_bgr)
 
     # Layer 2: Bordered containers, nesting tree, inner padding, and sibling gaps.
-    container_recs = _detect_containers(img, hsv, edges, bg_bgr, chrome_bands)
+    container_recs = _detect_containers(img, hsv, edges, bg_bgr, chrome_bands, dpr=dpr_val)
 
-    # Layer 3: Content/ink blocks and small/cramped visual target candidates.
-    ink_mask = _build_content_ink_mask(img, edges, bg_bgr, chrome_bands, container_recs)
-    block_recs, visual_candidates = _extract_content_blocks(img, hsv, ink_mask, container_recs, dpr_val)
+    # Layer 3: Content/ink blocks, small/cramped visual target candidates, and local contrast estimates.
+    ink_mask = _build_content_ink_mask(img, edges, bg_bgr, chrome_bands, container_recs, dpr=dpr_val)
+    block_recs, visual_candidates = _extract_content_blocks(
+        img, hsv, ink_mask, bg_bgr, chrome_bands, container_recs, dpr_val
+    )
 
     # Layer 4: Whitespace ratio, edge density, and visual salience hotspots.
     whitespace_ratio = round(float(np.mean(~fg_mask)), 3)
@@ -1124,9 +1542,11 @@ def analyze_screenshot(
         **visual_candidates,
         "smallTargets": clean_small_targets,
     }
+    findings = _build_findings(serialized_containers, serialized_blocks, serialized_candidates)
 
     unverified = [
         "CSS hit-area expansion (::after/invisible padding), pointer-events, and verified DOM interactive target size",
+        "Exact DOM CSS foreground/background colors (contrast values here are pixel-estimated from rendered anti-aliased ink)",
         "Accessible names, ARIA roles/states, form label associations, and screen-reader announcements",
         "Keyboard tab order, focus traps, skip links, and runtime :focus / :focus-visible indicators",
         "User comprehension, copy clarity, mental-model fit, and real task performance",
@@ -1138,6 +1558,7 @@ def analyze_screenshot(
         )
 
     report: dict[str, Any] = {
+        "schemaVersion": SCHEMA_VERSION,
         "evidenceLevel": "visual-pixel-measurement",
         "viewport": {
             "rawWidth": w,
@@ -1146,6 +1567,7 @@ def analyze_screenshot(
             "logicalHeight": _to_logical(h, dpr_val),
             "dpr": dpr_val,
             "dprAssumed": dpr_assumed,
+            "dprSource": dpr_source,
         },
         "chrome": {
             "backgroundBgr": [int(v) for v in bg_bgr],
@@ -1173,8 +1595,32 @@ def analyze_screenshot(
             "edgeDensity": edge_density,
             "salienceHotspots": salience,
         },
+        "findings": findings,
         "unverified": unverified,
     }
+
+    if compare_path is not None:
+        after_report = analyze_screenshot(compare_path, dpr=dpr)
+        report["comparison"] = {
+            "beforeImage": str(image_path),
+            "afterImage": str(compare_path),
+            "containersDelta": after_report["containers"]["count"] - report["containers"]["count"],
+            "whitespaceRatioDelta": round(
+                after_report["metrics"]["whitespaceRatio"] - report["metrics"]["whitespaceRatio"], 3
+            ),
+            "smallTargetsAaDelta": (
+                after_report["visualCandidates"]["smallTargetsAaCount"]
+                - report["visualCandidates"]["smallTargetsAaCount"]
+            ),
+            "lowContrastDelta": (
+                after_report["visualCandidates"]["lowContrastCount"]
+                - report["visualCandidates"]["lowContrastCount"]
+            ),
+            "salienceHotspotsDelta": (
+                after_report["metrics"]["salienceHotspots"]["count"]
+                - report["metrics"]["salienceHotspots"]["count"]
+            ),
+        }
 
     if out_dir is not None:
         out_path = Path(out_dir)
@@ -1209,7 +1655,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         "--dpr",
         type=float,
         default=None,
-        help="Device Pixel Ratio (e.g. 1.0, 2.0). Defaults to 1.0 with dprAssumed=true if omitted.",
+        help="Device Pixel Ratio (e.g. 1.0, 2.0). Auto-detected from PNG pHYs if omitted, else defaults to 1.0.",
     )
     parser.add_argument(
         "--out-dir",
@@ -1227,6 +1673,12 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         default=12,
         help="Maximum number of crop PNG slices to write (default: 12).",
     )
+    parser.add_argument(
+        "--compare",
+        default=None,
+        metavar="AFTER_IMAGE",
+        help="Optional after screenshot to compute before/after metric deltas in top-level comparison.",
+    )
     return parser
 
 
@@ -1240,6 +1692,7 @@ def main(argv: list[str] | None = None) -> int:
             out_dir=args.out_dir,
             crop=args.crop,
             max_crops=args.max_crops,
+            compare_path=args.compare,
         )
     except Exception as exc:
         print(f"error: {exc}", file=sys.stderr)

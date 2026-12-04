@@ -1,8 +1,8 @@
-# Biliş, karar ve etkileşim
+# Cognition, Decision, and Action
 
-Bu referanstaki **Kaynak özeti** bölümlerini Laws of UX'ın kısa kavramsal açıklamaları olarak oku. **Uygula** ve **Denetle ve doğrula** bölümlerini bu skill için hazırlanmış özgün tasarım önerileri olarak kullan; kaynaklarda yürütülmüş deneylerin sonuçları gibi sunma. Her öneriyi hedef kullanıcı, görev, cihaz ve mevcut kanıtla değerlendir. Davranışsal göstergelerden doğrudan zihinsel durum teşhisi çıkarma.
+**Scope & epistemic note:** Reviewed **November 15, 2026**. **Source summary** gives a brief conceptual overview of each Laws of UX page. **Apply**, **Boundary / misreading**, **Audit & verify**, and article syntheses are original recommendations created for this skill—never present them as experimental findings reported in the source. Evaluate every suggestion against target user, task, device, and real evidence; never infer mental states directly from behavioral telemetry.
 
-## İçindekiler
+## Contents
 
 - [Aesthetic-Usability Effect](#aesthetic-usability-effect)
 - [Choice Overload](#choice-overload)
@@ -10,97 +10,101 @@ Bu referanstaki **Kaynak özeti** bölümlerini Laws of UX'ın kısa kavramsal a
 - [Cognitive Bias](#cognitive-bias)
 - [Cognitive Load](#cognitive-load)
 - [Doherty Threshold](#doherty-threshold)
-- [Fitts’s Law](#fittss-law)
+- [Fitts's Law](#fittss-law)
 - [Flow](#flow)
 - [Goal-Gradient Effect](#goal-gradient-effect)
-- [Hick’s Law](#hicks-law)
-- [Makale: Design Principles for Reducing Cognitive Load](#makale-design-principles-for-reducing-cognitive-load)
-- [Makale: UX Psychology: Google Search](#makale-ux-psychology-google-search)
+- [Hick's Law](#hicks-law)
+- [Article: Design Principles for Reducing Cognitive Load](#article-design-principles-for-reducing-cognitive-load)
+- [Article: UX Psychology: Google Search](#article-ux-psychology-google-search)
 
 ## Aesthetic-Usability Effect
 
-- **Kaynak özeti:** Görsel beğeni, algılanan kullanım kolaylığını ve küçük sorunlara toleransı etkileyebilir; değerlendirmede kullanılabilirlik sorunlarını örtebilir.
-- **Uygula:** Görsel tutarlılığı ve okunabilirliği ana görevi destekleyecek şekilde geliştir. Estetik beğeniyi görev başarısı, hata ve yardım ihtiyacından ayrı değerlendir.
-- **Sınır / yanlış yorum:** Çekici görünümü işlevsel kalite veya erişilebilirlik kanıtı sayma. Katılımcı tasarımı beğendi diye gözlenen başarısızlığı rapordan çıkarma. Ters etki de geçerlidir: güncel deneyler düşük kullanılabilirliğin kullanım sonrası algılanan estetiği düşürdüğünü (“kullanılabilir olan güzeldir”) gösterir.
-- **Denetle ve doğrula:** “Kullanıcı beğendiğini söylediği ekranda görevi doğru ve yardımsız tamamlayabiliyor mu?” sorusunu sınayarak aynı görev için başarı, süre, hata ve yardım istemeyi kaydet; öznel beğeniyle ayrı karşılaştır.
-- **Kaynak:** [Laws of UX](https://lawsofux.com/aesthetic-usability-effect/). Birincil çalışmalar: [Kurosu ve Kashimura, 1995](https://chi1995.acm.org/proceedings/shortppr/mk_bdy.htm); [Hamborg, Hülsmann ve Kaspar, 2014](https://doi.org/10.1155/2014/946239); [Tuch ve diğerleri, 2012](https://doi.org/10.1016/j.chb.2012.03.024).
+- **Source summary:** Visual appeal can influence perceived ease of use and tolerance for minor issues, and can mask usability problems during evaluation.
+- **Apply:** Improve visual consistency and legibility to support the primary task. Evaluate aesthetic appeal separately from task success, errors, and help requests.
+- **Boundary / misreading:** Never treat attractive visuals as proof of functional quality or accessibility. Do not drop observed task failures because participants liked the design. The reverse effect also holds: modern experiments show poor usability lowers post-use perceived aesthetics ("what is usable is beautiful").
+- **Audit & verify:** Ask *"Can users complete the task accurately and unassisted on a screen they rated positively?"* Log success, time, errors, and help requests for the same task, then compare separately against subjective appeal.
+- **Sources:** [Laws of UX](https://lawsofux.com/aesthetic-usability-effect/); primary studies: [Kurosu & Kashimura, 1995](https://chi1995.acm.org/proceedings/shortppr/mk_bdy.htm); [Hamborg, Hülsmann & Kaspar, 2014](https://doi.org/10.1155/2014/946239); [Tuch et al., 2012](https://doi.org/10.1016/j.chb.2012.03.024).
 
 ## Choice Overload
 
-- **Kaynak özeti:** Çok sayıdaki seçenek bazı koşullarda karar vermeyi zorlaştırabilir; karşılaştırma, önceliklendirme ve daraltma araçları bu yükü yönetebilir.
-- **Uygula:** Seçenekleri ortak özellik sırası ve anlaşılır ölçütlerle karşılaştırılabilir yap. Kullanıcının tercihlerini yansıtan filtreler sun; önerilen seçeneğin gerekçesini açıkla ve alternatifleri erişilebilir bırak.
-- **Sınır / yanlış yorum:** “Daha az seçenek her zaman daha iyidir” sonucunu çıkarma. Meta-analizler bağlamın önemini gösterir: karmaşıklık, görev güçlüğü, tercih belirsizliği ve karar amacı sonucu değiştirebilir. Her fiyat tablosunu rastgele üç pakete indirme.
-- **Denetle ve doğrula:** “Kullanıcı hangi ölçüte göre karar vereceğini biliyor mu?” sorusunu görevle sınayarak karar süresi, erteleme/vazgeçme, seçim güveni ve sonradan değiştirmeyi ölç; yeni ve deneyimli kullanıcıları ayır.
-- **Kaynak:** [Laws of UX](https://lawsofux.com/choice-overload/). Araştırma sentezleri: [Scheibehenne ve diğerleri, 2010](https://doi.org/10.1086/651235); [Chernev ve diğerleri, 2015](https://chernev.com/wp-content/uploads/2017/02/ChoiceOverload_JCP_2015.pdf).
+- **Source summary:** Large option sets can impede decision-making under certain conditions; comparison, prioritization, and narrowing tools help manage that load.
+- **Apply:** Make options comparable using consistent attribute order and clear criteria. Provide filters aligned to user preferences; explain why an option is recommended while keeping alternatives accessible.
+- **Boundary / misreading:** Do not assume "fewer options are always better." Meta-analyses show context governs the effect: choice-set complexity, task difficulty, preference uncertainty, and decision goal all shift outcomes. Never arbitrarily trim every pricing table to three tiers.
+- **Audit & verify:** Ask *"Do users know which criteria to decide by?"* Measure decision time, deferral/abandonment, choice confidence, and post-selection edits; separate novice and experienced users.
+- **Sources:** [Laws of UX](https://lawsofux.com/choice-overload/); research syntheses: [Scheibehenne et al., 2010](https://doi.org/10.1086/651235); [Chernev et al., 2015](https://chernev.com/wp-content/uploads/2017/02/ChoiceOverload_JCP_2015.pdf).
 
 ## Chunking
 
-- **Kaynak özeti:** İlişkili bilgi parçalarını anlamlı gruplarda toplamak taramayı, ilişkileri fark etmeyi ve kavramayı destekler.
-- **Uygula:** Form bölümlerini ve içerik gruplarını kullanıcının görev dilinde adlandır. Grup içinde başlık, açıklama ve eylem sırasını tutarlı tut; gruplar arasındaki ayrımı anlamsal ilişkiye göre kur.
-- **Sınır / yanlış yorum:** Bilgiyi rastgele yedişerli parçalara ayırma. Her parçayı karta dönüştürmek veya aşırı iç içe bölüm kullanmak anlaşılabilirlik sağlamaz. Grubun büyüklüğünü görev ve içeriğe göre seç.
-- **Denetle ve doğrula:** “Kullanıcı grup başlığından hangi bilgiyi bulacağını doğru tahmin ediyor mu?” sorusunu sınayarak hedef bilgiye ulaşma süresi, yanlış gruba gitme ve içerik kavrama hatalarını ölç.
-- **Kaynak:** [Laws of UX](https://lawsofux.com/chunking/). İlişkili kavramlar: Miller’s Law, Working Memory ve Law of Proximity.
+- **Source summary:** Grouping related pieces of information into meaningful units supports scanning, relationship recognition, and comprehension.
+- **Apply:** Label form sections and content groups in the user's task language. Keep heading, description, and action order consistent inside groups; separate groups by semantic relationship.
+- **Boundary / misreading:** Do not split content into arbitrary groups of seven. Turning every item into a card or nesting sections deeply does not create clarity. Size each group to fit the task and content.
+- **Audit & verify:** Ask *"Can users predict what they will find from each group heading?"* Measure time to target information, wrong-group detours, and comprehension errors.
+- **Sources:** [Laws of UX](https://lawsofux.com/chunking/). Related concepts: Miller's Law, Working Memory, and Law of Proximity.
 
 ## Cognitive Bias
 
-- **Kaynak özeti:** Zihinsel kestirmeler karar vermeyi hızlandırabilirken sistematik yargı hataları da üretebilir; farkındalık bunları bütünüyle ortadan kaldırmaz.
-- **Uygula:** Tasarım hipotezini destekleyen ve çürüten gözlemleri birlikte ara. Araştırma görevlerini yönlendirmeden yaz; başarı ölçütünü bulguları görmeden tanımla ve farklı kullanıcı gruplarını kapsa.
-- **Sınır / yanlış yorum:** Her davranışı gelişigüzel bir yanlılık etiketiyle açıklama. Bir ekran görüntüsünden kullanıcının zihinsel nedenini bildiğini iddia etme. Yanlılık bilgisini sahte kıtlık, gizli maliyet veya zorlaştırılmış iptal tasarlamak için kullanma.
-- **Denetle ve doğrula:** “Olumsuz bulgular aynı ölçütlerle değerlendirildi mi?” sorusunu yanıtlamak için gözlem kayıtlarını ve önceden belirlenmiş ölçütleri karşılaştır; bağımsız değerlendirmede uyuşmayan yorumları belirt.
-- **Kaynak:** [Laws of UX](https://lawsofux.com/cognitive-bias/). Aldatıcı tasarım ve LLM manipülasyon denetimi için [karanlık örüntüler protokolüne](hci-research-and-ai-ux.md#deceptive-design-dark-patterns-audit-protocol) bak ([Mathur ve diğerleri, 2019](https://arxiv.org/abs/1907.07032); [Gray ve diğerleri, 2024](https://doi.org/10.1145/3613904.3642436); [Shi ve diğerleri, 2026](https://arxiv.org/abs/2509.10830)). Sayfanın önerdiği kitapları ayrıca okumadan okunmuş kanıt gibi gösterme.
+- **Source summary:** Mental shortcuts speed up decisions but also produce systematic judgment errors; awareness alone does not eliminate them.
+- **Apply:** Seek observations that both support and refute design hypotheses. Write non-leading research tasks, define success criteria before viewing findings, and include diverse user groups.
+- **Boundary / misreading:** Do not label every behavior with an ad-hoc bias name or claim to know a user's mental cause from a screenshot. Never weaponize bias knowledge to build fake scarcity, hidden fees, or obstructed cancellation.
+- **Audit & verify:** Ask *"Were negative findings judged under the same criteria as positive ones?"* Compare observation logs against pre-defined criteria and flag disagreements across independent reviewers.
+- **Sources:** [Laws of UX](https://lawsofux.com/cognitive-bias/). For deceptive-design and LLM manipulation checks, see the [dark-patterns audit protocol](hci-research-and-ai-ux.md#deceptive-design-dark-patterns-audit-protocol) ([Mathur et al., 2019](https://arxiv.org/abs/1907.07032); [Gray et al., 2024](https://doi.org/10.1145/3613904.3642436); [Shi et al., 2026](https://arxiv.org/abs/2509.10830)). Never cite books listed on the source page as read evidence without reading them.
 
 ## Cognitive Load
 
-- **Kaynak özeti:** Görevi anlamak ve yürütmek zihinsel kaynak gerektirir; görevin gerektirdiği çabayla gereksiz sunum ve etkileşim yükünü ayırmak gerekir.
-- **Uygula:** Önceki seçimleri, kritik değerleri ve görev durumunu ihtiyaç duyulan ekranda görünür tut. Tekrar veri girişini azalt; açıklamayı ilgili alanın yanına yerleştir ve karmaşık işleri anlaşılır ara durumlarla destekle.
-- **Sınır / yanlış yorum:** Metni veya kontrolü gizlemek yükü ortadan kaldırmayabilir; hatırlama ve keşif yüküne dönüştürebilir. Zor bir alanın bütün karmaşıklığını görsel sadeleştirmeyle çözebileceğini varsayma.
-- **Denetle ve doğrula:** “Kullanıcı ekranda bulunabilecek hangi bilgiyi hafızasında taşımak zorunda?” sorusunu izle; geri dönüş, alan düzeltme, yardım kullanımı, görev başarısı ve görev sonrası öznel çabayı birlikte değerlendir.
-- **Kaynak:** [Laws of UX](https://lawsofux.com/cognitive-load/) ve aşağıdaki [ilgili makale](#makale-design-principles-for-reducing-cognitive-load).
+- **Source summary:** Understanding and executing a task consumes mental resources; distinguish effort intrinsic to the task from unnecessary presentation and interaction overhead.
+- **Apply:** Keep prior choices, critical values, and task state visible where needed. Cut duplicate data entry, place guidance beside the relevant field, and support complex workflows with clear intermediate states.
+- **Boundary / misreading:** Hiding copy or controls may not lower load—it can shift effort into recall and discovery cost. Do not assume visual simplification alone eliminates complex domain logic.
+- **Audit & verify:** Track *"What on-screen information is the user forced to carry in memory?"* Evaluate backtracking, field corrections, help usage, task completion, and post-task perceived effort together.
+- **Sources:** [Laws of UX](https://lawsofux.com/cognitive-load/) and [Article: Design Principles for Reducing Cognitive Load](#article-design-principles-for-reducing-cognitive-load).
 
 ## Doherty Threshold
 
-- **Kaynak özeti:** Sayfa yaklaşık 400 ms altındaki etkileşim yanıtını dikkat ve üretkenlikle ilişkilendirerek bekleme sırasında geri bildirim verilmesini önerir.
-- **Uygula:** Girdinin alındığını hızla ve belirgin biçimde göster; aynı işlemin yanlışlıkla yeniden başlatılmasını önle. Uzayan işlemlerde gerçek durum veya aşamayı, gerekiyorsa iptal ve yeniden denemeyi sun.
-- **Sınır / yanlış yorum:** 400 ms'yi her işlem için evrensel kalite eşiği veya modern web performans standardı sayma. İlk geri bildirimi gerçek tamamlanmayla karıştırma. Sayfadaki yapay gecikme ve doğruluğundan bağımsız ilerleme önerilerini otomatik uygulama; ölçülemeyen ilerlemeyi sahte yüzdeyle gösterme.
-- **Denetle ve doğrula:** “Eylemin alındığı, devam ettiği ve tamamlandığı ayırt ediliyor mu?” sorusunu sınayarak ilk geri bildirim ile gerçek tamamlanma sürelerini ayrı ölç; p50/p95, ağ/cihaz koşulları, tekrar tıklama ve terk oranını kaydet.
-- **Kaynak:** [Laws of UX](https://lawsofux.com/doherty-threshold/). İlerleme çubuğu temposu ve algılanan bekleme için: [Harrison, Yeo ve Hudson, 2010](https://doi.org/10.1145/1753326.1753556); [Harrison ve diğerleri, 2012](https://doi.org/10.4018/978-1-4666-1628-8.ch016). Tarihsel sistem yanıtı gözlemini güncel üründe ölçmeden genelleme.
+- **Source summary:** Associates interaction responses under roughly 400 ms with sustained attention and productivity, and recommends feedback during waits.
+- **Apply:** Acknowledge input rapidly and clearly; prevent accidental duplicate triggers of the same action. For longer operations, show real status or stages plus cancel and retry controls where appropriate.
+- **Boundary / misreading:** Never treat 400 ms as a universal quality threshold or modern web performance standard. Do not conflate initial acknowledgment with real completion. Do not blindly apply the source page's artificial-delay or accuracy-agnostic progress suggestions; never show fake percentages for unmeasurable waits.
+- **Audit & verify:** Ask *"Can users distinguish input received, in progress, and completed?"* Measure time to first feedback and actual completion separately; log p50/p95, network/device conditions, repeat clicks, and abandonment.
+- **Sources:** [Laws of UX](https://lawsofux.com/doherty-threshold/). Progress-bar pacing and perceived wait: [Harrison, Yeo & Hudson, 2010](https://doi.org/10.1145/1753326.1753556); [Harrison et al., 2012](https://doi.org/10.4018/978-1-4666-1628-8.ch016). Never generalize historical system-response observations to a live product without measuring it.
 
-## Fitts’s Law
+## Fitts's Law
 
-- **Kaynak özeti:** Bir hedefe erişme süresi hedefin mesafesi ve boyutuyla ilişkilidir; yeterli hedef alanı, aralık ve erişilebilir konum gerekir.
-- **Uygula:** Görünür ikonu ve gerçek etkileşim alanını ayrı incele; gerekli alanı büyüt. Birlikte kullanılan eylemleri erişilebilir konumlandırırken silme gibi tehlikeli eylemleri yanlış seçime karşı ayır.
-- **Sınır / yanlış yorum:** Formülden herkes için sabit milisaniye veya piksel sınırı çıkarma. Parmakla dokunmada küçük hedefler klasik Fitts'ten ayrılır: **FFitts Yasası** (Bi, Li ve Zhai, 2013), parmak ucunun hız–doğruluktan bağımsız mutlak bir hassasiyet tabanı taşıdığını gösterir; çocuklarda (Woodward ve diğerleri, 2020) model uyumu ayrıca farklılaşır. Büyük etkileşim alanı küçük metni okunabilir yapmaz. Fare, dokunma, klavye ve yardımcı teknoloji deneyimlerini birbirinin yerine kullanma; erişilebilirlik ölçütlerini ayrıca uygula.
-- **Denetle ve doğrula:** “Hedefin tamamı etkileşimli mi, komşu hedef yanlışlıkla seçiliyor mu?” sorusunu farklı giriş yöntemleriyle sınayarak doğru seçim, hata, düzeltme ve erişim süresini ölç.
-- **Kaynak:** [Laws of UX](https://lawsofux.com/fittss-law/). Birincil çalışmalar: [Fitts, 1954](https://doi.org/10.1037/h0055392); [MacKenzie, 1992](https://doi.org/10.1207/s15327051hci0701_3); [Bi, Li ve Zhai, 2013 (FFitts)](https://doi.org/10.1145/2470654.2466180); [Woodward ve diğerleri, 2020](https://doi.org/10.1145/3399715.3399844).
+- **Source summary:** Time to reach a target relates to its distance and size, calling for adequate hit area, spacing, and reachable placement.
+- **Apply:** Inspect the visible icon and actual hit target separately; enlarge interactive bounds where needed. Place co-used actions within easy reach while separating destructive actions (such as delete) against accidental hits.
+- **Boundary / misreading:** Never derive fixed universal millisecond or pixel cutoffs from the formula. Small touch targets deviate from classical Fitts: **FFitts Law** (Bi, Li & Zhai, 2013) shows fingertips carry an absolute precision floor independent of the speed-accuracy trade-off, and model fit differs further for children (Woodward et al., 2020). Enlarging hit area does not make tiny text readable. Do not treat mouse, touch, keyboard, and assistive-technology results as interchangeable; apply accessibility criteria separately.
+- **Audit & verify:** Ask *"Is the entire target interactive, and are adjacent controls triggered by mistake?"* Measure accurate selection, errors, corrections, and acquisition time across input modalities.
+- **Sources:** [Laws of UX](https://lawsofux.com/fittss-law/); primary studies: [Fitts, 1954](https://doi.org/10.1037/h0055392); [MacKenzie, 1992](https://doi.org/10.1207/s15327051hci0701_3); [Bi, Li & Zhai, 2013 (FFitts)](https://doi.org/10.1145/2470654.2466180); [Woodward et al., 2020](https://doi.org/10.1145/3399715.3399844).
 
 ## Flow
 
-- **Kaynak özeti:** Görev güçlüğüyle beceri arasındaki denge, kontrol hissi ve ilgili geri bildirim yoğun odaklanmayı destekleyebilir.
-- **Uygula:** Kritik görev sırasında ilgisiz modal ve bildirimleri azalt; giriş ve ilerleme kaybını önle. Yeni kullanıcıya bağlamsal rehber, deneyimli kullanıcıya keşfedilebilir kestirmeler sun.
-- **Sınır / yanlış yorum:** Uzun oturumu kendiliğinden iyi deneyim veya flow kanıtı sayma. Ayrılmayı zorlaştırma; ara verme, kaydetme ve çıkış seçeneklerini koru. Her iş akışını oyunlaştırmak gerekmez.
-- **Denetle ve doğrula:** “Göreve hizmet etmeyen hangi kesintiler bağlamı bozuyor?” sorusunu gözleyerek kesinti, bağlamı yeniden kurma ve ilerleme kaybını kaydet; sonuçları görev başarısı ve kullanıcının değerlendirmesiyle birlikte yorumla.
-- **Kaynak:** [Laws of UX](https://lawsofux.com/flow/). Bireysel deneyimi yalnız etkileşim telemetrisiyle teşhis etme.
+- **Source summary:** Balance between task challenge and user skill, a sense of control, and relevant feedback can support deep focus.
+- **Apply:** Reduce unrelated modals and notifications during critical tasks; prevent input and progress loss. Provide contextual guidance for novices and discoverable shortcuts for experienced users.
+- **Boundary / misreading:** Never treat long session duration as proof of good UX or flow. Never hinder exiting; preserve pause, save, and leave paths. Not every workflow benefits from gamification.
+- **Audit & verify:** Observe *"Which task-irrelevant interruptions break context?"* Record interruptions, context recovery, and progress loss; interpret alongside task success and user self-reports.
+- **Sources:** [Laws of UX](https://lawsofux.com/flow/). Never diagnose subjective flow from interaction telemetry alone.
 
 ## Goal-Gradient Effect
 
-- **Kaynak özeti:** Hedefe yaklaşıldığı algısı çabayı artırabilir; görünür ilerleme bazı görevlerde devam etme isteğini destekleyebilir.
-- **Uygula:** Tamamlanan ve kalan işi gerçek görev yapısına uygun göster. Kullanıcının emeğini koruyan devam etme akışı sağla; önceden tamamlanan adımları açıklanabilir biçimde işaretle.
-- **Sınır / yanlış yorum:** Kalan işi olduğundan az gösterme veya sona yaklaşırken sürpriz zorunluluk ekleme. Ödül kartındaki açık bonus damgası, yazılımda sahte işlem yüzdesi göstermeyi haklı çıkarmaz. Sadakat programı sonucu her onboarding akışında aynı etkiyi garanti etmez.
-- **Denetle ve doğrula:** “İlerleme göstergesi gerçek kalan işle uyumlu mu?” sorusunu adım bazında sınayarak terk, tamamlanma, kaldığı yerden devam etme ve hata oranını ölç; hızlanma uğruna kalitenin düşmediğini kontrol et.
-- **Kaynak:** [Laws of UX](https://lawsofux.com/goal-gradient-effect/). Doğrudan bağlantılı çalışma: [Kivetz, Urminsky ve Zheng, 2006](https://home.uchicago.edu/ourminsky/Goal-Gradient_Illusionary_Goal_Progress.pdf).
+- **Source summary:** Perceived proximity to a goal can increase effort; visible progress can support persistence in some tasks.
+- **Apply:** Show completed and remaining work accurately according to real task structure. Preserve user effort in resume flows and mark pre-completed steps transparently.
+- **Boundary / misreading:** Never understate remaining work or introduce surprise requirements near the end. Transparent bonus stamps on a loyalty card do not justify fake software progress percentages. Loyalty-program findings do not guarantee identical gains in every onboarding flow.
+- **Audit & verify:** Ask step by step: *"Does the progress indicator match real remaining work?"* Measure abandonment, completion, resume success, and error rate; confirm higher speed does not degrade accuracy.
+- **Sources:** [Laws of UX](https://lawsofux.com/goal-gradient-effect/); directly linked study: [Kivetz, Urminsky & Zheng, 2006](https://home.uchicago.edu/ourminsky/Goal-Gradient_Illusionary_Goal_Progress.pdf).
 
-## Hick’s Law
+## Hick's Law
 
-- **Kaynak özeti:** Seçeneklerin sayısı ve karmaşıklığı karar süresini etkileyebilir; zaman açısından kritik seçimleri anlaşılır biçimde sadeleştirmek yararlı olabilir.
-- **Uygula:** Her adımın temel kararını belirle; ilişkili seçenekleri anlamlı ve karşılaştırılabilir gruplarda sun. Öğrenilmesi gereken özellikleri ihtiyaç anında tanıt; kullanıcıyı seçeneklerin varlığından habersiz bırakma.
-- **Sınır / yanlış yorum:** Laboratuvar seçim-tepki ilişkisini her menünün süresini hesaplayan genel kurala dönüştürme. **Cockburn, Gutwin ve Greenberg (2007)**, yeni kullanıcıların menüde logaritmik Hick-Hyman yerine **görsel arama** yaptığını; Hick-Hyman karar süresinin ancak düzen öğrenildikçe devreye girdiğini gösterir. Seçenek gizlemek arama ve hatırlama maliyetini artırabilir. Öğrenilmiş görevleri veya gerekli karşılaştırmaları yalnız seçenek sayısı yüzünden bölme.
-- **Denetle ve doğrula:** “Sorun seçenek çokluğu mu, belirsiz etiket veya karar ölçütü mü?” sorusunu sınayarak doğru ilk karar, karar süresi, geri dönüş ve tüm görevin tamamlanmasını ölç.
-- **Kaynak:** [Laws of UX](https://lawsofux.com/hicks-law/). Birincil çalışmalar: [Hick, 1952](https://journals.sagepub.com/doi/10.1080/17470215208416600); [Cockburn, Gutwin ve Greenberg, 2007](https://doi.org/10.1145/1240624.1240723); [Bailly, Lecolinet ve Nigay, 2016](https://doi.org/10.1145/3002171).
+- **Source summary:** The number and complexity of options can influence decision time; simplifying time-critical choices cleanly can help.
+- **Apply:** Identify each step's core decision; present related options in meaningful, comparable groups. Introduce learnable features at the point of need without hiding option availability.
+- **Boundary / misreading:** Do not convert a laboratory choice-reaction relationship into a universal menu-timing formula. **Cockburn, Gutwin & Greenberg (2007)** show novices perform **visual search** rather than logarithmic Hick-Hyman selection in menus, with Hick-Hyman decision time emerging only as layouts are learned. Hiding options can raise search and recall costs. Do not break apart learned tasks or essential comparisons solely to shrink item count.
+- **Audit & verify:** Ask *"Is the bottleneck option count, or ambiguous labels and decision criteria?"* Measure correct first choice, decision time, backtracking, and end-to-end task completion.
+- **Sources:** [Laws of UX](https://lawsofux.com/hicks-law/); primary studies: [Hick, 1952](https://journals.sagepub.com/doi/10.1080/17470215208416600); [Cockburn, Gutwin & Greenberg, 2007](https://doi.org/10.1145/1240624.1240723); [Bailly, Lecolinet & Nigay, 2016](https://doi.org/10.1145/3002171).
 
-## Makale: Design Principles for Reducing Cognitive Load
+## Article: Design Principles for Reducing Cognitive Load
 
-[2015 tarihli kaynak](https://lawsofux.com/articles/2015/design-principles-for-reducing-cognitive-load/), gereksiz unsurları azaltma, tanıdık örüntüler, düzenlenebilir varsayılanlar, önceki bilgiyi yeniden kullanma, okunabilirlik ve açıklayıcı ikon etiketlerini tartışır. Bu yaklaşımı görev bazında uygula: önce kullanıcının amacını yaz, sonra her kontrol ve bilginin bu amaca katkısını incele. Bir seçeneği kaldırmadan önce keşfedilebilirliğin ve karşılaştırmanın bozulmadığını doğrula. Simgelerin anlamını yalnız tasarımcının aşinalığına dayandırma; gerektiğinde görünür metin ekle. Girdi tekrarı ve hatırlama ihtiyacının azalıp azalmadığını kullanıcı göreviyle ölç. Makaledeki ürün ve ikon örneklerini tarihsel bağlamda değerlendir; evrensel veya güncel davranış kanıtı sayma. Başarıyı yalnız daha az içerikle değil, doğru anlama ve görevi tamamlama ile değerlendir.
+- **Source summary:** Discusses eliminating unnecessary elements, familiar patterns, editable defaults, reusing prior information, legibility, and descriptive icon labels.
+- **Apply & verify:** Apply per task—write the user's goal first, then justify every control and data item against it. Before removing an option, confirm discoverability and comparability remain intact. Never rely on designer familiarity for icon meaning; add visible text labels when needed. Measure whether re-entry and recall demands drop on real tasks, judging success by accurate comprehension and task completion rather than sparser screens. Treat the article's product and icon examples as historical context, not universal or current behavioral proof.
+- **Source:** [Design Principles for Reducing Cognitive Load, 2015](https://lawsofux.com/articles/2015/design-principles-for-reducing-cognitive-load/).
 
-## Makale: UX Psychology: Google Search
+## Article: UX Psychology: Google Search
 
-[2020 tarihli kaynak](https://lawsofux.com/articles/2020/ux-psychology-google-search/), arama girişine odaklanmayı, tahminlerle giriş çabasını azaltmayı, filtreleri sonuç bağlamında sunmayı ve sorguyu görünür tutmayı çözümlemektedir. Bu örnekten görev sürekliliği için yararlan: kullanıcı sonuç ekranına geçtiğinde sorgu, filtre ve düzenleme imkânı korunmalı. Sonuçları tutarlı bilgi sırası ve ayırt edilebilir gruplarla düzenle; ilgili ek seçenekleri ihtiyaç duyuldukları yerde göster. Giriş çabasındaki kazancı yanlış öneri, keşif ve geri dönüş maliyetiyle birlikte ölç. Makaledeki Google ekranlarını bugünkü ürünün doğrulanmış görünümü gibi sunma; bunlar tarihsel örneklerdir. Bir çerçeveyle gruplanmış içeriği açıklarken Common Region ile Uniform Connectedness ayrımını kontrol et; makaledeki etiketleri mekanik olarak tekrar etme.
+- **Source summary:** Analyzes focusing entry on search, lowering input effort with query predictions, presenting filters in results context, and keeping the query visible.
+- **Apply & verify:** Use this pattern for task continuity—preserve query visibility, active filters, and editing controls on results screens. Structure results with consistent attribute order and clear grouping, surfacing secondary options where relevant. Measure input-effort savings alongside wrong-suggestion, discovery, and backtracking costs. Treat the article's Google screenshots as historical examples, not verified current behavior. When explaining framed content groups, distinguish Common Region from Uniform Connectedness rather than mechanically repeating article labels.
+- **Source:** [UX Psychology: Google Search, 2020](https://lawsofux.com/articles/2020/ux-psychology-google-search/).

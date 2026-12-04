@@ -1,103 +1,98 @@
-# Kapsayıcı tasarım, bilişsel erişilebilirlik ve mobil ergonomi
+# Inclusive Design, Cognitive Accessibility, and Mobile Ergonomics
 
-**Kapsam ve kanıt notu:** Bu dosya, [arayüz uygulama rehberindeki WCAG kontrollerini](interface-playbook.md#erişilebilirliği-ayrıca-doğrula) bilişsel erişilebilirlik, yaşlanma/nöroçeşitlilik, mobil dokunmatik ergonomi ve yerelleştirme/RTL kurallarıyla tamamlar. Normatif WCAG 2.2 ölçütleri, platform tasarım rehberleri ve saha gözlemleri birbirinden ayrı tutulur. Tüm yeni kaynakların doğrulanan erişim düzeyi [kaynak kaydında](sources-and-evidence.md#bilişsel-erişilebilirlik-mobil-ergonomi-ve-ux-ölçüm-kaynakları) belgelenmiştir.
+**Scope and evidence note:** Complements the [WCAG verification checklist](interface-playbook.md#accessibility-verification) with cognitive accessibility, aging/neurodiversity checks, mobile ergonomics, and global i18n/RTL rules. Separates normative WCAG 2.2 criteria, platform guidelines, and practitioner field observations. Verified access levels for every citation live in the [source registry](sources-and-evidence.md#inclusive-mobile-and-ux-measurement-sources).
 
-## Bölüm dizini
+## Contents
 
-1. [Bilişsel erişilebilirlik (W3C COGA)](#bilişsel-erişilebilirlik-w3c-coga)
-2. [Yaşlanma, düşük okuryazarlık ve nöroçeşitlilik kontrolleri](#yaşlanma-düşük-okuryazarlık-ve-nöroçeşitlilik-kontrolleri)
-3. [Mobil ergonomi ve dokunmatik hedef sınırları](#mobil-ergonomi-ve-dokunmatik-hedef-sınırları)
-4. [Yerelleştirme, RTL ve Türkçe metin genişlemesi](#yerelleştirme-rtl-ve-türkçe-metin-genişlemesi)
+1. [Cognitive Accessibility (W3C COGA)](#cognitive-accessibility-w3c-coga)
+2. [Aging, Low Literacy, and Neurodiversity Checks](#aging-low-literacy-and-neurodiversity-checks)
+3. [Mobile Ergonomics and Touch Target Boundaries](#mobile-ergonomics-and-touch-target-boundaries)
+4. [Localization, Text Expansion, Case-Folding, and RTL](#localization-text-expansion-case-folding-and-rtl)
 
-## Bilişsel erişilebilirlik (W3C COGA)
+## Cognitive Accessibility (W3C COGA)
 
-[W3C COGA — Making Content Usable for People with Cognitive and Learning Disabilities](https://www.w3.org/TR/coga-usable/) (W3C Working Group Note, 29 Nisan 2021), bilişsel ve öğrenme farklılığı olan kullanıcılar için **tamamlayıcı tasarım rehberidir**. **Kritik ayrım:** Bu belge bir **W3C Group Note**'tur; normatif **WCAG 2.2** uygunluğunun yerine geçmez, ancak tek başına WCAG kontrolünün kapsayamadığı bilişsel sürtünmeleri görünür kılar.
+[W3C COGA — Making Content Usable for People with Cognitive and Learning Disabilities](https://www.w3.org/TR/coga-usable/) (W3C Working Group Note, April 29, 2021) provides **supplementary design guidance**. **Key boundary:** It is an informative **W3C Group Note**, not a normative replacement for **WCAG 2.2**, yet it surfaces cognitive barriers that WCAG alone misses.
 
-| COGA hedefi | Somut denetim ve tasarım kuralı |
+| COGA objective | Concrete audit and design rule |
 | --- | --- |
-| 1. Amaç ve öngörülebilir yapı | Her ekranın ve denetimin işlevini ilk bakışta açıkla; gezinme düzenini, buton rollerini ve simge anlamlarını akış boyunca sabit tut. |
-| 2. Bulunabilirlik ve açık yönlendirme | Uzun içeriği anlamlı başlıklarla böl; kullanıcıyı tek yola hapsetmeden açık menü, kırıntı izi ve yazım hatasına toleranslı arama sun. |
-| 3. Yalın dil ve anlaşılır içerik | Gereksiz teknik jargon, çift olumsuzlama ve açıklanmamış kısaltmadan kaçın; oran veya matematik kavramını somut örnekle destekle. |
-| 4. Hata önleme ve kurtarma | Veri biçimini baştan açıkla, geri döndürülemez eylemden önce özet/onay ve geri alma sun; hatayı suçlamayan somut düzeltme adımıyla yaz. |
-| 5. Odaklanma ve dikkat kontrolü | Otomatik açılan pencere, yanıp sönen uyarı, arka plan hareketi ve eşzamanlı bildirimleri sınırla; dikkat dağıtıcıları kapatılabilir kıl. |
-| 6. Belleğe dayalı olmayan görevler | Kullanıcının önceki ekrandan kod, numara veya uzun kural ezberleyip aktarmasını zorunlu kılma; özet ve önceki girdileri görünür tut. |
-| 7. Erişilebilir yardım ve destek | Yardım, insan desteğine ulaşma ve geri bildirim yolunu her ekranda tutarlı yerde tut; bağlama duyarlı kısa açıklama sağla. |
-| 8. Uyarlama ve kişiselleştirme | Tarayıcı/sistem yazı boyutu, kontrast, hareket azaltma ve otomatik doldurma tercihlerini engelleme; kullanıcının destek araçlarına izin ver. |
+| 1. Purpose and predictable structure | Clarify screen and control purpose at a glance; keep navigation layout, button roles, and icon meanings consistent. |
+| 2. Findability and clear wayfinding | Chunk long content with descriptive headings; pair clear menus, breadcrumbs, and typo-tolerant search instead of one rigid path. |
+| 3. Plain language and clear content | Cut jargon, double negatives, and unexplained acronyms; support ratios or math with concrete examples. |
+| 4. Error prevention and recovery | State formats upfront, add review/confirm and undo around irreversible actions, and write non-blaming fix steps. |
+| 5. Focus and attention control | Limit popups, flashing alerts, background motion, and concurrent notices; keep distractions easy to dismiss or pause. |
+| 6. Memory-free tasks | Never require memorizing or transcribing codes, numbers, or rules across screens; keep summaries and prior inputs visible. |
+| 7. Accessible help and support | Keep help, human escalation, and feedback in a consistent spot across screens with concise contextual guidance. |
+| 8. Adaptation and personalization | Never block browser/OS text scaling, high contrast, reduced motion, autofill, or user assistive tools. |
 
-### COGA hızlı denetim soruları
+### COGA Quick Audit Questions
 
-- **Zaman aşımı ve taslak koruması:** Oturum veya form zaman aşımı kaçınılmazsa kullanıcı önceden uyarılıyor, süreyi uzatabiliyor ve kesintide taslak güvenli kapsamda korunuyor mu? Süre dolunca doldurulmuş formu sessizce sıfırlama.
-- **Hatırlama ve transkripsiyon yükü:** Kullanıcı önceki ekrandaki tutarı, adres kodunu veya koşulu aklında tutmak zorunda mı? Çok adımlı akışta kalıcı özet sun.
-- **Etiket–eylem tutarlılığı:** Benzer görünen iki kontrol farklı yan etkiler üretiyor mu? Yıkıcı ve geri döndürülemez adımlar açıkça ayrılıyor mu?
-- **Yardım erişimi:** Kullanıcı hata aldığında veya tereddüt ettiğinde akıştan kopmadan yalın dilde yardım veya insan desteği yoluna ulaşabiliyor mu?
+- **Timeouts and drafts:** When timeouts are unavoidable, are users warned early, allowed to extend, and protected from silent draft wipeouts?
+- **Recall load:** Must users remember totals, codes, or terms across steps? Keep persistent summaries in multi-step flows.
+- **Label-action consistency:** Do identical-looking controls trigger different side effects? Are destructive actions clearly separated?
+- **Help reachability:** After an error or hesitation, can users reach plain-language help or human support without losing their place?
 
-## Yaşlanma, düşük okuryazarlık ve nöroçeşitlilik kontrolleri
+## Aging, Low Literacy, and Neurodiversity Checks
 
-Yaşlanma, düşük metin/dijital okuryazarlığı ve nöroçeşitlilik (DEHB, disleksi, otizm vb.) tek tip bir kullanıcı profili değildir; yine de aşağıdaki kontroller kırılgan kullanıcıları dışlayan en sık engelleri yakalar:
+Aging, low literacy, and neurodiversity (ADHD, dyslexia, autism, etc.) are not one profile, yet these checks catch the most common exclusion barriers:
 
-| Bariyer alanı | Somut denetim kuralı | İlgili kaynak / ölçüt |
+| Barrier area | Concrete audit rule | Reference / criterion |
 | --- | --- | --- |
-| Okuma ve metin aralığı | Gövde metninde en az `4.5:1` (büyük metin `3:1`) kontrastı koru; kullanıcı satır, paragraf, harf ve sözcük aralığını artırdığında metin kırpılmasın veya üst üste binmesin. | [WCAG 2.2 AA 1.4.12 Text Spacing](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html) |
-| Dar ekran ve büyütme | `%200` yazı büyütme (Dynamic Type / tarayıcı yakınlaştırması) ve `320 CSS px` dar genişlikte bilgi/işlev kaybı ve yatay kaydırma olmadan yeniden akış sağla. | [WCAG 2.2 AA 1.4.10 Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) |
-| Motor hassasiyet ve sürükleme | İnce sürükle-bırak veya kaydırıcı hareketine zorlama; her sürükleme işlevi için tek dokunuş/tıklama alternatifi ve yeterli hedef aralığı sağla. | [WCAG 2.2 AA 2.5.7 Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) |
-| Zaman baskısı ve kaygı | Yapay geri sayım veya kısa oturum süreleriyle acele ettirme; zorunlu süre sınırı varsa kapatma, ayarlama veya uzatma yolu ver. | [WCAG 2.2 A 2.2.1 Timing Adjustable](https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html) |
-| Yoğun metin duvarı | Uzun blokları kısa cümlelere, madde listelerine ve açık alt başlıklara böl; ücret, iptal veya son tarih koşulunu hukuki metne gömme. | [W3C COGA](https://www.w3.org/TR/coga-usable/) (Objective 3) |
-| Hareket ve dikkat dağınıklığı | `prefers-reduced-motion` etkinse paralaks, yakınlaştırma ve tekrarlayan geçişleri kapat; otomatik oynayan medya/bildirimleri durdurulabilir kıl. | [WCAG 2.2 AAA 2.3.3 Animation from Interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html) |
-| Bilişsel kimlik doğrulama | Mevcut hesaba girişte ezbere parola, bulmaca veya transkripsiyon dayatma; parola yöneticisi, yapıştırma ve mümkünse geçiş anahtarı (passkey) destekle. | [WCAG 2.2 AA 3.3.8 Accessible Authentication](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html) |
+| Text spacing and contrast | Maintain `4.5:1` body contrast (`3:1` large); increased line, paragraph, letter, and word spacing must never clip or overlap. | [WCAG 2.2 AA 1.4.12 Text Spacing](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html) |
+| Narrow viewports and zoom | Support `200%` text scaling (Dynamic Type / browser zoom) and `320 CSS px` reflow without info loss or horizontal scroll. | [WCAG 2.2 AA 1.4.10 Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) |
+| Motor precision and dragging | Pair every drag-and-drop or slider gesture with a single-pointer click/tap alternative and safe target spacing. | [WCAG 2.2 AA 2.5.7 Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) |
+| Time pressure and anxiety | Avoid fake countdowns and short timeouts; allow turning off, adjusting, or extending any essential time limit. | [WCAG 2.2 A 2.2.1 Timing Adjustable](https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html) |
+| Dense text walls | Split long blocks into short sentences, lists, and subheadings; never bury fees, cancellation rules, or deadlines in legal text. | [W3C COGA](https://www.w3.org/TR/coga-usable/) (Objective 3) |
+| Motion and distraction | Disable parallax, zoom, and looping transitions under `prefers-reduced-motion`; keep auto-play media/alerts pausable. | [WCAG 2.2 AAA 2.3.3 Animation from Interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html) |
+| Cognitive authentication | Never force memorized passwords, puzzles, or transcription on login; allow password managers, paste, and passkeys. | [WCAG 2.2 AA 3.3.8 Accessible Authentication](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html) |
 
-- **Kanıt sınırı:** Bu kontroller erişilebilirlik incelemesini hızlandırır; ancak yardımcı teknoloji kullanan, yaşlı veya bilişsel farklılığı olan gerçek kullanıcılarla yapılan testin yerini tutmaz.
+- **Evidence boundary:** Accelerates auditing, but never replaces testing with assistive-technology users, older adults, and cognitively diverse participants.
 
-## Mobil ergonomi ve dokunmatik hedef sınırları
+## Mobile Ergonomics and Touch Target Boundaries
 
-### Normatif standart ile platform rehberi ayrımı
+### Normative Standards vs. Platform Guidelines
 
-Dokunmatik hedef boyutlarını tek bir sayıya indirgeme; normatif web erişilebilirlik tabanı ile platform tasarım rehberlerini ayrı adlandır:
+Never collapse touch sizing to one magic number; separate the normative web floor from platform guidelines:
 
-| Kaynak | Tür | Minimum hedef ölçüsü | Denetim notu |
+| Source | Tier | Minimum size | Audit note |
 | --- | --- | --- | --- |
-| [WCAG 2.2 AA — 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) | Normatif web standardı | `24×24 CSS px` (veya aralık/satır içi istisnaları) | Web uyumluluğu için asgari tabandır; konforlu parmak ergonomisi garantisi değildir. |
-| [WCAG 2.2 AAA — 2.5.5](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html) | Gelişmiş web standardı | `44×44 CSS px` (istisnalarla) | Dokunma ağırlıklı ürünlerde güçlü tasarım hedefidir; AA zorunluluğu diye sunma. |
-| [Apple HIG — Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) | Platform tasarım rehberi | `44×44 pt` (iOS, iPadOS, watchOS) | Görsel ikon küçük olsa bile etkileşimli vuruş alanını en az `44×44 pt` tut. |
-| [Android Developers](https://developer.android.com/guide/topics/ui/accessibility/apps) / [Material 3](https://m3.material.io/foundations/designing/structure) | Platform tasarım rehberi | `48×48 dp` | `24×24 dp` görsel ikonu dolgu (padding) ile en az `48×48 dp` dokunma alanına genişlet. |
+| [WCAG 2.2 AA — 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) | Normative web standard | `24×24 CSS px` (or spacing/inline exceptions) | Web conformance floor, not a guarantee of comfortable fingertip ergonomics. |
+| [WCAG 2.2 AAA — 2.5.5](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html) | Enhanced web standard | `44×44 CSS px` (with exceptions) | Strong goal for touch products; never cite as an AA requirement. |
+| [Apple HIG — Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) | Platform guideline | `44×44 pt` (iOS, iPadOS, watchOS) | Keep hit regions `>=44×44 pt` even when the visual glyph is smaller. |
+| [Android Developers](https://developer.android.com/guide/topics/ui/accessibility/apps) / [Material 3](https://m3.material.io/foundations/designing/structure) | Platform guideline | `48×48 dp` | Expand `24×24 dp` icons via padding to at least `48×48 dp` touch area. |
 
-- **FFitts Law bağlantısı:** [Klasik yasaların modern HCI sınırlarında](hci-research-and-ai-ux.md#modern-hci-limits-on-classical-laws) açıklandığı gibi parmak dokunuşu mesafeden bağımsız bir **mutlak hassasiyet tabanı** taşır. Hedefi küçültüp “mesafe kısa, sorun olmaz” varsayımı yapma; yaşlı, çocuk veya hareket hâlindeki segmentlerde dokunma hatasını gerçek cihazda doğrula.
-- **Mobil etkileşim kontrolleri:** Görsel sınır ile dokunma alanını (hit-slop/padding) ayır; bitişik küçük hedefler arasına yanlış dokunmayı önleyen boşluk koy; sanal klavye açıldığında birincil eylemin ve aktif hata mesajının örtülmediğini kontrol et.
+- **FFitts Law link:** Per [Modern HCI Limits on Classical Laws](hci-research-and-ai-ux.md#modern-hci-limits-on-classical-laws), finger touch imposes a distance-independent **absolute precision floor**. Never shrink targets assuming short travel distance compensates; verify accuracy on real devices for older adults, children, and moving users.
+- **Mobile checks:** Separate hit-slop/padding from visual bounds, add spacing between small targets, and verify soft keyboards never cover the active field, error message, or primary CTA.
 
-### Tek el tutuşu ve başparmak bölgesi (Thumb-Zone) kanıtı
+### One-Handed Grip and Thumb-Zone Evidence
 
-**Steven Hoober**'ın saha gözlemleri ([UXmatters, 2013](https://www.uxmatters.com/mt/archives/2013/02/how-do-users-really-hold-mobile-devices.php), 1.333 gözlem: **%49 tek el**, **%36 destekli/cradled**, **%15 iki el**; [UXmatters, 2017](https://www.uxmatters.com/mt/archives/2017/03/design-for-fingers-touch-and-people-part-1.php): **%75 tek başparmakla dokunur**, `<%50` tek elle tutar), mobilde rahat dokunma erişiminin ekranın alt-orta bölgesinde yoğunlaştığını gösterir.
+**Steven Hoober's** field observations ([UXmatters, 2013](https://www.uxmatters.com/mt/archives/2013/02/how-do-users-really-hold-mobile-devices.php), 1,333 observations: **49% one-handed**, **36% cradled**, **15% two-handed**; [UXmatters, 2017](https://www.uxmatters.com/mt/archives/2017/03/design-for-fingers-touch-and-people-part-1.php): **75% tap with one thumb**, `<50%` hold one-handed) show comfortable thumb reach clusters in the lower-middle zone.
 
-- **Epistemik sınır:** Bu bulgular kontrollü fizik yasası değil, **saha gözlemidir**; Hoober'ın da vurguladığı gibi kullanıcılar görev sırasında el ve tutuş biçimini sıkça değiştirir. Buradan “ekranın üstüne hiçbir kontrol koyma” gibi katı bir dogma üretme.
-- **Uygulama kuralları:**
-  - Sık tekrarlanan ve birincil eylemleri (ana navigasyon, oluştur, gönder, filtrele) tutuş değiştirmeden erişilen alt/orta bölgede konumlandır; üst alanı başlık, geri dönüş ve seyrek ikincil işlemlere ayır.
-  - Yıkıcı eylemleri (sil, iptal et, çıkış yap) birincil eylemden fiziksel olarak ayır; bitişik yerleştirme ve yanlış dokunmaya karşı onay veya geri alma ekle.
-  - Alt ve yan kenarlardaki hedefleri işletim sisteminin geri kaydırma ve ana ekran çubuğu hareketleriyle çakışmayacak güvenli boşlukla (`safe-area-inset`) yerleştir.
+- **Epistemic boundary:** Practitioner **field observation**, not a physical law; users shift grips often mid-task. Never derive a dogma banning all top controls.
+- **Rules:** Put frequent primary actions (navigation, create, submit, filter) in lower/middle reach and reserve the top for titles, back, and rare actions; physically separate destructive actions (delete, cancel, sign out) with confirmation/undo; honor OS gesture safe areas (`safe-area-inset`).
 
-## Yerelleştirme, RTL ve Türkçe metin genişlemesi
+## Localization, Text Expansion, Case-Folding, and RTL
 
-Çok dilli ve Türkçe arayüzlerde yalnızca metin çevirmek yetmez; yerleşim, sıralama, sayı biçimi ve yönlülük ayrı kontrol edilmelidir:
+Global UIs need more than translated strings; verify layout elasticity, locale-aware casing/collation, regional formatting, and bidirectionality:
 
-| Kontrol alanı | Risk ve tasarım kuralı | Dayanak / örnek |
+| Check area | Risk and design rule | Basis / global case study |
 | --- | --- | --- |
-| **Metin genişlemesi** | Almanca, Türkçe ve Fince etiketler İngilizceye göre tipik olarak **%30–%50** uzundur; 10 karakter ve altı kısa etiketlerde genişleme **%200–%300**'e çıkabilir. Sabit piksel genişlikli buton, sekme ve rozetlerden kaçın; satır sarma ve gerçek uzun çevirilerle taşma testi yap. | [W3C i18n — Text size in translation](https://www.w3.org/International/articles/article-text-size) |
-| **Türkçe `İ/i/I/ı` harf katlama** | Yerel ayarsız `toLowerCase()` / `toUpperCase()` kullanımı `İstanbul → i̇stanbul` veya `I → i` eşleşme hataları üreterek arama, filtre, etiket ve giriş akışlarını sessizce bozar. Türkçe metinde yerel duyarlı dönüşüm (`toLocaleLowerCase('tr-TR')`) ve sıralama (`Intl.Collator('tr')`) kullan. | [Unicode FAQ — Case Mapping](https://www.unicode.org/faq/casemap_charprop.html) |
-| **Tarih, sayı ve para birimi** | `1.234,56` (Türkçe) ile `1,234.56` (İngilizce) ve `GG.AA.YYYY` ile `AA/GG/YYYY` biçimlerini yerel bağlam olmadan sessizce dönüştürme. Görüntülemede `Intl.NumberFormat` / `Intl.DateTimeFormat` kullan; para birimini açık yaz (`₺` / `TRY`). | Biçim belirsizliği hatalı ödeme/tutar üretir. |
-| **Ad, telefon ve adres kalıpları** | Birden fazla ad/soyad, Türkçe karakterler, uluslararası telefon ön ekleri ve posta kodu biçimlerini reddeden katı düzenli ifadelerden (regex) kaçın. | Yerel dışı doğrulama meşru kullanıcıyı engeller. |
-| **RTL yapı ve CSS** | Kök/bölüm yönünü HTML `dir="rtl"` ile tanımla; `left`/`right` yerine mantıksal CSS özellikleri (`margin-inline-start`, `padding-inline-end`, `text-align: start`) kullan. | [W3C i18n — qa-html-dir](https://www.w3.org/International/questions/qa-html-dir) |
+| **Text expansion** | German, Turkish, Finnish, and French often run **30–50%** longer than English; short labels (`<=10` chars) can expand **200–300%**. Avoid fixed-pixel buttons, tabs, and badges; test real wrapping translations. | [W3C i18n — Text size in translation](https://www.w3.org/International/articles/article-text-size) |
+| **Locale case-folding** | Locale-naive `toLowerCase()` / `toUpperCase()` silently breaks search, filters, tags, and login—e.g., Turkish/Azerbaijani dotted/dotless `İ / i / I / ı` (`İstanbul -> i̇stanbul` or `I -> i` mismatch), German `ß`, Greek final sigma. Use `toLocaleLowerCase(locale)` and `Intl.Collator(locale)`. | [Unicode FAQ — Case Mapping](https://www.unicode.org/faq/casemap_charprop.html) |
+| **Dates, numbers, currency** | Never silently coerce ambiguous regional formats—e.g., `1.234,56` (`de-DE`, `tr-TR`) vs. `1,234.56` (`en-US`) or `DD.MM.YYYY` vs. `MM/DD/YYYY`—without locale context. Use `Intl.NumberFormat` / `Intl.DateTimeFormat` and explicit currencies (`€ / EUR`, `₺ / TRY`, `$ / USD`). | Ambiguity produces wrong payment totals and dates. |
+| **Names, phones, addresses** | Reject brittle regexes that block multi-part names, diacritics/non-Latin scripts, international phone prefixes, or varied postal codes. | Rigid patterns exclude valid global users. |
+| **RTL and logical CSS** | Set direction via HTML `dir="rtl"` at root/section scope; replace physical `left`/`right` CSS with logical properties (`margin-inline-start`, `padding-inline-end`, `text-align: start`). | [W3C i18n — qa-html-dir](https://www.w3.org/International/questions/qa-html-dir) |
 
-### RTL ikon ve içerik aynalama kuralları
+### RTL Icon and Content Mirroring Rules
 
-[Apple HIG — Right to Left](https://developer.apple.com/design/human-interface-guidelines/right-to-left) ve [Material 3 — Bidirectionality & RTL](https://m3.material.io/foundations/layout/bidirectionality-rtl) rehberlerine göre tüm görseller körü körüne çevrilmez:
+Per [Apple HIG — Right to Left](https://developer.apple.com/design/human-interface-guidelines/right-to-left) and [Material 3 — Bidirectionality & RTL](https://m3.material.io/foundations/layout/bidirectionality-rtl), never mirror visuals blindly:
+- **Mirror:** Directional layouts and icons tied to reading order or progress (back/forward arrows, steppers, text/list alignment, drawer side).
+- **Do not mirror:** Universal objects, media-transport direction, and LTR codes (clocks, play/rewind/fast-forward, logos, phone numbers, IBAN/alphanumeric codes).
 
-- **Aynala:** Okuma sırasına veya ilerleme yönüne bağlı yerleşim ve ikonlar — geri/ileri okları, adım çubuğu yönü, liste ve metin hizalaması, gezinme çekmecesi tarafı.
-- **Aynalama:** Evrensel fiziksel nesneler, medya bant yönü ve sol-sağ okunan kodlar — saat ikonları, medya oynatma kontrolleri (oynat, ileri/geri sar), marka logoları, telefon numaraları ve IBAN/kod dizileri.
+### Inclusive and Mobile Audit Exit Gate
 
-### Kapsayıcılık ve mobil denetim çıkış kapısı
-
-Bir mobil veya çok dilli akışı kapatmadan önce şu beş somut doğrulamayı kontrol et; çalıştırmadığın maddeyi **doğrulanamadı** olarak işaretle:
-
-1. **Yakınlaştırma ve metin aralığı:** `%200` yazı büyütme ve `320 CSS px` dar ekranda kesilme, taşma veya yatay kaydırma yok.
-2. **Dokunma ve sanal klavye:** Gerçek cihazda (veya dokunma simülasyonu + klavye görünümünde) tüm temel hedefler platform sınırını (`44 pt` / `48 dp`) karşılıyor; klavye açılınca aktif alan ve birincil eylem görünür kalıyor.
-3. **Bilişsel kurtarma ve hareket:** Hata veya oturum kesintisinde geçerli girdiler korunuyor; `prefers-reduced-motion` etkinleştirildiğinde gereksiz animasyon duruyor; girişte şifre yöneticisi ve yapıştırma çalışıyor.
-4. **Türkçe ve uzun metin stresi:** Uzun Türkçe/Almanca etiketler sabit genişlikten taşmıyor; `İ/i/I/ı` içeren arama ve sıralama doğru eşleşiyor; sayı ve tarih yerel biçimi tutarlı.
-5. **RTL bütünlüğü (destekleniyorsa):** `dir="rtl"` altında gezinme ve yönlü oklar aynalanıyor; saat, medya oynatma tuşları ve sayısal kodlar bozulmuyor.
+Check five concrete items before signing off; mark any skipped check **unverified**:
+1. **Zoom and text spacing:** `200%` text scaling and `320 CSS px` reflow show zero clipping, overlap, or unintended horizontal scroll.
+2. **Touch and soft keyboard:** Real device (or touch + keyboard sim) meets `44 pt` / `48 dp` floors; soft keyboard keeps active field and primary CTA visible.
+3. **Cognitive recovery and motion:** Valid inputs persist across errors/timeouts; `prefers-reduced-motion` halts non-essential motion; login allows password managers and paste.
+4. **Global text and locale stress:** Expanded translations (e.g., German, Turkish) never overflow fixed widths; locale-sensitive search/sorting (including `İ / i / I / ı`) matches accurately; numbers, dates, and currencies stay consistent.
+5. **RTL integrity (when supported):** `dir="rtl"` mirrors navigation and directional arrows while keeping clocks, media controls, and numeric codes intact.

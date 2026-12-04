@@ -1,6 +1,6 @@
 # Modern HCI Research, Dark Patterns, and AI/Agent UX
 
-**Scope and evidence note:** This module extends the classical 30 Laws of UX framework with peer-reviewed HCI research (CHI, CSCW, UIST, TOCHI, *Psychological Bulletin*) and 2024–2026 arXiv (`cs.HC`, `cs.SE`) studies. Preprints (arXiv) and peer-reviewed publications are explicitly distinguished; small-sample pilot findings are never presented as general laws. Verified access levels for every citation are tracked in the [source registry](sources-and-evidence.md#genişletilmiş-hci-ve-arxiv-araştırma-kaydı).
+**Scope and evidence note:** This module extends the classical 30 Laws of UX framework with peer-reviewed HCI research (CHI, CSCW, UIST, TOCHI, *Psychological Bulletin*) and 2024–2026 arXiv (`cs.HC`, `cs.SE`) studies. Preprints (arXiv) and peer-reviewed publications are explicitly distinguished; small-sample pilot findings are never presented as general laws. Verified access levels for every citation are tracked in the [source registry](sources-and-evidence.md#extended-hci-and-arxiv-research-registry).
 
 ## Contents
 

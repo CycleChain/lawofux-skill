@@ -13,7 +13,7 @@
 
 > **Yapay zekâ kodlama ajanları için 30 Laws of UX ilkesini, güncel HCI araştırmalarını, karanlık örüntü kontrollerini, AI/ajan arayüz rehberlerini ve canlı DOM UX ölçümünü kapsayan kanıt temelli UI/UX tasarım ve denetim skill'i.**
 
-`lawofux`, küresel kullanım için sade bir İngilizce çekirdek (`SKILL.md`, `scripts/`, `examples/`, `evals/`) ile çalışan ve çıktı dilini kullanıcının istemiyle otomatik eşleştiren (ör. Türkçe isteme Türkçe yanıt) açık kaynaklı bir Agent Skill'dir. Laws of UX ilke adlarını kaynaklarla doğrudan karşılaştırılabilmesi için İngilizce korur; ajanları görev odaklı denetimler, ödünleşim çözümlemeleri, erişilebilirlik kontrolleri, canlı DOM ölçümleri ve gözlenebilir kabul ölçütleri boyunca yönlendirir.
+`lawofux`, küresel katkıcılar ve token verimliliği için **%100 İngilizce çekirdek** (`SKILL.md`, ASCII çapalı 9 `references/*.md` modülü, `extensions/`, `scripts/`, `examples/`, `evals/`) ile çalışan ve çıktı dilini kullanıcının istemiyle otomatik eşleştiren (ör. Türkçe isteme Türkçe yanıt) açık kaynaklı bir Agent Skill'dir. Laws of UX ilke adlarını kaynaklarla doğrudan karşılaştırılabilmesi için İngilizce korur; ajanları görev odaklı denetimler, ödünleşim çözümlemeleri, erişilebilirlik kontrolleri, canlı DOM ölçümleri ve gözlenebilir kabul ölçütleri boyunca yönlendirir.
 
 ---
 
@@ -26,10 +26,10 @@
 - **Kapsayıcı, bilişsel ve mobil ergonomi:** W3C COGA rehberi, WCAG 2.2 mobil/bilişsel sınırları, dokunma hedefi rehberleri, başparmak bölgesi kanıt sınırları ve RTL / Türkçe metin genişlemesi ([`references/inclusive-and-mobile-ux.md`](references/inclusive-and-mobile-ux.md)).
 - **Çok-çerçeveli UI bileşen en iyi uygulamaları:** 14 doğrulanmış resmî belgeden (W3C APG, GOV.UK, Apple HIG, React Aria, Base UI, Radix, DaisyUI, Shoelace, PrimeVue, Vuetify, Kobalte, GTK4/Libadwaita, Godot 4, Textual) türetilen 8 bileşen değişmezi ve örüntü matrisi ([`references/component-best-practices.md`](references/component-best-practices.md)).
 - **UX araştırma ve deney protokolleri:** Yönlendirmesiz kullanılabilirlik görev senaryoları, ölçüm ölçekleri (SEQ, UMUX-Lite, SUS, NASA-TLX) ve A/B deney koruma kuralları ([`references/research-and-experiments.md`](references/research-and-experiments.md)).
-- **Bağımlılıksız canlı DOM UX sondası:** Hedef boyutu, metin kontrastı, eksik erişilebilir etiket ve `320px` yatay taşma kontrollerini *Doğrulanamadı* yerine *Ölçüm* düzeyine taşır ([`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js)).
-- **OpenCV görsel ekran ayrıştırıcısı:** Statik ekran görüntülerini ve yerel uygulama karelerini (ör. Dear ImGui, mobil yakalamalar) dış çerçeve (chrome), kenarlıklı kutular, iç içe derinlik, iç dolgu (padding), içerik blokları, odak/salience noktaları ve kırpılmış parçalara ayırır ([`scripts/ui_vision_probe.py`](scripts/ui_vision_probe.py)).
+- **Bağımlılıksız canlı DOM UX sondası:** Hedef boyutu (WCAG 2.2 SC 2.5.8 satır içi istisnaları dahil), CSS Color 4 (`oklch()`/`oklab()`/`display-p3`) metin kontrastı, Open Shadow DOM taraması, eksik erişilebilir etiket, `320px` yatay taşma ve birleşik `findings[]` çıktısını *Doğrulanamadı* yerine *Ölçüm* düzeyine taşır ([`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js)).
+- **OpenCV görsel ekran ayrıştırıcısı:** Statik ekran görüntülerini ve yerel uygulama karelerini (ör. Dear ImGui, mobil yakalamalar) PNG `pHYs` Retina otomatik DPR, piksel tahmini WCAG yerel kontrast (`lowContrastBlocks`), `--compare` önce/sonra farkı, dış çerçeve (chrome), kenarlıklı kutular, iç içe derinlik, iç dolgu (padding), içerik blokları, odak/salience noktaları, kırpılmış parçalar ve birleşik `findings[]` olarak ayrıştırır ([`scripts/ui_vision_probe.py`](scripts/ui_vision_probe.py)).
 - **Birleştirilebilir UI yığını uzantıları (`/lawofux --extend <stack>`):** Denetim ve kod üretimini 8 yerleşik adaptöre (`shadcn`, `tailwind`, `bootstrap`, `mui`, `antd`, `swiftui`, `flutter`, `imgui`), virgülle ayrılmış çoklu yığınlara veya kurulu harici herhangi bir UI skill'ine uyarlar; `lawofux` erişilebilirlik ve veri bütünlüğü sınırlarını korur ([`extensions/README.md`](extensions/README.md)).
-- **Kanıt etiketleme, uçtan uca örnekler ve otomatik doğrulama:** *Gözlem*, *Ölçüm*, *Hipotez* ve *Doğrulanamadı* türlerini ayırır; uçtan uca örnek denetimler ([`examples/`](examples/checkout-audit.md)), değerlendirme senaryoları ([`evals/cases.json`](evals/cases.json)) ve CI doğrulaması ([`scripts/validate_skill.mjs`](scripts/validate_skill.mjs)) içerir.
+- **Kanıt etiketleme, davranışsal değerlendirme çalıştırıcısı ve CI doğrulaması:** *Gözlem*, *Ölçüm*, *Hipotez* ve *Doğrulanamadı* türlerini ayırır; uçtan uca örnek denetimler ([`examples/`](examples/checkout-audit.md)), 18 değerlendirme senaryosu ([`evals/cases.json`](evals/cases.json)), bağımlılıksız sözleşme ve canlı A/B değerlendirme çalıştırıcısı ([`evals/run_evals.mjs`](evals/run_evals.mjs)) ve CI doğrulaması ([`scripts/validate_skill.mjs`](scripts/validate_skill.mjs)) içerir.
 
 ## Depo Yapısı
 
@@ -49,7 +49,8 @@
 │   ├── ai-assistant-audit.md                 # Uçtan uca sentetik AI ajan arayüzü denetimi ve kontrol noktası tasarımı
 │   └── components/                           # 28 bağımsız UI bileşeni (CSS/HTMX/Shadow DOM, React, Vue/Svelte/Solid/Angular, Mobil, Masaüstü/Oyun/TUI)
 ├── evals/
-│   └── cases.json                            # Tetikleme, tetiklememe, uzantı ve epistemik kırmızı çizgi senaryoları (18)
+│   ├── cases.json                            # Tetikleme, tetiklememe, uzantı ve epistemik kırmızı çizgi senaryoları (18)
+│   └── run_evals.mjs                         # Bağımlılıksız sözleşme (--mode contract) ve canlı A/B (--mode live) eval çalıştırıcısı
 ├── extensions/
 │   ├── README.md                             # /lawofux --extend <stack> sözleşmesi, otomatik algılama ve öncelik kuralları
 │   ├── _template.md                          # Yeni UI çerçeveleri için 4 bölümlü asgari adaptör şablonu
@@ -62,13 +63,13 @@
 │   ├── flutter.md                            # Flutter Material 3 / Cupertino 48dp hedefler, Semantics ve TextScaler
 │   └── imgui.md                              # Dear ImGui C++ DPI ölçekleme, klavye navigasyonu, Danger Zone ve görsel sonda
 ├── scripts/
-│   ├── dom_ux_probe.js                       # Bağımlılıksız çift-modlu UMD/Node DOM UX ölçüm sondası
-│   ├── dom_ux_probe.test.mjs                 # Node 20/22 yerleşik birim ve VM testleri (16/16 geçer)
-│   ├── ui_vision_probe.py                    # OpenCV + NumPy ekran görüntüsü çerçeve/border/içerik ayrıştırıcısı
+│   ├── dom_ux_probe.js                       # Bağımlılıksız UMD/Node DOM UX sondası (oklch(), Shadow DOM, SC 2.5.8, findings[])
+│   ├── dom_ux_probe.test.mjs                 # Node 20/22 yerleşik birim ve VM testleri (26/26 geçer)
+│   ├── ui_vision_probe.py                    # OpenCV + NumPy ayrıştırıcısı (pHYs otomatik DPR, lowContrastBlocks, --compare, findings[])
 │   ├── test_ui_vision_probe.py               # OpenCV görsel ayrıştırıcı için deterministik unittest paketi
 │   └── validate_skill.mjs                    # Frontmatter, bağlantı, çapa, ikon, hijyen, eval ve uzantı doğrulayıcısı
 ├── .github/workflows/
-│   ├── validate.yml                          # Node 20 & 22 matrisiyle sonda testlerini ve skill doğrulamasını çalıştıran CI
+│   ├── validate.yml                          # Node 20 & 22 matrisiyle sonda testlerini, skill doğrulamasını ve sözleşme eval'lerini çalıştıran CI
 │   └── pages.yml                             # docs/index.html + scripts/dom_ux_probe.js'yi GitHub Pages'e yayınlar
 └── references/
     ├── cognition-and-action.md               # 10 ilke (Aesthetic-Usability → Hick's Law) + 2 makale
@@ -138,16 +139,17 @@ Skill'i doğrudan `/lawofux` veya `$lawofux` komutuyla çağırabilir ya da kull
 
 ### OpenCV Ekran Görüntüsü Ayrıştırıcısı (`scripts/ui_vision_probe.py`)
 
-DOM erişimi olmayan statik ekran görüntülerinde veya yerel masaüstü/mobil karelerde [`scripts/ui_vision_probe.py`](scripts/ui_vision_probe.py) (`opencv-python-headless` + `numpy`) çalıştırarak dış çerçeve (chrome), kenarlıklı kutu derinliği, iç dolgu (padding), içerik blokları, dikkat odakları, işaretli önizleme ve kırpılmış dilimler çıkarabilirsiniz:
+DOM erişimi olmayan statik ekran görüntülerinde veya yerel masaüstü/mobil karelerde [`scripts/ui_vision_probe.py`](scripts/ui_vision_probe.py) (`opencv-python-headless` + `numpy`) çalıştırarak PNG `pHYs` Retina otomatik DPR algılama, dış çerçeve (chrome), kenarlıklı kutu derinliği, iç dolgu (padding), içerik blokları, piksel tahmini WCAG yerel kontrast (`lowContrastBlocks`), `--compare` önce/sonra farkı, dikkat odakları, birleşik `findings[]`, işaretli önizleme ve kırpılmış dilimler çıkarabilirsiniz:
 
 ```bash
-python3 scripts/ui_vision_probe.py ekran.png --dpr 2.0 --out-dir /tmp/ux-vision --crop
+python3 scripts/ui_vision_probe.py ekran.png --out-dir /tmp/ux-vision --crop
+python3 scripts/ui_vision_probe.py sonra.png --compare once.png
 python3 -m unittest discover -s scripts -p "test_*.py" -v
 ```
 
-### Canlı DOM UX Sondası ve Doğrulama
+### Canlı DOM UX Sondası, Davranışsal Eval ve Doğrulama
 
-**Playwright**, **ego-browser** veya **Chrome/Firefox DevTools** üzerinde canlı bir sayfayı denetlerken [`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js) modülünü masaüstü ve `320px` görünüm boyutlarında yükleyip `window.runDomUxProbe()` çağırarak hedef boyutu, kontrast, eksik etiket ve yatay taşma kontrollerini *Doğrulanamadı* yerine *Ölçüm* düzeyine çıkarabilirsiniz:
+**Playwright**, **ego-browser** veya **Chrome/Firefox DevTools** üzerinde canlı bir sayfayı denetlerken [`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js) modülünü masaüstü ve `320px` görünüm boyutlarında yükleyip `window.runDomUxProbe()` çağırarak hedef boyutu (SC 2.5.8 satır içi istisnaları dahil), CSS Color 4 (`oklch()`/`oklab()`/`display-p3`) kontrast, Open Shadow DOM ağaçları, eksik etiket, yatay taşma ve birleşik `findings[]` kontrollerini *Doğrulanamadı* yerine *Ölçüm* düzeyine çıkarabilirsiniz:
 
 ```js
 // Klasik <script>, DevTools, Playwright, ego-browser veya Node 20/22 import ile çalışır
@@ -157,10 +159,13 @@ const measurements = await page.evaluate(() => window.runDomUxProbe());
 // İsteğe bağlı kapsam: window.runDomUxProbe(document, window, document.querySelector('#checkout'))
 ```
 
-Bağımlılıksız birim testlerini, OpenCV sonda testlerini ve depo doğrulamasını yerelde çalıştırın:
+Bağımlılıksız birim testlerini, OpenCV sonda testlerini, depo doğrulamasını ve deterministik sözleşme eval'lerini yerelde çalıştırın (veya isteğe bağlı `--mode live` gerçek LLM A/B kıyaslamasını kullanın):
 
 ```bash
-node --test scripts/dom_ux_probe.test.mjs && python3 -m unittest scripts/test_ui_vision_probe.py && node scripts/validate_skill.mjs
+node --test scripts/dom_ux_probe.test.mjs && python3 -m unittest scripts/test_ui_vision_probe.py && node scripts/validate_skill.mjs && node evals/run_evals.mjs --mode contract
+
+# İsteğe bağlı gerçek LLM Taban vs. lawofux A/B kıyaslaması (OPENAI_API_KEY, ANTHROPIC_API_KEY veya GEMINI_API_KEY):
+OPENAI_API_KEY=... node evals/run_evals.mjs --mode live --provider openai
 ```
 
 ## Uçtan Uca Örnekler ve 28 Çok-Çerçeveli Bileşen
@@ -180,13 +185,13 @@ Tüm doğrulama notları [examples/README.md](examples/README.md) dizininde, can
 
 ## Katkı ve Dil Politikası
 
-- **İngilizce çekirdek:** Küresel katkıcıların ve kodlama ajanlarının doğrudan okuyup geliştirebilmesi için `SKILL.md`, `references/hci-research-and-ai-ux.md`, `references/component-best-practices.md`, `agents/openai.yaml`, `scripts/`, `examples/`, `evals/`, `docs/` ve `README.md` İngilizce sürdürülür.
-- **Türkçe derin referanslar:** `references/` altındaki diğer 7 ayrıntılı başvuru dosyası şu an Türkçe yazılmıştır (Laws of UX ilke adları İngilizce korunur) ve ajan tarafından herhangi bir yanıt dilinde uygulanabilir.
-- **Katkı çağrısı:** Doğrulanmış birincil HCI kaynakları, yeni DOM sonda kontrolleri, örnek denetimler, değerlendirme senaryoları veya `references/*.md` için İngilizce çeviri PR'ları memnuniyetle kabul edilir.
+- **%100 İngilizce referans çekirdeği:** Küresel katkıcılar ve token verimliliği için `SKILL.md`, `references/` altındaki 9 ayrıntılı başvuru modülünün tamamı (temiz ASCII başlık çapalarıyla), `extensions/`, `agents/openai.yaml`, `scripts/`, `examples/`, `evals/`, `docs/` ve `README.md` İngilizce sürdürülür.
+- **Otomatik yanıt dili eşleştirme:** İstem Türkçe, İngilizce veya başka bir dilde yazıldığında `lawofux` yanıtı otomatik olarak istem dilinde üretir; birincil kaynaklarla doğrudan eşleştirme için Laws of UX ilke adlarını İngilizce korur.
+- **Katkı çağrısı:** Doğrulanmış birincil HCI kaynakları, yeni sonda kontrolleri, UI yığını adaptörleri, örnek denetimler veya değerlendirme senaryoları ekleyen PR'lar memnuniyetle kabul edilir.
 - **PR açmadan önce:** Tüm kontrolleri yerelde doğrulayın:
 
 ```bash
-node --test scripts/dom_ux_probe.test.mjs && python3 -m unittest scripts/test_ui_vision_probe.py && node scripts/validate_skill.mjs
+node --test scripts/dom_ux_probe.test.mjs && python3 -m unittest scripts/test_ui_vision_probe.py && node scripts/validate_skill.mjs && node evals/run_evals.mjs --mode contract
 ```
 
 ## Kaynak Gösterimi ve Kapsam

@@ -4,12 +4,74 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {
   parseColor,
+  resolveBrowserColor,
   compositeOver,
   relativeLuminance,
   contrastRatio,
   evaluateTargetSpacing,
+  inspectFocusOutlineSuppression,
+  queryAllDeep,
   runDomUxProbe,
 } from './dom_ux_probe.js';
+
+function makeEl(
+  tag,
+  {
+    attrs = {},
+    rect = { left: 0, top: 0, width: 44, height: 44 },
+    style = { display: 'block', visibility: 'visible' },
+    text = '',
+    parent = null,
+    parentNode = null,
+    childNodes = null,
+    labels = null,
+    closestFn = null,
+    disabled = false,
+    shadowRoot = null,
+    rootNode = null,
+    open = false,
+    onpaste = undefined,
+    contentDocument = undefined,
+    contentDocumentThrows = false,
+    querySelectorAllFn = null,
+  } = {},
+) {
+  const el = {
+    nodeType: 1,
+    tagName: tag,
+    id: attrs.id || '',
+    className: attrs.class || '',
+    textContent: text,
+    childNodes: childNodes ?? (text ? [{ nodeType: 3, nodeValue: text }] : []),
+    parentElement: parent,
+    parentNode: parentNode ?? parent,
+    muted: Boolean(attrs.muted),
+    disabled: Boolean(disabled || Object.prototype.hasOwnProperty.call(attrs, 'disabled')),
+    open: Boolean(open || Object.prototype.hasOwnProperty.call(attrs, 'open')),
+    onpaste,
+    labels,
+    shadowRoot,
+    hasAttribute: (name) => Object.prototype.hasOwnProperty.call(attrs, name),
+    getAttribute: (name) => (Object.prototype.hasOwnProperty.call(attrs, name) ? String(attrs[name]) : null),
+    getBoundingClientRect: () => rect,
+    closest: closestFn || (() => null),
+    getRootNode: () => rootNode || null,
+    _style: style,
+  };
+  if (querySelectorAllFn) {
+    el.querySelectorAll = querySelectorAllFn;
+  }
+  if (contentDocumentThrows) {
+    Object.defineProperty(el, 'contentDocument', {
+      get() {
+        throw new DOMException('Blocked cross-origin frame', 'SecurityError');
+      },
+    });
+  } else if (contentDocument !== undefined) {
+    el.contentDocument = contentDocument;
+  }
+  return el;
+}
 
 describe('parseColor & compositeOver', () => {
   it('parses hex and rgb/rgba formats cleanly', () => {
@@ -18,6 +80,27 @@ describe('parseColor & compositeOver', () => {
     assert.deepEqual(parseColor('rgb(118, 118, 118)'), { r: 118, g: 118, b: 118, a: 1 });
     assert.deepEqual(parseColor('rgba(0, 0, 0, 0.5)'), { r: 0, g: 0, b: 0, a: 0.5 });
     assert.deepEqual(parseColor('rgb(255 0 128 / 50%)'), { r: 255, g: 0, b: 128, a: 0.5 });
+  });
+
+  it('parses hsl() and hsla() in CSS Color 3 comma and Color 4 space/slash syntax', () => {
+    assert.deepEqual(parseColor('hsl(0, 100%, 50%)'), { r: 255, g: 0, b: 0, a: 1 });
+    assert.deepEqual(parseColor('hsl(120, 100%, 50%)'), { r: 0, g: 255, b: 0, a: 1 });
+    assert.deepEqual(parseColor('hsla(240, 100%, 50%, 0.5)'), { r: 0, g: 0, b: 255, a: 0.5 });
+    assert.deepEqual(parseColor('hsl(120 100% 50% / 50%)'), { r: 0, g: 255, b: 0, a: 0.5 });
+    assert.deepEqual(parseColor('hsla(0.5turn 100% 50% / 0.25)'), { r: 0, g: 255, b: 255, a: 0.25 });
+    assert.deepEqual(parseColor('hsl(200grad, 100%, 50%)'), { r: 0, g: 255, b: 255, a: 1 });
+    assert.deepEqual(parseColor('hsl(3.141592653589793rad 100% 50%)'), { r: 0, g: 255, b: 255, a: 1 });
+    assert.deepEqual(parseColor('hsl(-120, 100%, 50%)'), { r: 0, g: 0, b: 255, a: 1 });
+    assert.deepEqual(parseColor('hsl(480deg 100 50)'), { r: 0, g: 255, b: 0, a: 1 });
+    assert.deepEqual(parseColor('hsl(0, 0%, 50%)'), { r: 127.5, g: 127.5, b: 127.5, a: 1 });
+    assert.equal(contrastRatio('hsl(0 0% 0%)', 'hsl(0 0% 100%)'), 21);
+
+    assert.equal(parseColor('hsl(120px, 50%, 50%)'), null);
+    assert.equal(parseColor('hsl(120, 150%, 50%)'), null);
+    assert.equal(parseColor('hsl(120, 50%, -10%)'), null);
+    assert.equal(parseColor('hsl(120, 50, 50)'), null);
+    assert.equal(parseColor('hsl(120 50% 50%, 0.5)'), null);
+    assert.equal(parseColor('hsl(120 50% 50% / )'), null);
   });
 
   it('returns null for invalid or transparent keyword inputs', () => {
@@ -34,6 +117,70 @@ describe('parseColor & compositeOver', () => {
   it('alpha-composites translucent foreground over opaque background', () => {
     const blended = compositeOver({ r: 0, g: 0, b: 0, a: 0.5 }, { r: 255, g: 255, b: 255, a: 1 });
     assert.deepEqual(blended, { r: 127.5, g: 127.5, b: 127.5, a: 1 });
+  });
+
+  it('resolves CSS Color 4 strings via lazy 1x1 canvas helper and counts unparseable colors in mock DOM', () => {
+    const known = new Map([
+      ['oklch(0.62 0.15 240)', [0, 143, 214, 255]],
+      ['color(display-p3 0.8 0.2 0.2 / 0.5)', [222, 24, 41, 128]],
+      ['#010203', [1, 2, 3, 255]],
+      ['#040506', [4, 5, 6, 255]],
+    ]);
+    let createCanvasCalls = 0;
+    const mockCanvasDoc = {
+      createElement(tag) {
+        assert.equal(tag, 'canvas');
+        createCanvasCalls += 1;
+        let current = '#000000';
+        return {
+          width: 0,
+          height: 0,
+          getContext() {
+            return {
+              get fillStyle() {
+                return current;
+              },
+              set fillStyle(val) {
+                if (known.has(val)) current = val;
+              },
+              clearRect() {},
+              fillRect() {},
+              getImageData() {
+                return { data: new Uint8ClampedArray(known.get(current) || [0, 0, 0, 0]) };
+              },
+            };
+          },
+        };
+      },
+    };
+
+    assert.deepEqual(resolveBrowserColor('oklch(0.62 0.15 240)', mockCanvasDoc), [0, 143, 214, 1]);
+    assert.deepEqual(resolveBrowserColor('color(display-p3 0.8 0.2 0.2 / 0.5)', mockCanvasDoc), [222, 24, 41, 0.502]);
+    assert.equal(resolveBrowserColor('not-a-color', mockCanvasDoc), null);
+    assert.equal(resolveBrowserColor('transparent', mockCanvasDoc), null);
+    // Lazy 1x1 canvas is cached per document
+    assert.equal(createCanvasCalls, 1);
+
+    // Without canvas support (Node mock DOM), oklch() increments measured.unparseableColorCount
+    const oklchFg = makeEl('P', {
+      style: { display: 'block', visibility: 'visible', color: 'oklch(0.65 0.15 240)', backgroundColor: '#ffffff', fontSize: '16px' },
+      text: 'Modern token fg',
+    });
+    const oklchBg = makeEl('P', {
+      style: { display: 'block', visibility: 'visible', color: '#ffffff', backgroundColor: 'oklch(0.2 0.04 240)', fontSize: '16px' },
+      text: 'Modern token bg',
+    });
+    const doc = {
+      documentElement: { scrollWidth: 320, lang: 'en' },
+      querySelectorAll(sel) {
+        return sel === '*' ? [oklchFg, oklchBg] : [];
+      },
+    };
+    const win = { innerWidth: 320, innerHeight: 640, getComputedStyle: (el) => el._style };
+    const report = runDomUxProbe(doc, win);
+    assert.equal(report.measured.unparseableColorCount, 2);
+    assert.equal(report.measured.contrastFailures.count, 0);
+    assert.ok(report.unverified.some((u) => u.includes('2 element color(s) could not be parsed')));
   });
 });
 
@@ -119,31 +266,28 @@ describe('evaluateTargetSpacing (WCAG 2.2 SC 2.5.8 & 2.5.5)', () => {
     assert.equal(res.aaFailures.length, 0);
     assert.equal(res.aaSpacingPassed.length, 1);
   });
+
+  it('exempts inline prose links from AA/AAA failures under SC 2.5.8 and reports inlineSkippedCount', () => {
+    const res = evaluateTargetSpacing([
+      { left: 0, top: 0, width: 48, height: 18, id: 'inline-1', inline: true },
+      { left: 52, top: 0, width: 48, height: 18, id: 'inline-2', inline: true },
+      { left: 0, top: 40, width: 16, height: 16, id: 'tight-a' },
+      { left: 20, top: 40, width: 16, height: 16, id: 'tight-b' },
+    ]);
+    assert.equal(res.inlineSkippedCount, 2);
+    assert.equal(res.aaFailures.length, 2);
+    assert.deepEqual(res.aaFailures.map((f) => f.id), ['tight-a', 'tight-b']);
+    assert.equal(res.aaaAdvisoryCount, 2);
+  });
 });
 
 describe('runDomUxProbe guard & mock DOM contract', () => {
-  const makeEl = (tag, { attrs = {}, rect, style, text = '', parent = null } = {}) => ({
-    nodeType: 1,
-    tagName: tag.toUpperCase(),
-    id: attrs.id || '',
-    className: attrs.class || '',
-    textContent: text,
-    childNodes: text ? [{ nodeType: 3, nodeValue: text }] : [],
-    parentElement: parent,
-    muted: Boolean(attrs.muted),
-    hasAttribute: (name) => Object.prototype.hasOwnProperty.call(attrs, name),
-    getAttribute: (name) => (Object.prototype.hasOwnProperty.call(attrs, name) ? String(attrs[name]) : null),
-    getBoundingClientRect: () => rect,
-    closest: () => null,
-    _style: style,
-  });
-
   it('throws cleanly when called without document/window in Node', () => {
     assert.throws(() => runDomUxProbe(undefined, undefined), /requires browser document and window/);
   });
 
   it('returns measured, heuristicWarnings, and unverified sections on a minimal mock DOM', () => {
-    const inputEl = makeEl('input', {
+    const inputEl = makeEl('INPUT', {
       attrs: { type: 'email', placeholder: 'Email', tabindex: '2' },
       rect: { left: 0, top: 0, width: 16, height: 16 },
       style: {
@@ -159,20 +303,27 @@ describe('runDomUxProbe guard & mock DOM contract', () => {
       text: 'Low contrast text',
     });
 
-    const imgEl = makeEl('img', {
+    const imgEl = makeEl('IMG', {
       attrs: { src: 'hero.png' },
       rect: { left: 0, top: 40, width: 100, height: 50 },
       style: { display: 'block', visibility: 'visible' },
     });
 
-    const videoEl = makeEl('video', {
+    const videoEl = makeEl('VIDEO', {
       attrs: { autoplay: '' },
       rect: { left: 0, top: 100, width: 200, height: 100 },
       style: { display: 'block', visibility: 'visible' },
     });
 
     const doc = {
-      documentElement: { scrollWidth: 360 },
+      documentElement: { scrollWidth: 360, lang: 'en' },
+      styleSheets: [
+        {
+          cssRules: [
+            { selectorText: 'input:focus', style: { outline: 'none' } },
+          ],
+        },
+      ],
       querySelectorAll(selector) {
         if (selector.includes('a[href]')) return [inputEl];
         if (selector === '*') return [inputEl, imgEl, videoEl];
@@ -191,6 +342,8 @@ describe('runDomUxProbe guard & mock DOM contract', () => {
     };
 
     const report = runDomUxProbe(doc, win);
+    assert.equal(report.schemaVersion, '1.0');
+    assert.equal(report.evidenceLevel, 'dom-runtime-measurement');
     assert.deepEqual(report.viewport, { width: 320, height: 640 });
     assert.equal(report.measured.contrastFailures.count, 1);
     assert.equal(report.measured.contrastFailures.assumedWhiteBgCount, 1);
@@ -206,7 +359,7 @@ describe('runDomUxProbe guard & mock DOM contract', () => {
   });
 
   it('scopes queries and horizontal overflow to an explicit root container', () => {
-    const outsideInput = makeEl('input', {
+    const outsideInput = makeEl('INPUT', {
       attrs: { type: 'text', placeholder: 'Outside', tabindex: '5' },
       rect: { left: 0, top: 0, width: 16, height: 16 },
       style: {
@@ -221,24 +374,24 @@ describe('runDomUxProbe guard & mock DOM contract', () => {
       },
       text: 'Outside failure',
     });
-    const outsideImg = makeEl('img', {
+    const outsideImg = makeEl('IMG', {
       attrs: { src: 'outside.png' },
       rect: { left: 0, top: 30, width: 50, height: 50 },
       style: { display: 'block', visibility: 'visible' },
     });
-    const outsideVideo = makeEl('video', {
+    const outsideVideo = makeEl('VIDEO', {
       attrs: { autoplay: '' },
       rect: { left: 0, top: 90, width: 100, height: 50 },
       style: { display: 'block', visibility: 'visible' },
     });
 
-    const docLabel = makeEl('label', {
+    const docLabel = makeEl('LABEL', {
       attrs: { for: 'scoped-email' },
       rect: { left: 0, top: 0, width: 80, height: 20 },
       style: { display: 'block', visibility: 'visible' },
       text: 'Email address',
     });
-    const scopedInput = makeEl('input', {
+    const scopedInput = makeEl('INPUT', {
       attrs: { id: 'scoped-email', type: 'email' },
       rect: { left: 0, top: 20, width: 44, height: 44 },
       style: {
@@ -252,7 +405,7 @@ describe('runDomUxProbe guard & mock DOM contract', () => {
         fontWeight: '400',
       },
     });
-    const scopedText = makeEl('p', {
+    const scopedText = makeEl('P', {
       rect: { left: 0, top: 70, width: 200, height: 20 },
       style: {
         display: 'block',
@@ -305,6 +458,7 @@ describe('runDomUxProbe guard & mock DOM contract', () => {
     assert.equal(overflowingReport.measured.imagesMissingAlt.count, 0);
     assert.equal(overflowingReport.measured.autoplayMedia.count, 0);
     assert.equal(overflowingReport.heuristicWarnings.focusOutlineSuppressed.count, 0);
+    assert.equal(overflowingReport.heuristicWarnings.structuralIssues.missingHtmlLang, false);
     assert.equal(overflowingReport.measured.horizontalOverflow.hasOverflow, true);
     assert.equal(overflowingReport.measured.horizontalOverflow.scrollWidth, 420);
     assert.equal(overflowingReport.measured.horizontalOverflow.clientWidth, 320);
@@ -319,7 +473,7 @@ describe('runDomUxProbe guard & mock DOM contract', () => {
 
   it('loads as a classic browser <script> via UMD/IIFE without type="module"', () => {
     const code = fs.readFileSync(new URL('./dom_ux_probe.js', import.meta.url), 'utf8');
-    const buttonEl = makeEl('button', {
+    const buttonEl = makeEl('BUTTON', {
       attrs: { id: 'cta' },
       rect: { left: 0, top: 0, width: 44, height: 44 },
       style: {
@@ -336,7 +490,7 @@ describe('runDomUxProbe guard & mock DOM contract', () => {
     });
 
     const doc = {
-      documentElement: { scrollWidth: 320 },
+      documentElement: { scrollWidth: 320, lang: 'en' },
       querySelectorAll(selector) {
         if (selector.includes('a[href]')) return [buttonEl];
         if (selector === '*') return [buttonEl];
@@ -363,10 +517,13 @@ describe('runDomUxProbe guard & mock DOM contract', () => {
     assert.equal(win.DomUxProbe.contrastRatio('#000000', '#ffffff'), 21);
     for (const key of [
       'parseColor',
+      'resolveBrowserColor',
       'compositeOver',
       'relativeLuminance',
       'contrastRatio',
       'evaluateTargetSpacing',
+      'inspectFocusOutlineSuppression',
+      'queryAllDeep',
       'runDomUxProbe',
     ]) {
       assert.equal(typeof win.DomUxProbe[key], 'function');
@@ -378,5 +535,386 @@ describe('runDomUxProbe guard & mock DOM contract', () => {
     assert.equal(report.measured.targetSpacing.totalChecked, 1);
     assert.equal(report.measured.contrastFailures.count, 0);
     assert.equal(report.measured.horizontalOverflow.hasOverflow, false);
+  });
+});
+
+describe('real-page DOM accuracy, Shadow DOM, stylesheets & unified findings', () => {
+  it('excludes lowercase SVG and title elements from text contrast checks', () => {
+    const svgEl = makeEl('svg', {
+      style: { display: 'inline-block', visibility: 'visible', color: '#cccccc', backgroundColor: '#ffffff' },
+      text: 'SVG fallback text',
+    });
+    const svgTitle = makeEl('title', {
+      parent: svgEl,
+      style: { display: 'inline', visibility: 'visible', color: '#cccccc', backgroundColor: '#ffffff' },
+      text: 'Low contrast svg title',
+    });
+    const doc = {
+      documentElement: { scrollWidth: 320, lang: 'en' },
+      querySelectorAll(sel) {
+        return sel === '*' ? [svgEl, svgTitle] : [];
+      },
+    };
+    const win = { innerWidth: 320, innerHeight: 640, getComputedStyle: (el) => el._style };
+    const report = runDomUxProbe(doc, win);
+    assert.equal(report.measured.contrastFailures.count, 0);
+  });
+
+  it('computes union hit rect for <label>-wrapped and el.labels checkboxes and skips disabled targets', () => {
+    const labelA = makeEl('LABEL', {
+      rect: { left: 0, top: 0, width: 220, height: 44 },
+      style: { display: 'flex', visibility: 'visible' },
+      text: 'Enable notifications',
+    });
+    const checkboxA = makeEl('INPUT', {
+      attrs: { type: 'checkbox', id: 'chk-a' },
+      rect: { left: 8, top: 12, width: 20, height: 20 },
+      style: { display: 'inline-block', visibility: 'visible' },
+      closestFn: (sel) => (sel === 'label' ? labelA : null),
+    });
+
+    const labelB = makeEl('LABEL', {
+      rect: { left: 0, top: 48, width: 220, height: 44 },
+      style: { display: 'flex', visibility: 'visible' },
+      text: 'Agree to terms',
+    });
+    const checkboxB = makeEl('INPUT', {
+      attrs: { type: 'checkbox', id: 'chk-b' },
+      rect: { left: 8, top: 60, width: 20, height: 20 },
+      style: { display: 'inline-block', visibility: 'visible' },
+      labels: [labelB],
+    });
+
+    const disabledTinyBtn = makeEl('BUTTON', {
+      attrs: { 'aria-disabled': 'true' },
+      rect: { left: 10, top: 14, width: 12, height: 12 },
+      style: { display: 'inline-block', visibility: 'visible' },
+      text: 'Disabled',
+    });
+    const nativeDisabledBtn = makeEl('BUTTON', {
+      disabled: true,
+      rect: { left: 10, top: 14, width: 12, height: 12 },
+      style: { display: 'inline-block', visibility: 'visible' },
+      text: 'Native disabled',
+    });
+
+    const doc = {
+      documentElement: { scrollWidth: 320, lang: 'en' },
+      querySelectorAll(sel) {
+        if (sel.includes('a[href]')) return [checkboxA, checkboxB, disabledTinyBtn, nativeDisabledBtn];
+        if (sel === '*') return [labelA, checkboxA, labelB, checkboxB, disabledTinyBtn, nativeDisabledBtn];
+        if (sel.includes('select')) return [checkboxA, checkboxB];
+        return [];
+      },
+    };
+    const win = { innerWidth: 320, innerHeight: 640, getComputedStyle: (el) => el._style };
+    const report = runDomUxProbe(doc, win);
+    assert.equal(report.measured.targetSpacing.totalChecked, 2);
+    assert.equal(report.measured.targetSpacing.aaFailures.length, 0);
+    assert.equal(report.measured.targetSpacing.aaaAdvisoryCount, 0);
+    assert.equal(report.measured.unlabeledFormControls.count, 0);
+  });
+
+  it('rejects whitespace-only <label> and flags nameless icon-only buttons/links', () => {
+    const emptyLabel = makeEl('LABEL', {
+      rect: { left: 0, top: 0, width: 120, height: 44 },
+      style: { display: 'block', visibility: 'visible' },
+      text: '   \n\t  ',
+    });
+    const inputInEmptyLabel = makeEl('INPUT', {
+      attrs: { type: 'text', id: 'empty-lbl-input' },
+      rect: { left: 0, top: 0, width: 120, height: 44 },
+      style: { display: 'block', visibility: 'visible' },
+      labels: [emptyLabel],
+      closestFn: (sel) => (sel === 'label' ? emptyLabel : null),
+    });
+
+    const namelessBtn = makeEl('BUTTON', {
+      attrs: { id: 'icon-only' },
+      rect: { left: 0, top: 60, width: 44, height: 44 },
+      style: { display: 'inline-flex', visibility: 'visible' },
+      text: '   ',
+    });
+    const namelessLink = makeEl('A', {
+      attrs: { href: '/settings', id: 'icon-link' },
+      rect: { left: 60, top: 60, width: 44, height: 44 },
+      style: { display: 'inline-flex', visibility: 'visible' },
+      text: '',
+    });
+    const imgAlt = makeEl('IMG', { attrs: { alt: 'Home' } });
+    const namedByImgBtn = makeEl('BUTTON', {
+      attrs: { id: 'img-btn' },
+      rect: { left: 120, top: 60, width: 44, height: 44 },
+      style: { display: 'inline-flex', visibility: 'visible' },
+      childNodes: [imgAlt],
+    });
+    const namedByAriaBtn = makeEl('DIV', {
+      attrs: { role: 'button', 'aria-label': 'Close modal', id: 'aria-btn' },
+      rect: { left: 180, top: 60, width: 44, height: 44 },
+      style: { display: 'inline-flex', visibility: 'visible' },
+    });
+
+    const doc = {
+      documentElement: { scrollWidth: 320, lang: 'en' },
+      querySelectorAll(sel) {
+        if (sel.includes('a[href]')) return [inputInEmptyLabel, namelessBtn, namelessLink, namedByImgBtn, namedByAriaBtn];
+        if (sel === '*') return [emptyLabel, inputInEmptyLabel, namelessBtn, namelessLink, namedByImgBtn, namedByAriaBtn];
+        if (sel.includes('select')) return [inputInEmptyLabel];
+        return [];
+      },
+    };
+    const win = { innerWidth: 320, innerHeight: 640, getComputedStyle: (el) => el._style };
+    const report = runDomUxProbe(doc, win);
+
+    assert.equal(report.measured.unlabeledFormControls.count, 1);
+    assert.equal(report.measured.namelessInteractiveControls.count, 2);
+    assert.deepEqual(
+      report.measured.namelessInteractiveControls.items.map((x) => x.selector),
+      ['button#icon-only', 'a#icon-link'],
+    );
+    const nameFindings = report.findings.filter((f) => f.rule === 'wcag-4.1.2-accessible-name');
+    assert.equal(nameFindings.length, 2);
+  });
+
+  it('excludes opacity:0, visibility:collapse, .sr-only, composites ancestor opacity, and flags backgroundImage', () => {
+    const body = makeEl('BODY', {
+      rect: { left: 0, top: 0, width: 800, height: 600 },
+      style: { display: 'block', visibility: 'visible', backgroundColor: '#ffffff', opacity: '1' },
+    });
+    const hiddenOpacity = makeEl('P', {
+      parent: body,
+      style: { display: 'block', visibility: 'visible', opacity: '0', color: '#cccccc' },
+      text: 'Invisible opacity 0',
+    });
+    const hiddenCollapse = makeEl('P', {
+      parent: body,
+      style: { display: 'block', visibility: 'collapse', color: '#cccccc' },
+      text: 'Collapsed text',
+    });
+    const srOnly = makeEl('SPAN', {
+      parent: body,
+      rect: { left: 0, top: 0, width: 1, height: 1 },
+      style: { display: 'block', visibility: 'visible', overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', color: '#cccccc' },
+      text: 'Screen reader only',
+    });
+    const fadedAncestor = makeEl('DIV', {
+      parent: body,
+      rect: { left: 0, top: 20, width: 300, height: 40 },
+      style: { display: 'block', visibility: 'visible', opacity: '0.5', backgroundColor: 'transparent' },
+    });
+    const fadedText = makeEl('P', {
+      parent: fadedAncestor,
+      rect: { left: 0, top: 20, width: 300, height: 24 },
+      style: { display: 'block', visibility: 'visible', color: '#000000', backgroundColor: 'transparent', fontSize: '16px' },
+      text: 'Black text faded by parent opacity',
+    });
+    const gradientHero = makeEl('DIV', {
+      parent: body,
+      rect: { left: 0, top: 80, width: 400, height: 120 },
+      style: { display: 'block', visibility: 'visible', backgroundImage: 'linear-gradient(90deg, #111, #333)' },
+    });
+    const heroText = makeEl('P', {
+      parent: gradientHero,
+      rect: { left: 10, top: 90, width: 200, height: 24 },
+      style: { display: 'block', visibility: 'visible', color: '#ffffff', backgroundColor: 'transparent', fontSize: '16px' },
+      text: 'White text on gradient',
+    });
+
+    const doc = {
+      documentElement: { scrollWidth: 800, clientWidth: 800, lang: 'en' },
+      querySelectorAll(sel) {
+        return sel === '*' ? [body, hiddenOpacity, hiddenCollapse, srOnly, fadedAncestor, fadedText, gradientHero, heroText] : [];
+      },
+    };
+    const win = { innerWidth: 800, innerHeight: 600, getComputedStyle: (el) => el._style };
+    const report = runDomUxProbe(doc, win);
+
+    assert.equal(report.measured.contrastFailures.count, 1);
+    assert.equal(report.measured.contrastFailures.items[0].text, 'Black text faded by parent opacity');
+    assert.equal(report.measured.contrastFailures.items[0].ratio, 3.98);
+    assert.equal(report.heuristicWarnings.contrastOverBackgroundImage.count, 1);
+    assert.equal(report.heuristicWarnings.contrastOverBackgroundImage.items[0].text, 'White text on gradient');
+  });
+
+  it('walks open Shadow DOM, hops ShadowRoot.host for backgrounds, and reports cross-origin iframes', () => {
+    const darkHost = makeEl('MY-CARD', {
+      attrs: { id: 'card-1' },
+      rect: { left: 0, top: 0, width: 320, height: 160 },
+      style: { display: 'block', visibility: 'visible', backgroundColor: '#111827' },
+    });
+    const shadowRoot = {
+      host: darkHost,
+      querySelectorAll(sel) {
+        if (sel.includes('a[href]')) return [shadowBtn];
+        if (sel === '*') return [shadowText, shadowBtn];
+        return [];
+      },
+    };
+    const shadowText = makeEl('P', {
+      parent: null,
+      parentNode: shadowRoot,
+      rootNode: shadowRoot,
+      rect: { left: 10, top: 10, width: 200, height: 24 },
+      style: { display: 'block', visibility: 'visible', color: '#ffffff', backgroundColor: 'transparent', fontSize: '16px' },
+      text: 'White text over dark shadow host',
+    });
+    const shadowBtn = makeEl('BUTTON', {
+      attrs: { id: 'shadow-icon' },
+      parent: null,
+      parentNode: shadowRoot,
+      rootNode: shadowRoot,
+      rect: { left: 10, top: 50, width: 44, height: 44 },
+      style: { display: 'inline-flex', visibility: 'visible' },
+      text: '',
+    });
+    darkHost.shadowRoot = shadowRoot;
+
+    const crossOriginIframe = makeEl('IFRAME', {
+      attrs: { src: 'https://payments.example/embed' },
+      rect: { left: 0, top: 200, width: 320, height: 200 },
+      style: { display: 'block', visibility: 'visible' },
+      contentDocumentThrows: true,
+    });
+
+    const doc = {
+      documentElement: { scrollWidth: 320, clientWidth: 320, lang: 'en' },
+      querySelectorAll(sel) {
+        if (sel.includes('a[href]')) return [];
+        if (sel === '*') return [darkHost, crossOriginIframe];
+        return [];
+      },
+    };
+    const win = { innerWidth: 320, innerHeight: 640, getComputedStyle: (el) => el._style };
+
+    assert.equal(queryAllDeep(doc, '*').length, 4);
+    const report = runDomUxProbe(doc, win);
+    // White text inside ShadowRoot resolves darkHost #111827 -> high contrast (0 failures!)
+    assert.equal(report.measured.contrastFailures.count, 0);
+    // Shadow button was discovered inside ShadowRoot and caught as nameless
+    assert.equal(report.measured.targetSpacing.totalChecked, 1);
+    assert.equal(report.measured.namelessInteractiveControls.count, 1);
+    assert.equal(report.measured.namelessInteractiveControls.items[0].selector, 'button#shadow-icon');
+    // Unreadable cross-origin iframe recorded in unverified[]
+    assert.ok(report.unverified.some((u) => u.includes('1 cross-origin or unreadable <iframe>')));
+  });
+
+  it('detects :focus/:focus-visible outline suppression in stylesheets without resting-state false positives', () => {
+    const crossOriginSheet = {
+      get cssRules() {
+        throw new DOMException('Cannot access cross-origin stylesheet', 'SecurityError');
+      },
+    };
+    const readableSheet = {
+      cssRules: [
+        // Safe :focus-visible outline
+        { selectorText: 'button:focus-visible', style: { outline: '3px solid #1d4ed8' } },
+        // Safe replacement via box-shadow
+        { selectorText: 'a:focus', style: { outline: 'none', boxShadow: '0 0 0 3px #1d4ed8' } },
+        // Safe replacement via border-color
+        { selectorText: 'input:focus', style: { outlineStyle: 'none', borderColor: '#1d4ed8' } },
+        // Safe mouse-only suppression
+        { selectorText: 'button:focus:not(:focus-visible)', style: { outline: 'none' } },
+        // Unreplaced suppression (should flag)
+        { selectorText: '.bad-btn:focus', style: { outline: 'none', boxShadow: 'none' } },
+        // Nested @media rule with zero outline-width (should flag)
+        {
+          cssRules: [
+            { selectorText: '.card a:focus-visible', style: { outlineWidth: '0px' } },
+          ],
+        },
+      ],
+    };
+
+    const restingBtn = makeEl('BUTTON', {
+      attrs: { id: 'resting' },
+      rect: { left: 0, top: 0, width: 80, height: 44 },
+      // Resting unfocused button naturally has outlineStyle: 'none' -> must NOT trigger false positive
+      style: { display: 'inline-flex', visibility: 'visible', outlineStyle: 'none', outlineWidth: '0px' },
+      text: 'Save',
+    });
+
+    const doc = {
+      documentElement: { scrollWidth: 320, clientWidth: 320, lang: 'en' },
+      styleSheets: [crossOriginSheet, readableSheet],
+      querySelectorAll(sel) {
+        if (sel.includes('a[href]')) return [restingBtn];
+        if (sel === '*') return [restingBtn];
+        return [];
+      },
+    };
+    const win = { innerWidth: 320, innerHeight: 640, getComputedStyle: (el) => el._style };
+
+    const inspected = inspectFocusOutlineSuppression(doc);
+    assert.equal(inspected.unreadableSheets, 1);
+    assert.deepEqual(
+      inspected.items.map((i) => i.selector),
+      ['.bad-btn:focus', '.card a:focus-visible'],
+    );
+
+    const report = runDomUxProbe(doc, win);
+    assert.equal(report.heuristicWarnings.focusOutlineSuppressed.count, 2);
+    assert.ok(report.unverified.some((u) => u.includes('1 cross-origin stylesheet(s)')));
+  });
+
+  it('detects scrollbar-induced unscoped overflow, onpaste auth blocking, unlabeled open dialogs, structural issues & unified findings[]', () => {
+    const pwInput = makeEl('INPUT', {
+      attrs: { id: 'dup-id', type: 'password', 'aria-label': 'Password', onpaste: 'return false' },
+      rect: { left: 0, top: 0, width: 200, height: 44 },
+      style: { display: 'block', visibility: 'visible' },
+    });
+    const dupNode = makeEl('DIV', {
+      attrs: { id: 'dup-id' },
+      rect: { left: 0, top: 50, width: 100, height: 20 },
+      style: { display: 'block', visibility: 'visible' },
+    });
+    const unlabeledDialog = makeEl('DIALOG', {
+      attrs: { id: 'confirm-dlg', open: '' },
+      open: true,
+      rect: { left: 20, top: 20, width: 300, height: 180 },
+      style: { display: 'block', visibility: 'visible' },
+    });
+    const labeledDialog = makeEl('DIV', {
+      attrs: { id: 'ok-dlg', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Settings' },
+      rect: { left: 20, top: 220, width: 300, height: 180 },
+      style: { display: 'block', visibility: 'visible' },
+    });
+
+    const doc = {
+      // Classic 15px scrollbar: scrollWidth === innerWidth (1280) exceeds clientWidth (1265) by 15px
+      documentElement: { scrollWidth: 1280, clientWidth: 1265, lang: '' },
+      querySelectorAll(sel) {
+        if (sel.includes('a[href]')) return [pwInput];
+        if (sel === '*') return [pwInput, dupNode, unlabeledDialog, labeledDialog];
+        if (sel.includes('select')) return [pwInput];
+        return [];
+      },
+    };
+    const win = { innerWidth: 1280, innerHeight: 800, getComputedStyle: (el) => el._style };
+
+    const report = runDomUxProbe(doc, win);
+    assert.equal(report.schemaVersion, '1.0');
+    assert.equal(report.evidenceLevel, 'dom-runtime-measurement');
+    assert.equal(report.measured.horizontalOverflow.hasOverflow, true);
+    assert.equal(report.measured.horizontalOverflow.overflowPx, 15);
+    assert.equal(report.measured.horizontalOverflow.clientWidth, 1265);
+    assert.equal(report.heuristicWarnings.pasteBlockedAuthFields.count, 1);
+    assert.equal(report.heuristicWarnings.unlabeledOpenDialogs.count, 1);
+    assert.equal(report.heuristicWarnings.unlabeledOpenDialogs.items[0].selector, 'dialog#confirm-dlg');
+    assert.equal(report.heuristicWarnings.structuralIssues.missingHtmlLang, true);
+    assert.deepEqual(report.heuristicWarnings.structuralIssues.duplicateIds, [{ id: 'dup-id', count: 2 }]);
+
+    const rules = report.findings.map((f) => f.rule);
+    assert.ok(rules.includes('wcag-1.4.10-reflow'));
+    assert.ok(rules.includes('wcag-3.3.8-accessible-authentication'));
+    assert.ok(rules.includes('apg-dialog-accessible-name'));
+    for (const f of report.findings) {
+      assert.match(f.id, /^F\d+$/);
+      assert.ok(f.severity === 'high' || f.severity === 'medium' || f.severity === 'low');
+      assert.ok(typeof f.rule === 'string' && f.rule.length > 0);
+      assert.ok(f.evidenceLevel === 'dom-runtime-measurement' || f.evidenceLevel === 'dom-heuristic-warning');
+      assert.ok(typeof f.target === 'string' && f.target.length > 0);
+      assert.ok(f.measured && typeof f.measured === 'object');
+      assert.ok(f.threshold && typeof f.threshold === 'object');
+    }
   });
 });

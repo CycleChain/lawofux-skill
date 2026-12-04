@@ -1,221 +1,169 @@
-# Arayüz uygulama ve doğrulama rehberi
+# Interface Application and Verification Playbook
 
-Bu dosyayı somut ekran, akış, bileşen veya kod üretirken aç. Ürün örnekleri, ölçüm planları ve kabul ölçütleri bu skill için hazırlanmış özgün tasarım sentezidir. Sayısal standartları bağlı resmî kaynaklardan ayır; önerilen bir tasarım tercihini evrensel psikoloji yasası olarak sunma.
+Use this playbook when auditing, designing, or implementing screens, flows, components, or code. Product patterns, verification checks, and acceptance criteria are original syntheses for this skill; separate normative standards from design preferences and never frame stylistic choices as psychological laws. Pair with [component-best-practices.md](component-best-practices.md) (cross-framework contracts), [`../scripts/dom_ux_probe.js`](../scripts/dom_ux_probe.js) (live DOM checks), and [`../scripts/ui_vision_probe.py`](../scripts/ui_vision_probe.py) (screenshot/native-frame pixel geometry).
 
-## İçindekiler
+## Contents
 
-1. [Çalışma biçimini seç](#çalışma-biçimini-seç)
-2. [Ürün örüntüleri](#ürün-örüntüleri)
-3. [Durumları tasarla](#durumları-tasarla)
-4. [Erişilebilirliği ayrıca doğrula](#erişilebilirliği-ayrıca-doğrula)
-5. [Dil, içerik ve tasarım sistemi](#dil-içerik-ve-tasarım-sistemi)
-6. [Hız ve geri bildirim](#hız-ve-geri-bildirim)
-7. [Ölçüm planı](#ölçüm-planı)
-8. [Geliştiriciye aktar](#geliştiriciye-aktar)
-9. [Örnek bulgu](#örnek-bulgu)
+1. [Select Working Mode](#select-working-mode)
+2. [Product Patterns](#product-patterns)
+3. [Design All Interface States](#design-all-interface-states)
+4. [Accessibility Verification](#accessibility-verification)
+5. [Language, Content, and Design Systems](#language-content-and-design-systems)
+6. [Speed and Feedback](#speed-and-feedback)
+7. [Measurement Plan](#measurement-plan)
+8. [Developer Handoff](#developer-handoff)
 
-## Çalışma biçimini seç
+## Select Working Mode
 
-| Girdi / istek | Yap | Sınırı koru |
+| Input | Action | Epistemic boundary |
 | --- | --- | --- |
-| Ekran görüntüsü | Hiyerarşi, metin, gruplama, görünür durum ve olası görev sorunlarını değerlendir. | Etkileşimi, ölçüleri veya kullanım performansını test etmiş gibi konuşma. |
-| Canlı sayfa / prototip | Ana görevi ve ilgili hata/geri dönüş yolunu gerçekten izle; gözlenen davranışı kaydet. | Salt okumayla iş sonucunu etkileyen eylemleri birbirinden ayır; verilen yetki içinde kal. |
-| Kod deposu | Mevcut bileşenleri, stilleri, erişilebilirlik ilişkilerini ve durum yönetimini incele. | Çalıştırılmamış kodu çalışma zamanı doğrulaması sayma; mevcut tasarım sistemini koru. |
-| Yeni ürün fikri | Görev modeli, temel akış, bilgi mimarisi ve durumları tanımla; talep edilen tasarımı üret. | Varsayımsal persona ve dönüşüm oranlarını araştırma sonucu diye sunma. |
-| Küçük iyileştirme | İlgili mekanizmayı ve en küçük tutarlı değişikliği seç; yerinde kontrol et. | Küçük değişiklik için gereksiz büyük araştırma veya tam yeniden tasarım başlatma. |
-| Kapsamlı denetim | 30 ilkeyi ilgili/destekleyici/uygulanamaz/veri yetersiz olarak tara; görev bazlı bulguları birleştir. | Aynı sorunu beş ilkeye bağlayıp beş ayrı sorun olarak sayma. |
+| Screenshot / frame | Audit hierarchy, copy, grouping, visible state, and task risks; run [`../scripts/ui_vision_probe.py`](../scripts/ui_vision_probe.py) for margins, nesting, cramped targets, whitespace, and salience hotspots. | Never claim tested interaction, latency, or runtime usability. |
+| Live page / prototype | Walk primary task and error/recovery paths; run [`../scripts/dom_ux_probe.js`](../scripts/dom_ux_probe.js) in DevTools or Playwright for live geometry, contrast, focus, and semantics. | Separate read-only inspection from state-changing actions; stay within authorization. |
+| Codebase | Inspect components, tokens, accessibility relations, and state logic against [component-best-practices.md](component-best-practices.md). | Unexecuted code is not runtime verification; preserve the existing design system. |
+| New concept | Define task model, core flow, IA, and state matrix; deliver requested design. | Never present assumed personas or projected conversion lifts as research. |
+| Targeted fix | Isolate governing mechanism and smallest coherent change; verify in place. | Skip heavyweight research or full redesigns for narrow fixes. |
+| Full audit | Triage all 30 principles (relevant, supporting, N/A, insufficient data); group findings by task. | Never count one defect five times across five principles. |
 
-Başlamadan kısa bir çalışma özeti oluştur: kullanıcı, amaç, başlangıç, başarı durumu, kritik başarısızlık, cihaz, mevcut kanıt, varsayım ve kısıt. Bunu görevin boyutuna göre bir paragraf veya küçük tablo olarak tut.
+Open with a compact brief (short paragraph or mini-table): user, goal, entry point, success state, critical failure, device, evidence, assumptions, and constraints.
 
-## Ürün örüntüleri
+## Product Patterns
 
-### 1. Form, kayıt ve giriş
+### 1. Forms, Signup, and Login
+**Principles:** Cognitive Load, Proximity, Postel, Tesler, Working Memory.
+- Group fields semantically with persistent labels and short format examples; never use placeholders as sole labels.
+- Explain required fields and avoid re-asking data already entered in the same process (`WCAG 3.3.7`).
+- Bind errors to fields, keep all other valid inputs on failure, and avoid premature errors mid-typing.
+- Normalize formats without changing meaning: never silently guess ambiguous dates, currencies, phones, or country codes, and never silently alter passwords.
+- **Verify:** Field error rate, false rejections, recovery, completion, back-navigation persistence, password managers, paste, and keyboard. Client validation never replaces server validation; see [component-best-practices.md](component-best-practices.md) for error-summary patterns.
 
-**İlkeler:** Cognitive Load, Proximity, Postel, Tesler, Working Memory.
+### 2. Navigation, Search, and Filters
+**Principles:** Jakob, Mental Model, Hick, Choice Overload, Selective Attention.
+- Label around user tasks rather than org charts; evaluate hierarchy with real findability tasks.
+- Keep active query, applied filters, result count, and sort visible; make single-filter and clear-all removal obvious.
+- On zero results, state why and suggest concrete recovery; never wipe the query and reset the user.
+- Preserve selection/filter context on back navigation, and clarify what autocomplete searches.
+- **Verify:** First-click accuracy, target findability, wrong-category rate, and zero-result recovery. Large result sets or broad menus are not automatic failures.
 
-- Alanları kullanıcı açısından anlamlı bölümlere ayır; kalıcı etiket ve gerektiğinde kısa örnek kullan. Placeholder'ı tek açıklama hâline getirme.
-- Zorunlu bilgiyi ve gerekçesini açıkla. Aynı işlemde daha önce verilen veriyi yeniden istemeden önce tekrar kullanım imkânını değerlendir.
-- Hata mesajını ilgili alanla ilişkilendir; hatada diğer geçerli girdileri koru. Gereksiz yere yazarken hata üretme.
-- Biçim normalizasyonunda anlamı koru. Tarih, para, telefon ve ülke kodunda sessiz varsayım yapma; parolayı habersiz dönüştürme.
+### 3. Pricing Tables and Checkout
+**Principles:** Choice Overload, Hick, Working Memory, Tesler, Peak-End.
+- Compare tiers with aligned feature order, identical billing periods/units, and explicit deltas; justify any "Recommended" badge.
+- Show total cost, recurring fees, scope, and mandatory terms at decision time; never confuse removing options with reducing load.
+- Minimize redundant address entry while preserving separate billing/shipping control.
+- On uncertain payment outcomes, clarify status before prompting retry; tie success strictly to server-confirmed state.
+- Audit hidden fees, pre-selected costly tiers, fake countdowns, confirmshaming, and obstructed cancellation via the [Deceptive Design Audit Protocol](hci-research-and-ai-ux.md#deceptive-design-dark-patterns-audit-protocol).
+- **Verify:** Tier accuracy, cost comprehension, abandonment reasons, recovery, and duplicate/erroneous orders. Higher conversion alone does not prove good UX.
 
-**Doğrula:** alan bazlı hata, gereksiz ret, düzeltme başarısı, tamamlanma ve geri dönüşte veri korunması. Şifre yöneticisi, yapıştırma ve klavyeyi ayrı kontrol et. İstemci doğrulaması sunucu doğrulamasının yerini almaz.
+### 4. Dashboards, Tables, and Admin Consoles
+**Principles:** Chunking, Common Region, Similarity, Fitts, Pareto.
+- Tie metrics, units, time ranges, and freshness to the concrete decision users must make.
+- Bind row actions unambiguously to their record; state selected count and scope for bulk actions.
+- Keep comparable columns in tables rather than shredding them into cards; do not strip expert density solely for visual sparseness.
+- Separate destructive actions from primary triggers; provide undo for low-risk edits.
+- **Verify:** Wrong-record actions, comparison accuracy, post-filter selection scope, targeting errors, and end-to-end task time.
 
-### 2. Navigasyon, arama ve filtre
+### 5. Onboarding and Long-Running Tasks
+**Principles:** Paradox of the Active User, Goal-Gradient, Flow, Zeigarnik, Working Memory.
+- Reach the first real win with minimal upfront instruction; defer secondary guidance into context.
+- Support skipping tours, rediscovering help, saving drafts, and resuming work.
+- Show completed vs. remaining work honestly; never fake percentages for unknown durations or inject artificial head-start progress.
+- Clarify at exit what was saved and what remains pending.
+- **Verify:** Tour-skipper success, time to first outcome, post-interruption resume, data loss, and help retrieval. Never guarantee completion lift in Zeigarnik's name.
 
-**İlkeler:** Jakob, Mental Model, Hick, Choice Overload, Selective Attention.
+### 6. Content, News, and Landing Pages
+**Principles:** Selective Attention, Chunking, Aesthetic-Usability, Von Restorff, Serial Position.
+- Separate headline, source, date, and action clearly; never blur editorial content with ads.
+- Chunk long text with descriptive headings; verify whether summaries suffice while keeping full detail reachable.
+- Clarify one primary goal instead of competing with simultaneous motion, oversized buttons, and loud accents.
+- Keep media playback and reading flow user-controlled; prevent unexpected audio and layout shifts.
+- **Verify:** Core-message comprehension, findability, source/date awareness, and misclicks. Time on page is not automatic success.
 
-- Etiketleri iç organizasyon şemasına göre değil kullanıcının aradığı işe göre yaz. Hiyerarşiyi gerçek bulma göreviyle değerlendir.
-- Sorguyu, etkin filtreyi, sonuç sayısını ve sıralamayı görünür tut; tek filtreyi ve tüm filtreleri kaldırmayı anlaşılır yap.
-- Sonuç yoksa nedeni ve işe yarayan düzeltmeyi göster. Sorguyu silip kullanıcıyı başa döndürme.
-- Geri navigasyonda seçim ve bağlamı koru; arama önerisinin neyi arayacağını anlaşılır kıl.
+### 7. Desktop Launchers and Updaters
+**Principles:** Doherty, Mental Model, Fitts, Peak-End, Flow.
+- Separate `ready`, `downloading`, `verifying`, `installing`, `error`, and `launching` instead of one vague "Loading…" state.
+- Distinguish downloaded bytes from total job progress; when duration is unknown, display stage and honest status, not fake percentages.
+- Match primary CTA to state, visibly explain disabled states, and guard against double launches or duplicate downloads.
+- Offer retry, safe cancel, and plain-language diagnostics without dumping raw logs into the main flow.
+- **Verify:** Network drops, low disk, interrupted downloads, relaunch recovery, and actual launch. Verify native keyboard and platform accessibility APIs ([component-best-practices.md](component-best-practices.md)); web checks do not certify native apps.
 
-**Doğrula:** ilk doğru seçim, hedefi bulma, yanlış kategori, sonuçsuz sorgu sonrası kurtarma. Çok sonuç veya çok menü maddesini tek başına başarısızlık sayma.
+### 8. Assistants, Automation, and AI/Agent Interfaces
+**Principles and frameworks:** Mental Model, Tesler, Postel, Cognitive Load, Peak-End; [Human-AI and Autonomous Agent Interfaces](hci-research-and-ai-ux.md#human-ai-and-autonomous-agent-interfaces).
+- **Role, provenance, and state:** Make AI/agent identity clear, separate generated text from retrieved/verified sources, and distinguish `draft -> proposal -> running -> completed`. Never show unexecuted actions as done.
+- **Overreliance and verification cost:** Fluent prose does not curb overreliance. Anchor claims with jump-to-source citations, diffs, or record links; add proportionate cognitive forcing (user-first judgment or approval gates) on high-stakes actions while tracking satisfaction trade-offs.
+- **Autonomy checkpoints and recovery:** Offer intermediate autonomy between full delegation and manual control. Enforce approval gates before external or irreversible actions, reliable stop controls, clean takeover, and scoped undo preserving user edits.
+- **Drift and chat fatigue:** Keep persistent memory, preferences, and delegated permissions inspectable and resettable. Break endless `prompt -> read -> re-prompt` loops with context pinning, scope narrowing, and direct-manipulation controls.
+- **Conversational dark patterns:** Audit sycophancy, fabricated authority tone, interaction padding, implicit profiling, and undisclosed brand favoritism.
+- **Design-system-bound generative UI:** Constrain agent-generated UI to validated schemas and component pools rather than free-form code.
+- **Verify:** Error detection (calibrated trust), success under both optimal and suboptimal AI performance, stop/intervention speed, recovery, and total user effort. Fluency is not proof of accuracy.
 
-### 3. Fiyat tablosu ve checkout
+## Design All Interface States
 
-**İlkeler:** Choice Overload, Hick, Working Memory, Tesler, Peak-End.
-
-- Paketleri ortak özellik sırası, aynı dönem/birim ve açıklanan farklarla karşılaştır. “Önerilen” etiketi kullanılıyorsa önerinin ölçütünü göster.
-- Toplamı, tekrar eden ücreti, kapsamı ve zorunlu koşulu karar noktasında görünür tut. Kaldırılmış seçenekle azalmış yükü karıştırma.
-- Adres tekrarını azalt; farklı fatura/teslimat adresi gibi gerçek ihtiyaçlara kontrol bırak.
-- Sonuç belirsizse tekrar ödeme çağrısından önce işlemin durumunu açıklığa kavuştur; başarıyı sunucudan doğrulanan duruma bağla.
-- Gizli ücret, ön seçili pahalı paket, gerçek olmayan geri sayım, utandıran ret metni (confirmshaming) ve zorlaştırılmış iptal için [aldatıcı tasarım protokolünü](hci-research-and-ai-ux.md#deceptive-design-dark-patterns-audit-protocol) kontrol et.
-
-**Doğrula:** doğru paket seçimi, maliyetin anlaşılması, vazgeçme gerekçesi, hatadan kurtarma ve yanlış/tekrar işlem. Daha yüksek dönüşümü tek başına iyi deneyim sayma.
-
-### 4. Dashboard, tablo ve yönetim paneli
-
-**İlkeler:** Chunking, Common Region, Similarity, Fitts, Pareto.
-
-- Önce kullanıcının vereceği kararı belirle; metrik, birim, zaman aralığı ve veri güncelliğini bu karara göre göster.
-- Satır eylemini ilgili kayıtla ilişkilendir. Toplu işlemde seçili kayıt sayısını ve kapsamını açıkla.
-- Sütunları gereksiz yere kartlara ayırmadan karşılaştırmayı koru; uzman kullanıcıya gereken yoğunluğu sırf daha seyrek görünüm için kaldırma.
-- Yıkıcı eylemi kolay tetiklenen ana eylemle karıştırma; düşük riskli işlemde mümkünse geri alma sağla.
-
-**Doğrula:** yanlış kayıtta işlem, karşılaştırma doğruluğu, filtre sonrası seçim kapsamı, hedefleme hatası ve işin toplam süresi.
-
-### 5. Onboarding ve uzun görevler
-
-**İlkeler:** Paradox of the Active User, Goal-Gradient, Flow, Zeigarnik, Working Memory.
-
-- İlk gerçek başarıya gerekli en az öğrenmeyle ulaşılmasını sağla; sonraki rehberliği ilgili ana taşı.
-- Turu atlama, yardımı tekrar bulma, taslağı kaydetme ve devam etme yollarını tasarla.
-- Tamamlanan/kalan işi doğru göster; bilinmeyen süre için uydurma yüzde verme. Gerçek dışı başlangıç ilerlemesini teşvik mekanizması diye ekleme.
-- Bitişte neyin kaydedildiğini ve neyin hâlâ yapılmadığını açıklığa kavuştur.
-
-**Doğrula:** turu atlayan kullanıcının başarısı, ilk değerli sonuca ulaşma, kesinti sonrası doğru devam, veri kaybı ve yardım ihtiyacı. Zeigarnik adına tamamlanma artışı garanti etme.
-
-### 6. İçerik, haber ve landing sayfası
-
-**İlkeler:** Selective Attention, Chunking, Aesthetic-Usability, Von Restorff, Serial Position.
-
-- İçerik başlığı, kaynak, tarih ve ilgili eylem arasında açık hiyerarşi kur; içeriği reklamla karıştırma.
-- Uzun içeriği anlamlı başlıklarla tara; özetin karar vermek için yeterli olup olmadığını gerçek içerikle sınayarak detay erişimini koru.
-- Birincil hedefi belirt; tüm alanları aynı anda animasyon, büyük buton veya zıt renkle vurgulama.
-- Medya oynatma ve okuma sürekliliğinde kontrolü kullanıcıya bırak; beklenmedik ses ve yer değiştirmeleri önle.
-
-**Doğrula:** ana mesajı anlama, istenen bilgiyi bulma, kaynak/tarih farkındalığı ve yanlış eylem. Sayfada geçirilen süreyi otomatik olarak başarı sayma.
-
-### 7. Masaüstü launcher ve güncelleyici
-
-**İlkeler:** Doherty, Mental Model, Fitts, Peak-End, Flow.
-
-- Hazır, indiriliyor, doğrulanıyor, kuruluyor, hata ve başlatılıyor durumlarını ayır; tek belirsiz “yükleniyor” mesajına indirgeme.
-- İndirilen veri ile toplam iş yüzdesini ayır. Süre bilinmiyorsa aşama adı ve dürüst durum göster; yüzdeyi tahminle tamamlanmış gibi sunma.
-- Ana eylemin mevcut duruma uygun olmasını sağla; devre dışıysa nedenini görünür yaz. Çift başlatma ve tekrar indirme davranışını yönet.
-- Yeniden deneme, güvenli iptal ve tanılama ayrıntısını kullanıcının anlayacağı açıklamayla sun; teknik logu ana akışa taşırma.
-
-**Doğrula:** bağlantı kesilmesi, yetersiz disk, yarım indirme, yeniden açma ve gerçek başlatma sonucu. Yerel uygulamalarda platformun klavye ve erişilebilirlik API'lerini ayrıca kontrol et; web ölçütünü otomatik yerel uyumluluk sertifikası sayma.
-
-### 8. Asistan, otomasyon ve AI/ajan arayüzleri
-
-**İlkeler ve çerçeveler:** Mental Model, Tesler, Postel, Cognitive Load, Peak-End; [AI ve otonom ajan rehberi](hci-research-and-ai-ux.md#human-ai-and-autonomous-agent-interfaces).
-
-- **Rol, köken ve durum ayrımı:** Kullanıcının AI/ajanla etkileşime girdiğini, üretilen veri ile getirilen/doğrulanan kaynağın farkını (provenance) ve `taslak → öneri → çalışıyor → tamamlandı` durumlarını ayır. Gerçekleşmeyen eylemi başarılı gösterme.
-- **Aşırı güven (overreliance) ve doğrulama maliyeti:** Uzun, akıcı ama doğrulanması zor açıklamalar aşırı güveni azaltmaz. Açıklamayı kaynağa atlayan alıntı, fark görünümü (diff) veya somut veri bağlantısı olarak kur; yüksek riskli kararlarda orantılı bilişsel zorlama (önce kullanıcı seçimi veya onay kapısı) ekle ve öznel memnuniyet ödünleşimini izle.
-- **Otonomi kontrol noktaları ve kurtarma:** Tam yetki devri ile tam manuel çalışma arasında ara kontrol düzeyi sun. Dış etkili veya geri döndürülemez eylemlerden önce duraklatma/onay kapısı, güvenilir durdurma, temiz insan devralması ve kapsamlı geri alma sağla; kullanıcının düzeltmesini koru.
-- **Zaman içi kayma ve sohbet yorgunluğu:** Kalıcı bellek/tercihleri ve devredilen yetkileri görünür ve sıfırlanabilir tut. Uzun görevleri sonsuz `yaz → oku → yeniden yaz` döngüsüne hapsetme; bağlam sabitleme, kapsam daraltma ve doğrudan düzenleme kontrolleri sun.
-- **Diyalog karanlık örüntüleri:** Dalkavuk doğrulama (sycophancy), yapay otorite tonu, gereksiz uzatma (interaction padding), örtük profilleme ve gizli marka kayırmasını denetle.
-- **Üretken arayüzlerde tasarım sistemi uyumu:** Ajan dinamik UI üretiyorsa serbest biçimli kod yerine şema ve doğrulanmış bileşen kütüphanesiyle sınırlandırılmış üretimi tercih et.
-
-**Doğrula:** yanlış AI önerisini/otomasyonu fark etme (uygun güven kalibrasyonu), hem optimal hem alt-optimal AI performansında görev başarısı, müdahale/durdurma hızı, kurtarma ve toplam kullanıcı emeği. Metnin akıcı görünmesini doğruluk kanıtı sayma.
-
-## Durumları tasarla
-
-| Durum | Kullanıcının bilmesi gereken | Kabul koşulu örneği |
+| State | User question | Example acceptance criterion |
 | --- | --- | --- |
-| İlk kullanım | Bu alan ne işe yarar, nasıl başlarım? | Gerçek ilk görev ve yardım yolu bulunabilir. |
-| Boş | Henüz kayıt mı yok, filtre mi engelliyor? | Sıfır veri ile sıfır arama sonucu ayırt edilir. |
-| Yükleme | İşlem alındı mı, ne sürüyor? | Doğru geri bildirim vardır; gereksiz tekrar işlem önlenir. |
-| Kısmi başarı | Hangi bölüm tamamlandı? | Başarısız bölüm için tekrar yolu diğer sonucu bozmaz. |
-| Alan hatası | Neresi yanlış, nasıl düzeltebilirim? | Alan ve açıklama ilişkilidir; geçerli girdiler korunur. |
-| Ağ/servis hatası | Sonuç belirsiz mi, veri korundu mu? | Kullanıcı tekrarın etkisini anlayabilir ve kurtarma yoluna erişebilir. |
-| Yetki kısıtı | Neyi yapamıyorum, meşru alternatif ne? | Yetkisiz işlem yapılmaz; varsa erişim talebi veya alternatif görünür. |
-| Başarı | Ne oldu, sonuç nerede? | Mesaj gerçek işlem durumunu yansıtır ve gerektiğinde kalıcı kanıt sunar. |
-| İptal/geri alma | Neyi kaybederim, ne korunur? | Yan etki ve geri dönüş sınırı açıktır. |
-| Kesinti sonrası dönüş | Nerede kaldım? | Uygun kapsamda taslak, seçim ve görev bağlamı geri gelir. |
+| First use | What is this for; how do I start? | First real task and help path are immediately findable. |
+| Empty | No data yet, or filters hiding results? | Zero-data state differs clearly from zero-search-results. |
+| Loading | Was input received; what is running? | Honest feedback shows; duplicate submissions are blocked. |
+| Partial success | What succeeded vs. failed? | Retrying failed items never corrupts succeeded work. |
+| Field error | What failed and how do I fix it? | Bound to field; other valid inputs persist. |
+| Network / service error | Is state uncertain; is data safe? | Retry impact is explicit; safe recovery is reachable. |
+| Permission limit | What is blocked; what alternative exists? | Blocked action cannot fire; access path or alternative shows. |
+| Success | What happened; where is the result? | Reflects server-verified state with durable proof when needed. |
+| Cancel / undo | What is lost vs. kept? | Side effects and reversibility limits are explicit upfront. |
+| Return after interruption | Where did I leave off? | Drafts, selections, and context restore within safe scope. |
 
-## Erişilebilirliği ayrıca doğrula
+## Accessibility Verification
 
-Laws of UX ilkeleri erişilebilirlik standardı değildir. Aşağıdaki kontrol, web arayüzleri için **WCAG 2.2'den seçilmiş** koşulları ve uygulama rehberlerini kullanır; tam uygunluk denetimi yerine geçmez. İncelenmeyen koşullar için “uyumlu” hükmü verme.
+Laws of UX are not accessibility standards. This checklist covers selected **WCAG 2.2** criteria for web UIs, not full conformance; never mark uninspected criteria compliant.
 
-| Kontrol | Somut doğrulama | Resmî kaynak |
+| Check | Concrete verification | Official reference |
 | --- | --- | --- |
-| Hedef alanı | WCAG 2.2 AA 2.5.8 için en az 24×24 CSS px veya kriterin geçerli istisnasını kontrol et. Küçük hedeflerde 24 px çaplı dairelerle tarif edilen aralık istisnasını gerçek geometriyle değerlendir; ikon ölçüsü yetmez. | [Target Size Minimum](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) |
-| Daha büyük hedef | 44×44 CSS px, istisnaları olan AAA 2.5.5 ölçütüdür. Dokunma ağırlıklı üründe tasarım hedefi olarak seçilebilir; AA'nın evrensel zorunluluğu diye yazma. | [Target Size Enhanced](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html) |
-| Metin kontrastı | Normal metinde 4.5:1; büyük metinde 3:1 ve ilgili istisnalar. Büyük metin eşiği 18 pt veya 14 pt kalındır. Marka logosu istisnasını gövde metnine yayma. | [Contrast Minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) |
-| Kontrol ve grafik | İşlevi/durumu anlamak için gerekli görsel bilgi için bitişik renklere karşı 3:1 koşulunu ve istisnaları değerlendir; her dekoratif çizgiye aynı hükmü verme. | [Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) |
-| Renk dışı anlam | Hata, seçim ve durum yalnız renk farkından anlaşılmamalı. Metin, biçim veya başka anlaşılır işaret kullan. | [Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) |
-| Klavye | Temel işlevlerin klavye eşdeğerini ve mantıklı gezinmeyi kontrol et; hareket yoluna zorunlu bağımlı işlev istisnasını doğru değerlendir. | [Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) |
-| Odak | Odak görünür olsun. AA 2.4.11, odaklanan bileşenin yazar içeriği nedeniyle tamamen örtülmemesini ister; tamamen görünür kalmayı ayrıca tasarım hedefi olarak seç. | [Focus Not Obscured Minimum](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html) |
-| Modal | Açıldığında uygun odağı yerleştir, modal içindeki gezinmeyi yönet, kapanış yolunu ve uygun odak dönüşünü sağla. | [WAI-ARIA APG Modal Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) |
-| Dar ekran / büyütme | Dikey akan içerikte 320 CSS px eşdeğer genişlikte bilgi/işlev kaybı ve gereksiz çift yönlü kaydırmayı kontrol et. Tablo/harita gibi anlam için iki boyut gerektiren bölümlerin istisnasını ayır. | [Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) |
-| Hata | Otomatik saptanan hatayı metinle tanımla; uygulamada ilgili alanla bağla ve yararlı düzeltme yolu sun. | [Error Identification](https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html) |
-| Durum mesajı | Odak almayan uygun durum değişiklikleri yardımcı teknoloji tarafından algılanabilsin. Her güncellemeyi saldırgan biçimde seslendirme. | [Status Messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) |
-| Tekrar giriş | Aynı işlemde gereken önceki bilgiyi otomatik doldurma veya seçilebilir kılma koşulunu; zorunluluk, güvenlik ve geçersizleşme istisnalarıyla değerlendir. | [Redundant Entry](https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html) |
-| Kimlik doğrulama | Mevcut hesaba erişimde bilişsel test gerektiren akışın alternatif/yardım koşullarını incele. Hesap oluşturmayı doğrudan bu kriterden ihlal sayma. Şifre yöneticisi ve yapıştırmayı destekle; yalnız CAPTCHA görünümüne bakarak uygunluk kararı verme. | [Accessible Authentication Minimum](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html) |
+| Target size (`2.5.8` AA) | `>=24×24 CSS px` or valid 24 px spacing/inline exception measured on real hit geometry, not icon glyph alone. | [Target Size Minimum](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) |
+| Enhanced target (`2.5.5` AAA) | `44×44 CSS px` (with exceptions) is a strong touch goal; never state as a universal AA mandate. | [Target Size Enhanced](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html) |
+| Dragging (`2.5.7` AA) | Every drag or slider operation has a single-pointer click/tap alternative unless dragging is essential. | [Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) |
+| Text contrast (`1.4.3` AA) | `4.5:1` normal text, `3:1` large (`18 pt` or `14 pt` bold) with standard exceptions; never apply logo exemptions to body copy. | [Contrast Minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) |
+| Non-text contrast (`1.4.11` AA) | `3:1` against adjacent colors for UI controls and meaningful graphics; separate purely decorative lines. | [Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) |
+| Non-color cues (`1.4.1` A) | Errors, selections, and states never rely on color alone; pair with text, icon, or shape. | [Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) |
+| Keyboard (`2.1.1` A) | Full keyboard equivalence and logical order; apply path-dependent motion exceptions accurately. | [Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) |
+| Focus visibility (`2.4.11` AA) | Keep focus visible and never completely obscured by author content (target zero obstruction). | [Focus Not Obscured Minimum](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html) |
+| Modal dialogs (APG) | Move initial focus in, trap traversal, support `Esc`/close, and restore trigger focus on close. | [WAI-ARIA APG Modal Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) |
+| Reflow & zoom (`1.4.10` AA) | At `320 CSS px` vertical flow, prevent info/function loss and 2D scroll; respect true 2D exceptions (tables, maps). | [Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) |
+| Error ID (`3.3.1` A) | Identify auto-detected errors in text, link them to fields, and offer actionable recovery. | [Error Identification](https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html) |
+| Status messages (`4.1.3` AA) | Announce non-focus-stealing status updates to assistive tech without noisy over-announcement. | [Status Messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) |
+| Redundant entry (`3.3.7` A) | Auto-populate or make prior same-process entries selectable (respecting security/essential/invalidated exceptions). | [Redundant Entry](https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html) |
+| Authentication (`3.3.8` AA) | Offer alternatives/assistance for login cognitive tests (signup is outside `3.3.8`); allow password managers/paste; never judge from CAPTCHA visuals alone. | [Accessible Authentication Minimum](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html) |
 
-Semantik HTML ve yerleşik kontrollerle başla; özel davranış gerekiyorsa erişilebilir ad, rol, durum, klavye ve odak ilişkilerini ayrıca kur. Geri sayım sayacı, otomatik oynatma ve gizli koşul gibi aldatıcı örüntülerin erişilebilirlik ve kapsayıcılık bariyeri oluşturabileceğini ayrıca değerlendir ([Pellkvist ve diğerleri, 2026](https://arxiv.org/abs/2604.15338)). Otomatik taramayı gerçek görev, klavye ve gerektiğinde ekran okuyucu kontrolüyle tamamla. Bu tamamlamayı bir araç puanının yeterli olduğu varsayımına dayandırma.
+Start with semantic HTML and native controls ([component-best-practices.md](component-best-practices.md)); wire name, role, state, keyboard, and focus explicitly for custom widgets. Audit deceptive countdowns, auto-play, and hidden terms as accessibility barriers ([Pellkvist et al., 2026](https://arxiv.org/abs/2604.15338)). Pair automated probes ([`../scripts/dom_ux_probe.js`](../scripts/dom_ux_probe.js) and [`../scripts/ui_vision_probe.py`](../scripts/ui_vision_probe.py)) with real-task keyboard and screen-reader checks; tool scores never certify accessibility. For COGA, mobile touch floors, and i18n/RTL, see [inclusive-and-mobile-ux.md](inclusive-and-mobile-ux.md).
 
-## Dil, içerik ve tasarım sistemi
+## Language, Content, and Design Systems
 
-- Mevcut renk, tipografi, boşluk ve bileşen tokenlarını incele; bir sorunu çözerken yeni bir anlamsız stil ailesi ekleme.
-- Grup içi ve gruplar arası mesafeyi anlam ilişkisine göre kur. 4/8 px ölçeği veya belirli font boyutunu Laws of UX'ın zorunlu değeri gibi sunma.
-- Buton metnini eylem ve sonuçla eşleştir: “Devam” gerekiyorsa nereye devam edildiği belli olsun; “Kaydet” ile “Yayınla”yı ayır.
-- Uzun gerçek başlıklar, hata mesajları ve çevirilerle kontrol et. Türkçe karakterleri, tarih/sayı biçimini ve farklı ad/soyad yapılarını destekle.
-- Türkçe 1.234,56 ile İngilizce 1,234.56 gibi biçimlerde ülke/dil bağlamı olmadan sessiz sayı dönüşümü yapma.
-- Yoğunluğu içerik ve görev belirlesin; her ekranı aynı kart düzenine, animasyona veya boşluk miktarına zorlama.
-- Hareket kullanıcıya durum veya ilişki açıklıyorsa kullan. Hareket azaltma tercihini destekle; anlamı yalnız animasyona bağlama.
+- Reuse existing color, type, spacing, and component tokens; never invent ad-hoc style families for one screen ([component-best-practices.md](component-best-practices.md)).
+- Base intra-group vs. inter-group spacing on meaning; never cite 4/8 px grids or font sizes as Laws of UX mandates.
+- Align button copy with outcome: specify where "Continue" leads; separate "Save" from "Publish".
+- Stress-test with long titles, real errors, translations, non-Latin scripts, and varied name formats; never silently coerce ambiguous regional numbers (`1.234,56` vs. `1,234.56`) or dates.
+- Let task and content set density; use motion only to clarify state/transitions while honoring `prefers-reduced-motion` and never encoding meaning by motion alone.
 
-## Hız ve geri bildirim
+## Speed and Feedback
 
-Üç ayrı süreyi ayır: **girdinin alınması → görünür tepki → iş sonucunun tamamlanması**. Hızlı spinner, tamamlanmış işlem değildir. Skeleton düzeni anlamlı biçimde koruyabilir; yanlış veri veya tamamlanmış sonuç gösteremez. Optimistic UI kullanılıyorsa başarısızlığın görünür düzeltmesi ve geri alma davranışı tanımlanmalıdır.
+Separate three durations: **input receipt -> visible feedback -> business completion**. A fast spinner is not finished work; skeletons hold layout only, never fake data or completion; optimistic UI requires visible failure rollback.
 
-Web'de INP, etkileşimin bir sonraki boyamaya kadar olan yanıtını değerlendirir; tüm ağ isteğinin veya işin bitiş süresi değildir. Resmî rehberde saha verisinin mobil/masaüstü ayrılmış p75 değerinde **≤200 ms iyi**, **200–500 ms arası iyileştirme gerekli**, **>500 ms kötü** olarak verilir. Bunları Doherty'nin 400 ms anlatısıyla eşitleme. Kaynak: [web.dev — INP](https://web.dev/articles/inp).
+On the web, **INP (Interaction to Next Paint)** measures responsiveness to next paint, not full job completion. Official field p75 thresholds (mobile/desktop segmented): **<=200 ms Good**, **200–500 ms Needs Improvement**, **>500 ms Poor** ([web.dev — INP](https://web.dev/articles/inp)). Never equate INP thresholds with Doherty's 400 ms narrative. Measure first response and full completion separately with device, network, data volume, and sample size; avoid tail-percentile claims on tiny samples and never treat artificial delays or fake progress bars as UX wins.
 
-İş tamamlanma süresini ve ilk tepkiyi ayrıca ölç; cihaz, ağ, veri hacmi ve örneklem sayısını raporla. Yeterli örnek yoksa uç yüzdelikler hakkında sağlam sonuç iddia etme. Beklemeyi kasıtlı uzatmayı veya gerçek dışı yüzdeler göstermeyi varsayılan iyileştirme sayma.
+## Measurement Plan
 
-## Ölçüm planı
+- Map method to open risk: IA/labels (`tree testing`, `card sorting`), first-step salience (`first-click`), flow/recovery (`think-aloud`), touch accuracy (`physical device`), speed (`lab + field INP/completion`), and causality (`pre-registered A/B`).
+- Lock tasks, success criteria, segments, and primary + guardrail metrics before testing; never leak UI labels in task prompts.
+- Report unassisted completion, assisted completion, failures, and errors separately; never average timing over successes only or convert tiny `N` into population percentages.
+- Never claim causality from before/after snapshots, and skip full experiments when targeted verification resolves low-risk visual changes.
+- See [research-and-experiments.md](research-and-experiments.md) for unbiased task scripts, full method matrix, standardized scales (`SEQ`, `UMUX-Lite`, `SUS`, `NASA-TLX`), 5-user bounds, and A/B anti-peeking guardrails.
 
-| Belirsizlik | Uygun yöntem | Birincil sonuç | Birlikte izle |
-| --- | --- | --- | --- |
-| Etiket / mimari anlaşılmıyor mu? | Tree testing, görevle bulma, gerektiğinde card sorting | Doğru hedefe ulaşma | Yanlış kategori, süre, kullanıcı açıklaması |
-| Eylem veya durum fark edilmiyor mu? | Görev sırasında gözlem / first-click | Doğru ilk eylem veya durum farkındalığı | Yanlış eylem, hata kurtarma |
-| Akış kullanılabilir mi? | Temsilci kullanıcılarla görev ve think-aloud | Yardımsız görev başarısı | Süre, kritik hata, yardım, öznel çaba |
-| Hedefler zor mu? | Gerçek cihaz/girdiyle hedefleme | Yanlış hedefleme | Düzeltme süresi, klavye erişimi |
-| Performans yavaş mı? | Laboratuvar ölçümü ve varsa saha telemetrisi | İlk tepki / INP / gerçek sonuç ayrı | Tekrar eylem, terk, cihaz segmenti |
-| Değişiklik sonuçları etkiliyor mu? | Uygunsa kontrollü deney | Önceden seçilen görev/ürün metriği | Hata, iptal, memnuniyet, erişilebilirlik |
-| Kesinti sonrası dönüş zor mu? | Kontrollü kesinti ve yeniden başlatma | Doğru devam | Veri kaybı, tekrar giriş, bağlam kurma süresi |
+## Developer Handoff
 
-Testten önce görev, başarı tanımı, hedef segment ve ölçüm yöntemini belirle. Test görevini çözümü tarif ederek yönlendirme. Küçük nitel örneklemde görülen sorunları büyük nüfus oranları gibi sunma. Yalnızca başarılı denemelerin hızını ölçüp başarısızlıkları dışarıda bırakma; tamamlanan ve başarısız denemeleri ayrı raporla.
+Include seven items for any component or flow spec (aligned with [component-best-practices.md](component-best-practices.md)):
+1. **Task and evidence:** Whose problem is solved; what was observed vs. assumed.
+2. **Visual hierarchy:** Grouping, spatial relationships, and existing design tokens.
+3. **Real content:** Production headings, labels, helper text, error copy, and confirmation states.
+4. **Interaction behavior:** Entry/exit, pointer, keyboard, focus, cancel, and back navigation.
+5. **Data and state:** Loading, failure, retry, partial success, and preserved inputs.
+6. **Adaptivity:** Long copy, `320 CSS px` reflow, `200%` zoom, touch floors, and native platform conventions.
+7. **Acceptance criteria:** Observable, repeatable checks separating measurements from assumptions.
 
-A/B testinde hedef metriği ve koruyucu metrikleri önceden belirle; örneklem, süre, etki büyüklüğü ve belirsizliği bağlama göre değerlendir. Sadece önce/sonra karşılaştırmasıyla nedensellik iddia etme. Küçük görsel düzeltmede deney zorunluluğu üretme; kalan somut riski doğrulayacak en küçük yeterli yöntemi seç.
-
-## Geliştiriciye aktar
-
-Bir bileşen veya akış önerisinde şu bilgileri ver:
-
-1. **Görev ve mevcut kanıt:** kimin hangi sorunu çözülecek?
-2. **Görsel ilişki:** hiyerarşi, gruplama ve mevcut token kullanımı.
-3. **İçerik:** gerçek başlık, alan etiketi, yardım, hata ve sonuç metinleri.
-4. **Davranış:** giriş/çıkış, tıklama, klavye, odak, iptal ve geri dönüş.
-5. **Veri ve durum:** yükleme, başarısızlık, yeniden deneme, kısmi sonuç, korunacak bilgi.
-6. **Uyarlanabilirlik:** uzun içerik, dar ekran, büyütme, dokunma ve ilgili yerel platform davranışı.
-7. **Kabul ölçütü:** gözlenebilir ve tekrar edilebilir kontrol; varsayımı ölçümden ayır.
-
-Her düşük etkili değişiklik için yeni test altyapısı kurma. Etkileşim davranışı, veri korunması veya önemli erişilebilirlik riski değişiyorsa uygun davranış kontrolünü yap. Kullanılan testin sınırlarını aktar.
-
-## Örnek bulgu
-
-**Kurgusal bağlam:** Uzun kayıt formunda sunucu bir alanı reddedince bütün alanların temizlendiği çalışan prototipte gözlendi. Bu örnek, gerçek bir kullanıcı projesinde ölçülmüş sonuç değildir.
-
-| Alan | Örnek içerik |
-| --- | --- |
-| Kanıt | Gözlem: gönderim sonrası hata ve tüm alanların boşalması; gerçek kullanıcı terk oranı bilinmiyor. |
-| Etki | Kullanıcı geçerli bilgiyi yeniden girmek ve bağlamı tekrar kurmak zorunda. |
-| İlkeler | Working Memory, Cognitive Load, Peak-End; mekanizma tekrar giriş ve hata sonrası toparlanma. |
-| Öncelik | S3 ciddi; kapsam formu kullananlar, hata sıklığı bilinmiyor; davranış gözlemine güven yüksek; etki büyüklüğüne güven sınırlı. |
-| Değişiklik | Geçerli girdileri koru; hatayı ilgili alanla bağla; tekrar gönderimi ve bekleyen durumu açıklaştır. |
-| Ödünleşim | Hassas alanlar için saklama sınırı belirlenmeli; parola veya ödeme verisi gelişigüzel kalıcı saklanmamalı. |
-| Kabul | Sunucu alan hatasında diğer uygun girdiler korunur; hata klavyeyle bulunup düzeltilebilir; başarı doğrulanmadan başarı mesajı çıkmaz. |
-| Ölçüm | Tekrar giriş ve düzeltme başarısı gözlenir; terk azalması test edilmeden vaat edilmez. |
+Skip new test harnesses for trivial tweaks; add behavioral verification whenever interaction, data preservation, or accessibility risk changes, and note test limits. **Worked audit examples:** [`../examples/checkout-audit.md`](../examples/checkout-audit.md) and [`../examples/ai-assistant-audit.md`](../examples/ai-assistant-audit.md).

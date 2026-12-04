@@ -13,7 +13,7 @@
 
 > **Evidence-grounded UI/UX design, audit, and validation skill for AI coding agents — covering all 30 Laws of UX principles, modern HCI research, dark-pattern checks, AI/agentic UI guardrails, and live DOM UX probing.**
 
-`lawofux` is an open-source Agent Skill with a crisp English core (`SKILL.md`, `scripts/`, `examples/`, `evals/`) that automatically matches the user's response language (e.g., English or Turkish) while keeping Laws of UX principle names in English for direct source cross-referencing. It guides AI agents through task-based UX audits, design decisions, trade-off resolution, accessibility checks, live DOM measurements, and observable acceptance criteria without turning heuristics into dogma.
+`lawofux` is an open-source Agent Skill with a **100% English core** (`SKILL.md`, all 9 `references/*.md` modules with ASCII anchors, `extensions/`, `scripts/`, `examples/`, `evals/`) that automatically matches the user's response language (e.g., English or Turkish) while keeping Laws of UX principle names in English for direct source cross-referencing. It guides AI agents through task-based UX audits, design decisions, trade-off resolution, accessibility checks, live DOM measurements, and observable acceptance criteria without turning heuristics into dogma.
 
 ---
 
@@ -26,10 +26,10 @@
 - **Inclusive, cognitive & mobile ergonomics:** W3C COGA guidance, WCAG 2.2 mobile/cognitive boundaries, touch target guidelines, thumb-zone evidence limits, and RTL / text-expansion resilience ([`references/inclusive-and-mobile-ux.md`](references/inclusive-and-mobile-ux.md)).
 - **Cross-framework UI component best practices:** 8 component invariants and pattern matrix grounded in 14 verified official docs (W3C APG, GOV.UK, Apple HIG, React Aria, Base UI, Radix, DaisyUI, Shoelace, PrimeVue, Vuetify, Kobalte, GTK4/Libadwaita, Godot 4, Textual) ([`references/component-best-practices.md`](references/component-best-practices.md)).
 - **UX research & experimentation protocols:** unbiased usability task scripts, formative test methods, standardized UX metrics (SEQ, UMUX-Lite, SUS, NASA-TLX), and A/B test guardrails ([`references/research-and-experiments.md`](references/research-and-experiments.md)).
-- **Zero-dependency live DOM UX probe:** turns hit-target size, text contrast, missing accessible labels, and `320px` horizontal overflow from *Unverified* into *Measurement* ([`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js)).
-- **OpenCV UI screenshot decomposer:** decomposes static screenshots and native frames (e.g., Dear ImGui, mobile captures) into outer chrome, bordered containers, nesting depth, inner padding, content blocks, salience hotspots, and cropped visual slices ([`scripts/ui_vision_probe.py`](scripts/ui_vision_probe.py)).
+- **Zero-dependency live DOM UX probe:** turns hit-target size (with WCAG 2.2 SC 2.5.8 inline exceptions), CSS Color 4 (`oklch()`/`oklab()`/`display-p3`) text contrast, Open Shadow DOM traversal, missing accessible labels, `320px` horizontal overflow, and unified `findings[]` from *Unverified* into *Measurement* ([`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js)).
+- **OpenCV UI screenshot decomposer:** decomposes static screenshots and native frames (e.g., Dear ImGui, mobile captures) with PNG `pHYs` Retina auto-DPR, pixel-estimated WCAG local contrast (`lowContrastBlocks`), `--compare` before/after diffs, outer chrome, bordered containers, nesting depth, inner padding, content blocks, salience hotspots, cropped visual slices, and unified `findings[]` ([`scripts/ui_vision_probe.py`](scripts/ui_vision_probe.py)).
 - **Composable UI-stack extensions (`/lawofux --extend <stack>`):** adapts audits and implementations across 8 bundled adapters (`shadcn`, `tailwind`, `bootstrap`, `mui`, `antd`, `swiftui`, `flutter`, `imgui`), comma-separated stacks, or any external installed UI skill while keeping `lawofux` accessibility and data-integrity invariants intact ([`extensions/README.md`](extensions/README.md)).
-- **Evidence tagging, worked examples & automated validation:** separates *Observation*, *Measurement*, *Hypothesis*, and *Unverified* claims; ships worked before/after examples ([`examples/`](examples/checkout-audit.md)), eval cases ([`evals/cases.json`](evals/cases.json)), and CI validation ([`scripts/validate_skill.mjs`](scripts/validate_skill.mjs)).
+- **Evidence tagging, behavioral eval runner & CI validation:** separates *Observation*, *Measurement*, *Hypothesis*, and *Unverified* claims; ships worked before/after examples ([`examples/`](examples/checkout-audit.md)), 18 eval cases ([`evals/cases.json`](evals/cases.json)), a zero-dependency contract & live A/B eval runner ([`evals/run_evals.mjs`](evals/run_evals.mjs)), and CI validation ([`scripts/validate_skill.mjs`](scripts/validate_skill.mjs)).
 
 ## Repository Structure
 
@@ -49,7 +49,8 @@
 │   ├── ai-assistant-audit.md                 # End-to-end synthetic AI agent workspace audit & checkpoint redesign
 │   └── components/                           # 28 standalone UI components (CSS/HTMX/Shadow DOM, React, Vue/Svelte/Solid/Angular, Mobile, Desktop/Game/TUI)
 ├── evals/
-│   └── cases.json                            # Trigger, non-trigger, extension & epistemic red-line eval cases (18)
+│   ├── cases.json                            # Trigger, non-trigger, extension & epistemic red-line eval cases (18)
+│   └── run_evals.mjs                         # Zero-dependency contract (--mode contract) & live A/B (--mode live) eval runner
 ├── extensions/
 │   ├── README.md                             # /lawofux --extend <stack> contract, auto-detection & precedence rules
 │   ├── _template.md                          # Minimal 4-section adapter template for new UI frameworks
@@ -62,13 +63,13 @@
 │   ├── flutter.md                            # Flutter Material 3 / Cupertino 48dp targets, Semantics & TextScaler
 │   └── imgui.md                              # Dear ImGui C++ native DPI, keyboard nav, Danger Zone & vision probe
 ├── scripts/
-│   ├── dom_ux_probe.js                       # Zero-dependency dual-mode UMD/Node DOM UX measurement probe
-│   ├── dom_ux_probe.test.mjs                 # Node 20/22 built-in unit & VM tests (16/16 passing)
-│   ├── ui_vision_probe.py                    # OpenCV + NumPy screenshot chrome/border/content/salience decomposer
+│   ├── dom_ux_probe.js                       # Zero-dependency UMD/Node DOM UX probe (oklch(), Shadow DOM, SC 2.5.8, findings[])
+│   ├── dom_ux_probe.test.mjs                 # Node 20/22 built-in unit & VM tests (26/26 passing)
+│   ├── ui_vision_probe.py                    # OpenCV + NumPy decomposer (pHYs auto-DPR, lowContrastBlocks, --compare, findings[])
 │   ├── test_ui_vision_probe.py               # Deterministic unittest suite for OpenCV visual decomposition
 │   └── validate_skill.mjs                    # Frontmatter, links, anchors, icon, hygiene, eval & extension validator
 ├── .github/workflows/
-│   ├── validate.yml                          # CI matrix (Node 20 & 22) running probe tests & skill validator
+│   ├── validate.yml                          # CI matrix (Node 20 & 22) running probe tests, skill validator & contract evals
 │   └── pages.yml                             # Deploys docs/index.html + scripts/dom_ux_probe.js to GitHub Pages
 └── references/
     ├── cognition-and-action.md               # 10 principles (Aesthetic-Usability → Hick's Law) + 2 articles
@@ -138,16 +139,17 @@ Pass `--extend <stack>` (or comma-separated stacks like `shadcn,tailwind`, or an
 
 ### OpenCV Screenshot Decomposer (`scripts/ui_vision_probe.py`)
 
-When auditing static screenshots or native desktop/mobile frames (where DOM probing is unavailable), run [`scripts/ui_vision_probe.py`](scripts/ui_vision_probe.py) (`opencv-python-headless` + `numpy`) to extract chrome bands, bordered container nesting, inner padding, content blocks, salience hotspots, an annotated overlay, and cropped regions:
+When auditing static screenshots or native desktop/mobile frames (where DOM probing is unavailable), run [`scripts/ui_vision_probe.py`](scripts/ui_vision_probe.py) (`opencv-python-headless` + `numpy`) for PNG `pHYs` Retina auto-DPR detection, chrome bands, bordered container nesting, inner padding, content blocks, pixel-estimated WCAG local contrast (`lowContrastBlocks`), `--compare` before/after diffs, salience hotspots, unified `findings[]`, an annotated overlay, and cropped regions:
 
 ```bash
-python3 scripts/ui_vision_probe.py screenshot.png --dpr 2.0 --out-dir /tmp/ux-vision --crop
+python3 scripts/ui_vision_probe.py screenshot.png --out-dir /tmp/ux-vision --crop
+python3 scripts/ui_vision_probe.py after.png --compare before.png
 python3 -m unittest discover -s scripts -p "test_*.py" -v
 ```
 
-### Live DOM UX Probe & Validation
+### Live DOM UX Probe, Behavioral Evals & Validation
 
-When auditing a live page in **Playwright**, **ego-browser**, or **Chrome/Firefox DevTools**, load [`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js) at desktop and `320px` viewports and call `window.runDomUxProbe()` to upgrade hit-target size, text contrast, missing accessible labels, and horizontal overflow from *Unverified* into *Measurement*:
+When auditing a live page in **Playwright**, **ego-browser**, or **Chrome/Firefox DevTools**, load [`scripts/dom_ux_probe.js`](scripts/dom_ux_probe.js) at desktop and `320px` viewports and call `window.runDomUxProbe()` to upgrade hit-target size (including SC 2.5.8 inline exceptions), CSS Color 4 (`oklch()`/`oklab()`/`display-p3`) text contrast, Open Shadow DOM trees, missing accessible labels, horizontal overflow, and unified `findings[]` from *Unverified* into *Measurement*:
 
 ```js
 // Works as classic <script>, DevTools paste, Playwright, ego-browser, or Node 20/22 import
@@ -157,10 +159,13 @@ const measurements = await page.evaluate(() => window.runDomUxProbe());
 // Optional scoped root: window.runDomUxProbe(document, window, document.querySelector('#checkout'))
 ```
 
-Run the zero-dependency unit tests, OpenCV probe tests, and repository validation suite locally:
+Run the zero-dependency unit tests, OpenCV probe tests, repository validator, and deterministic contract evals locally (plus optional real-LLM A/B benchmarks with `--mode live`):
 
 ```bash
-node --test scripts/dom_ux_probe.test.mjs && python3 -m unittest scripts/test_ui_vision_probe.py && node scripts/validate_skill.mjs
+node --test scripts/dom_ux_probe.test.mjs && python3 -m unittest scripts/test_ui_vision_probe.py && node scripts/validate_skill.mjs && node evals/run_evals.mjs --mode contract
+
+# Optional real-LLM Baseline vs. lawofux A/B benchmark (OPENAI_API_KEY, ANTHROPIC_API_KEY, or GEMINI_API_KEY):
+OPENAI_API_KEY=... node evals/run_evals.mjs --mode live --provider openai
 ```
 
 ## Worked Audits & 28 Cross-Framework Components
@@ -180,13 +185,13 @@ Browse full verification notes in [examples/README.md](examples/README.md) or tr
 
 ## Contributing & Language Policy
 
-- **English core:** `SKILL.md`, `references/hci-research-and-ai-ux.md`, `references/component-best-practices.md`, `agents/openai.yaml`, `scripts/`, `examples/`, `evals/`, `docs/`, and `README.md` are maintained in English so global contributors and coding agents can read, audit, and extend the skill directly.
-- **Turkish reference modules:** The remaining 7 deep reference guides under `references/` are currently authored in Turkish (preserving English Laws of UX principle names) and can be applied in any response language.
-- **How to contribute:** Pull requests adding verified primary HCI citations, DOM probe checks, worked examples, eval cases, or English translations of `references/*.md` are welcome.
+- **100% English reference core:** `SKILL.md`, all 9 deep reference modules under `references/` (with clean ASCII heading anchors), `extensions/`, `agents/openai.yaml`, `scripts/`, `examples/`, `evals/`, `docs/`, and `README.md` are maintained in English for global contributors and token efficiency.
+- **Automatic response language matching:** Ask in English, Turkish, or any other language and `lawofux` replies in your prompt language while preserving Laws of UX principle names in English for direct primary-source cross-referencing.
+- **How to contribute:** Pull requests adding verified primary HCI citations, probe checks, stack adapters, worked examples, or eval cases are welcome.
 - **Before opening a PR:** Verify every change locally with:
 
 ```bash
-node --test scripts/dom_ux_probe.test.mjs && python3 -m unittest scripts/test_ui_vision_probe.py && node scripts/validate_skill.mjs
+node --test scripts/dom_ux_probe.test.mjs && python3 -m unittest scripts/test_ui_vision_probe.py && node scripts/validate_skill.mjs && node evals/run_evals.mjs --mode contract
 ```
 
 ## Attribution & Source Scope
