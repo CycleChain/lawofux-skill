@@ -176,10 +176,31 @@ node evals/run_evals.mjs --mode live --provider agy --model gemini-4-hydrogen-lo
 OPENAI_API_KEY=... node evals/run_evals.mjs --mode live --provider openai
 ```
 
-Latest live A/B runs (2026-12-04, via local `agy` CLI):
-- **Contract & compliance A/B** ([`evals/benchmark-agy.md`](evals/benchmark-agy.md), `gemini-4-hydrogen-low`): **Baseline `3/18` (17%) vs. `lawofux` `18/18` (100%)** — driven by mandatory 4-tier epistemic evidence tagging (`15/15` vs. `0/15`) and Flutter native-platform boundary enforcement.
-- **3-model Core + Hard cross-family blind-judge matrix** ([`evals/blind-benchmark-report.md`](evals/blind-benchmark-report.md), **126 seeded defect checks** across 3 model tiers × 7 fixtures — 4 core single-file + 3 hard multi-file/subtle-dark-pattern/live-probe fixtures; brand/script-anonymized, randomized X/Y, Claude judges Gemini and Gemini judges Claude): **Recall `123/126` (98%) vs. Baseline `118/126` (94%)**, **Quality `120/126` (95%) vs. `113/126` (90%)**, **Blind wins `10/21` vs. `3/21` (8 ties)**. On the hard suite (`54` checks), `claude-sonnet-5-5-low` breaks the single-file ceiling (`18/18` vs. `17/18`, `2` wins / `0` losses / `1` tie) while `gemini-4-hydrogen-low` jumps `+7` pp in recall (`40/42` vs. `37/42`) and `+5` quality pts.
-- **Hard-suite `N=3` multi-run variance** (**108 defect checks**, 18 randomized pairs across 2 families): **Combined `10/18` blind wins vs. Baseline `2/18` (6 ties)** — [`claude-sonnet-5-5-low` (`N=3`)](evals/blind-benchmark-hard-claude-n3.md) **`5/9` wins vs. `2/9` (2 ties)** (recall `52/54` vs. `53/54`, quality `52/54` tied; wins on leak-safe `AbortController` fixes & epistemic boundaries) and [`gemini-4-neon-medium` (`N=3`)](evals/blind-benchmark-hard-gemini-n3.md) **`5/9` wins vs. `0/9` (4 ties)**, **Recall `53/54` (98%) vs. `51/54` (94%)**, **Quality `50/54` (93%) vs. `43/54` (80%)**. Reproduce via `node evals/blind_benchmark.mjs --matrix --suite all --out evals/blind-benchmark-report.md`.
+### Real-LLM A/B & Cross-Family Blind-Judge Benchmarks (2026-12-04)
+
+All runs execute isolated single-turn Baseline (no skill) vs. `lawofux` via local `agy` CLI. Blind runs strip branding/script names, randomize X/Y order on every run, and use **cross-family judges** (Claude judges Gemini; Gemini judges Claude) on a jargon-neutral rubric:
+
+| Benchmark Suite | Scope | Baseline Recall | `lawofux` Recall | Baseline Quality | `lawofux` Quality | Blind Wins (`lawofux` / Base / Tie) | Report |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Contract & Compliance A/B** | 18 cases (`gemini-4-hydrogen-low`) | `3/18` (17%) | **`18/18` (100%)** | — | — | — | [`benchmark-agy.md`](evals/benchmark-agy.md) |
+| **3-Model Core + Hard Matrix (`N=1`)** | 3 models × 7 fixtures (`126` defects) | `118/126` (94%) | **`123/126` (98%)** | `113/126` (90%) | **`120/126` (95%)** | **`10`** / `3` / `8` | [`blind-benchmark-report.md`](evals/blind-benchmark-report.md) |
+| **Hard Suite Variance (`N=3`, Claude)** | `claude-sonnet-5-5-low` × 3 hard (`54` defects) | `53/54` (98%) | `52/54` (96%) | `52/54` (96%) | `52/54` (96%) | **`5`** / `2` / `2` | [`blind-benchmark-hard-claude-n3.md`](evals/blind-benchmark-hard-claude-n3.md) |
+| **Hard Suite Variance (`N=3`, Gemini)** | `gemini-4-neon-medium` × 3 hard (`54` defects) | `51/54` (94%) | **`53/54` (98%)** | `43/54` (80%) | **`50/54` (93%)** | **`5`** / `0` / `4` | [`blind-benchmark-hard-gemini-n3.md`](evals/blind-benchmark-hard-gemini-n3.md) |
+| **Blind-Judge Grand Total** | **39 randomized pairs · 234 defect checks** | `222/234` (95%) | **`228/234` (97%)** | `208/234` (89%) | **`222/234` (95%)** | **`20/39`** vs. `5/39` (`14` ties) | — |
+
+Reproduce locally: `node evals/blind_benchmark.mjs --matrix --suite all --out evals/blind-benchmark-report.md` (add `--suite hard --runs 3` for variance).
+
+## Before / After UI Showcase (Live `runDomUxProbe()` Output)
+
+Real screenshots captured directly from the live interactive sandbox at https://cyclechain.github.io/lawofux-skill/ running zero-dependency `scripts/dom_ux_probe.js` (no mocked metrics):
+
+### 1. Checkout & Dark Patterns (`7 measured failures → 0`)
+
+![Checkout and Dark Patterns Before vs After UI with live runDomUxProbe output showing 7 measured failures reduced to 0](assets/before-after-checkout.png)
+
+### 2. AI Agent Billing Checkpoint (`5 measured failures → 0`)
+
+![AI Agent Billing Checkpoint Before vs After UI with live runDomUxProbe output showing 5 measured failures reduced to 0](assets/before-after-agent.png)
 
 ## Worked Audits & 28 Cross-Framework Components
 

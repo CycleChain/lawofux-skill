@@ -175,10 +175,31 @@ node evals/run_evals.mjs --mode live --provider agy --model gemini-4-hydrogen-lo
 OPENAI_API_KEY=... node evals/run_evals.mjs --mode live --provider openai
 ```
 
-Güncel canlı A/B sonuçları (2026-12-04, yerel `agy` CLI ile):
-- **Sözleşme ve kural uyumu A/B** ([`evals/benchmark-agy.md`](evals/benchmark-agy.md), `gemini-4-hydrogen-low`): **Taban `3/18` (%17) vs. `lawofux` `18/18` (%100)** — temel fark 15/15 zorunlu kanıt etiketlemesi ve Flutter yerel platform sınırı korumasından gelir.
-- **3-modelli Core + Hard çapraz-aile kör-hakem matrisi** ([`evals/blind-benchmark-report.md`](evals/blind-benchmark-report.md), 3 model × 7 senaryoda **126 gömülü gerçek hata kontrolü** — 4 temel tek-dosya + 3 zorlu çok-dosyalı/ince dark-pattern/canlı-sonda senaryosu; marka/betik gizli, rastgele X/Y, Claude Gemini'yi ve Gemini Claude'u yargılar): **Hata yakalama `123/126` (%98) vs. Taban `118/126` (%94)**, **Kalite `120/126` (%95) vs. `113/126` (%90)**, **Kör galibiyet `10/21` vs. `3/21` (8 beraberlik)**. Zorlu pakette (`54` kontrol) `claude-sonnet-5-5-low` tek-dosya tavanını kırar (`18/18` vs. `17/18`, `2` galibiyet / `0` kayıp / `1` beraberlik); `gemini-4-hydrogen-low` hata yakalamada `+7` puan (`40/42` vs. `37/42`) ve kalitede `+5` puan kazanır.
-- **Zorlu paket `N=3` çok-tekrarlı varyans** (**108 hata kontrolü**, 2 ailede 18 rastgele eşleşme): **Toplam `10/18` kör galibiyet vs. Taban `2/18` (6 beraberlik)** — [`claude-sonnet-5-5-low` (`N=3`)](evals/blind-benchmark-hard-claude-n3.md) **`5/9` galibiyet vs. `2/9` (2 beraberlik)** (yakalama `52/54` vs. `53/54`, kalite `52/54` eşit; sızıntısız `AbortController` yamaları ve epistemik sınırlarla kazanır) ve [`gemini-4-neon-medium` (`N=3`)](evals/blind-benchmark-hard-gemini-n3.md) **`5/9` galibiyet vs. `0/9` (4 beraberlik)**, **Yakalama `53/54` (%98) vs. `51/54` (%94)**, **Kalite `50/54` (%93) vs. `43/54` (%80)**. Tekrar koşu: `node evals/blind_benchmark.mjs --matrix --suite all --out evals/blind-benchmark-report.md`.
+### Gerçek LLM A/B ve Çapraz-Aile Kör-Hakem Kıyaslamaları (2026-12-04)
+
+Tüm koşular izole tek-tur Taban (skillsiz) ile `lawofux` çıktılarını yerel `agy` CLI üzerinden karşılaştırır. Kör koşularda marka/betik adları gizlenir, X/Y sırası her tekrarda rastgele atanır ve **çapraz-aile hakemler** (Claude Gemini'yi; Gemini Claude'u) jargonsuz değerlendirme ölçütüyle puanlar:
+
+| Kıyaslama Paketi | Kapsam | Taban Yakalama | `lawofux` Yakalama | Taban Kalite | `lawofux` Kalite | Kör Galibiyet (`lawofux` / Taban / Berabere) | Rapor |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Sözleşme ve Uyum A/B** | 18 senaryo (`gemini-4-hydrogen-low`) | `3/18` (%17) | **`18/18` (%100)** | — | — | — | [`benchmark-agy.md`](evals/benchmark-agy.md) |
+| **3-Model Core + Hard Matris (`N=1`)** | 3 model × 7 senaryo (`126` hata) | `118/126` (%94) | **`123/126` (%98)** | `113/126` (%90) | **`120/126` (%95)** | **`10`** / `3` / `8` | [`blind-benchmark-report.md`](evals/blind-benchmark-report.md) |
+| **Zorlu Paket Varyans (`N=3`, Claude)** | `claude-sonnet-5-5-low` × 3 zorlu (`54` hata) | `53/54` (%98) | `52/54` (%96) | `52/54` (%96) | `52/54` (%96) | **`5`** / `2` / `2` | [`blind-benchmark-hard-claude-n3.md`](evals/blind-benchmark-hard-claude-n3.md) |
+| **Zorlu Paket Varyans (`N=3`, Gemini)** | `gemini-4-neon-medium` × 3 zorlu (`54` hata) | `51/54` (%94) | **`53/54` (%98)** | `43/54` (%80) | **`50/54` (%93)** | **`5`** / `0` / `4` | [`blind-benchmark-hard-gemini-n3.md`](evals/blind-benchmark-hard-gemini-n3.md) |
+| **Kör-Hakem Genel Toplam** | **39 rastgele çift · 234 hata kontrolü** | `222/234` (%95) | **`228/234` (%97)** | `208/234` (%89) | **`222/234` (%95)** | **`20/39`** vs. `5/39` (`14` berabere) | — |
+
+Yerelde tekrar koşu: `node evals/blind_benchmark.mjs --matrix --suite all --out evals/blind-benchmark-report.md` (varyans için `--suite hard --runs 3` ekleyin).
+
+## Önce / Sonra UI Görselleri (Canlı `runDomUxProbe()` Çıktısı)
+
+https://cyclechain.github.io/lawofux-skill/ adresindeki etkileşimli kum havuzundan bağımlılıksız `scripts/dom_ux_probe.js` çalıştırılarak alınan gerçek ekran görüntüleri (sahte metrik içermez):
+
+### 1. Ödeme Akışı ve Karanlık Örüntüler (`7 ölçülen hata → 0`)
+
+![Ödeme Akışı Önce ve Sonra UI görseli ile canlı runDomUxProbe çıktısı: 7 ölçülen hatadan 0 hataya](assets/before-after-checkout.png)
+
+### 2. AI Fatura Ajanı Onay Kapısı (`5 ölçülen hata → 0`)
+
+![AI Fatura Ajanı Önce ve Sonra UI görseli ile canlı runDomUxProbe çıktısı: 5 ölçülen hatadan 0 hataya](assets/before-after-agent.png)
 
 ## Uçtan Uca Örnekler ve 28 Çok-Çerçeveli Bileşen
 
